@@ -210,10 +210,11 @@ Key App measurements:
 - Don't re-read files you just edited, or PDF pages you already read; keep notes of the values you need.
 - Batch independent commands in one call. Keep replies short: what changed, what was verified, what's left.
 - Don't install packages or change native config without asking; both force a rebuild for the whole team.
+- Never change the app ID (`digital.zooappdurango.app` in `app.json`): Google Play locks it after the first upload.
 
 ## Device testing over ADB (Android)
 
-- Check the phone: `adb devices` (USB shows a serial; Wi-Fi shows `ip:port`). App package: `com.anonymous.zooApp`. Launch: `adb shell monkey -p com.anonymous.zooApp -c android.intent.category.LAUNCHER 1`.
+- Check the phone: `adb devices` (USB shows a serial; Wi-Fi shows `ip:port`). App package: `digital.zooappdurango.app`. Launch: `adb shell monkey -p digital.zooappdurango.app -c android.intent.category.LAUNCHER 1`.
 - Metro: `curl -s localhost:8081/status`. If the user runs Metro themselves, don't start or restart it; ask instead. Reload the JS with `adb shell input keyevent 82` (dev menu) → Reload.
 - **Navigate with text, not screenshots:** `adb shell uiautomator dump /sdcard/ui.xml && adb exec-out cat /sdcard/ui.xml`, grep the `text`/`content-desc` → `bounds="[x1,y1][x2,y2]"`, tap the center with `adb shell input tap X Y`. Also `input swipe`, `input text`, `keyevent 4` (back).
 - **Screenshots only to verify visuals, always scaled down** (put the files in your scratch/temp dir, never in the repo):
