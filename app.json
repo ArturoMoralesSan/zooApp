@@ -69,6 +69,13 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "62f03a7d-7e03-4990-83ca-9627aef5de28"
+      }
+    },
+    "owner": "zoologico-sahuatoba"
   }
 }
