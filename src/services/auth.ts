@@ -1,3 +1,4 @@
+import type { RegisterData } from '@/types/auth'
 import type { User } from '@/types/user'
 
 import { api } from './api'
@@ -26,13 +27,6 @@ type UserResponse = {
 type LoginData = {
 	email: string
 	password: string
-}
-
-type RegisterData = {
-	name: string
-	email: string
-	password: string
-	password_confirmation: string
 }
 
 export async function login(data: LoginData): Promise<AuthResponse> {
