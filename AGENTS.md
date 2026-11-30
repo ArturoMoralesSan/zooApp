@@ -37,7 +37,7 @@ Restart Metro with `-c` after changing `tailwind.config.js`, `metro.config.js`, 
 - `EXPO_PUBLIC_ZOODECK_FORCE_360=1`: dev only, shows the 360° view instead of AR.
 - `EXPO_PUBLIC_ZOODECK_NOAR_SUPPORT=1`: dev only, the phone behaves as one without ARCore. `FORCE_360` wins over it.
 
-The flags are read in `src/utils/zoodeckDebug.ts`. Don't change `.env` without telling the user; Metro must restart with `-c` afterwards.
+The flags are read in `src/utils/zoodeckDebug.ts`; all four are dev only (`__DEV__`), so release builds ignore them. Don't change `.env` without telling the user; Metro must restart with `-c` afterwards.
 
 - `.env.local` (gitignored) overrides `.env`: the local backend goes there (`http://localhost:8000` + `adb reverse tcp:8000 tcp:8000`).
 - EAS builds never see `.env`: they read the EAS environment of their profile (`eas env:list --environment <name>`). A new variable the app needs goes there too; never set the debug flags there.
