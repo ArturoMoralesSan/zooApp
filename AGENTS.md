@@ -23,6 +23,7 @@ Expo SDK 57 · React Native 0.86 · expo-router (file routes in `src/app/`) · T
 | Dev server        | `npx expo start` (`-c` clears the cache)                                                          |
 | Native build      | `npx expo run:android`, only after adding a native module or changing `app.json` plugins          |
 | Add a package     | `npx expo install <pkg>`, so the version matches SDK 57                                           |
+| Release build     | `eas build -p android --profile production`, then `eas submit -p android --latest`; ask first     |
 
 Restart Metro with `-c` after changing `tailwind.config.js`, `metro.config.js`, `src/theme/colors.js` or `.env`. Everything else hot-reloads.
 
@@ -37,6 +38,9 @@ Restart Metro with `-c` after changing `tailwind.config.js`, `metro.config.js`, 
 - `EXPO_PUBLIC_ZOODECK_NOAR_SUPPORT=1`: dev only, the phone behaves as one without ARCore. `FORCE_360` wins over it.
 
 The flags are read in `src/utils/zoodeckDebug.ts`. Don't change `.env` without telling the user; Metro must restart with `-c` afterwards.
+
+- `.env.local` (gitignored) overrides `.env`: the local backend goes there (`http://localhost:8000` + `adb reverse tcp:8000 tcp:8000`).
+- EAS builds never see `.env`: they read the EAS environment of their profile (`eas env:list --environment <name>`). A new variable the app needs goes there too; never set the debug flags there.
 
 ## Project structure
 
@@ -216,6 +220,7 @@ Key App measurements:
 - Batch independent commands in one call. Keep replies short: what changed, what was verified, what's left.
 - Don't install packages or change native config without asking; both force a rebuild for the whole team.
 - Never change the app ID (`digital.zooappdurango.app` in `app.json`): Google Play locks it after the first upload.
+- `android.blockedPermissions` in `app.json` strips the microphone and gallery reads that plugins add by default (Play requires declarations for them). After adding a native package, check the merged list with `npx expo config --type introspect`.
 
 ## Device testing over ADB (Android)
 
