@@ -63,6 +63,10 @@ The description should answer:
 
 Screenshots or a short screen recording help for UI changes. PRs are merged with a merge commit and the branch is deleted (`gh pr merge --merge --delete-branch`).
 
+### Releases
+
+Releases are built from an up-to-date `main` with EAS (`eas build -p android --profile production`, then `eas submit -p android --latest`); the steps are in the [README](README.md#building-and-releasing). Raise `version` in `app.json` in its own commit before building; `versionCode` is raised by EAS. A new environment variable the app needs must also be added on expo.dev (`eas env:create`), or release builds won't have it.
+
 ## Code standards
 
 Match the surrounding code: same naming, comment density and idioms. Comments explain _why_, briefly; don't narrate what the code does.
@@ -446,6 +450,7 @@ test('an owned card is a result, not an error', async () => {
 The app is tested on a real Android phone with the development build.
 
 - **Run**: `npx expo start`, then open the installed app. Shake the phone or run `adb shell input keyevent 82` for the dev menu.
+- **Local backend**: put its URL in `.env.local` and forward the port over USB (`adb reverse tcp:8000 tcp:8000`); see the [README](README.md#environment-variables).
 - **States to check** for any screen with data: loading, error, empty, and offline.
 - **Offline**: turn off Wi-Fi and mobile data (or `adb shell svc wifi disable && adb shell svc data disable`, then `enable`). If Metro runs over USB, run `adb reverse tcp:8081 tcp:8081` first so the phone still reaches it. Always turn the network back on.
 - **Duels away from the zoo**: set `EXPO_PUBLIC_ZOODECK_VISIT_CHECKS=0`, or `EXPO_PUBLIC_ZOODECK_QUIZ_DEBUG=1` for a fake duel without QR or backend (see the [README](README.md#environment-variables)).
