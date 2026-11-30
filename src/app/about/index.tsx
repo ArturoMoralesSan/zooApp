@@ -1,4 +1,9 @@
-import { Album02Icon, LegalDocument01Icon } from '@hugeicons/core-free-icons'
+import {
+	Agreement01Icon,
+	Album02Icon,
+	LegalDocument01Icon,
+	UserShield01Icon,
+} from '@hugeicons/core-free-icons'
 import Constants from 'expo-constants'
 import { router } from 'expo-router'
 import { Fragment } from 'react'
@@ -11,11 +16,12 @@ import { ScreenBackground } from '@/components/ui/ScreenBackground'
 import { SectionTitle } from '@/components/ui/SectionTitle'
 import { TopBar } from '@/components/ui/TopBar'
 import { useScrolled } from '@/hooks/useScrolled'
+import { openLegalPage } from '@/services/legal'
 import { useScrollBottomSpace } from '@/theme/layout'
 import { TEAM } from '@/utils/about'
 
-// About the app: who made it, and the way to the content credits and the
-// licences.
+// About the app: who made it, the way to the content credits and the
+// licences, and the legal texts (opened from the landing site).
 export default function AboutScreen() {
 	const { scrolled, pastTitle, onScroll, onTitleLayout } = useScrolled()
 	const bottomSpace = useScrollBottomSpace(32)
@@ -85,6 +91,23 @@ export default function AboutScreen() {
 						title='Licencias'
 						description='Bajo qué licencias se usa cada obra'
 						onPress={() => router.push('/about/licenses')}
+					/>
+				</View>
+
+				{/* LEGAL */}
+				<SectionTitle title='Legal' className='mb-3 mt-6' />
+				<View className='gap-3'>
+					<ListCard
+						icon={UserShield01Icon}
+						title='Aviso de privacidad'
+						description='Qué datos usa ZooApp y cómo ejercer tus derechos'
+						onPress={() => void openLegalPage('privacy')}
+					/>
+					<ListCard
+						icon={Agreement01Icon}
+						title='Términos y condiciones'
+						description='Las reglas para usar la app, comprar y jugar'
+						onPress={() => void openLegalPage('terms')}
 					/>
 				</View>
 

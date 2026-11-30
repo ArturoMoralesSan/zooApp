@@ -5,11 +5,13 @@ export function validateRegisterForm({
 	email,
 	password,
 	passwordConfirmation,
+	ageConfirmed,
 }: {
 	name: string
 	email: string
 	password: string
 	passwordConfirmation: string
+	ageConfirmed: boolean
 }): RegisterFormErrors {
 	const localErrors: RegisterFormErrors = {}
 
@@ -31,6 +33,10 @@ export function validateRegisterForm({
 		localErrors.password_confirmation = 'Confirma tu contraseña.'
 	} else if (password !== passwordConfirmation) {
 		localErrors.password_confirmation = 'Las contraseñas no coinciden.'
+	}
+
+	if (!ageConfirmed) {
+		localErrors.age_confirmed = 'Confirma tu edad para crear la cuenta.'
 	}
 
 	return localErrors

@@ -77,7 +77,7 @@ src/app/
   duel/                _layout (DuelProvider), scan → play → review, debug
   points/              season (what the active points season changes)
   settings/            index (preferences: AR placement and graphics are saved, the rest a draft), graphics (Calidad gráfica), storage (what the app keeps on the phone)
-  about/               index (team), credits (content credits per card), licenses (by licence); draft data
+  about/               index (team, legal texts), credits (content credits per card), licenses (by licence); draft data
   map.tsx profile.tsx +not-found.tsx
 ```
 
@@ -125,6 +125,8 @@ export async function getSpecies(): Promise<Species[]> {
 	return response.data.species || []
 }
 ```
+
+`legal.ts` is not an API domain: the privacy notice and the terms live on the landing site, so the Instituto can change them without an app release. `openLegalPage('privacy' | 'terms')` opens them in a Custom Tab (`expo-web-browser`, in the app's task so Back returns to the screen) and shows the offline notice instead when there's no connection.
 
 ### Reads: hooks + SWR
 
@@ -207,7 +209,7 @@ The server can run one **points mode** at a time (a season or event) that change
 - **Palette**: [src/theme/colors.js](../src/theme/colors.js) is the single source of colors. Tailwind reads it (`bg-esmeralda`, `text-tinta-2`…) and TS imports it (`colors.lima`). Hex literals elsewhere are lint errors.
 - **Typography**: role classes in [src/global.css](../src/global.css) (`text-h1`, `text-body`, `text-meta`…) and family classes (`font-display`, `font-sans-bold`…). Fonts: Barlow (display) and Noto Sans (text). Weight utilities like `font-bold` are not used, because on Android a custom font's weight comes from its family name.
 - **Layout helpers**: [src/theme/layout.ts](../src/theme/layout.ts) computes bottom spacing from the safe-area insets (`useFixedFooterSpace`, `useScrollBottomSpace`, tab bar padding), since the Android navigation bar height varies.
-- **Components**: `src/components/ui/` holds the design-system components (Button, Card, ListCard, TextField, Chip, Badge, Modal, BottomSheet, Toast, QueryView, ScreenBackground, TopBar…). Module-specific pieces go in `src/components/<domain>/`.
+- **Components**: `src/components/ui/` holds the design-system components (Button, Card, ListCard, TextField, Checkbox, Chip, Badge, Modal, BottomSheet, Toast, QueryView, ScreenBackground, TopBar…). Module-specific pieces go in `src/components/<domain>/`.
 
 ## Maps
 

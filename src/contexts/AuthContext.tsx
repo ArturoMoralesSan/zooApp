@@ -4,6 +4,7 @@ import { useCurrentUser } from '@/hooks/useCurrentUser'
 import { useDataRefresh } from '@/hooks/useDataRefresh'
 import { isNetworkError } from '@/services/api'
 import { resetPackUser } from '@/services/packSync'
+import type { RegisterData } from '@/types/auth'
 
 import {
 	login as authLogin,
@@ -16,13 +17,6 @@ import {
 type LoginData = {
 	email: string
 	password: string
-}
-
-type RegisterData = {
-	name: string
-	email: string
-	password: string
-	password_confirmation: string
 }
 
 type AuthContextType = {
