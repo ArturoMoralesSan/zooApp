@@ -1,5 +1,9 @@
 import { AuthCard } from '@/components/auth/AuthCard'
 import { AuthSwitchLink } from '@/components/auth/AuthSwitchLink'
+import {
+	RegisterConsents,
+	type RegisterConsentsValue,
+} from '@/components/auth/RegisterConsents'
 import { Button } from '@/components/ui/Button'
 import { Notice } from '@/components/ui/Notice'
 import { KeyboardScrollView } from '@/components/ui/KeyboardScrollView'
@@ -29,6 +33,11 @@ export default function Register() {
 	const [email, setEmail] = useState('')
 	const [password, setPassword] = useState('')
 	const [passwordConfirmation, setPasswordConfirmation] = useState('')
+	const [consents, setConsents] = useState<RegisterConsentsValue>({
+		ageConfirmed: false,
+		marketing: false,
+		statistics: false,
+	})
 
 	const [loading, setLoading] = useState(false)
 	const [error, setError] = useState('')
@@ -53,6 +62,7 @@ export default function Register() {
 			email,
 			password,
 			passwordConfirmation,
+			ageConfirmed: consents.ageConfirmed,
 		})
 
 		if (Object.keys(localErrors).length > 0) {
@@ -74,6 +84,9 @@ export default function Register() {
 				email: email.trim(),
 				password,
 				password_confirmation: passwordConfirmation,
+				age_confirmed: true,
+				marketing_consent: consents.marketing,
+				statistics_consent: consents.statistics,
 			})
 
 			router.replace('/(tabs)')
@@ -226,6 +239,17 @@ export default function Register() {
 						autoComplete='new-password'
 						returnKeyType='done'
 						onSubmitEditing={handleRegister}
+					/>
+
+					{/* EDAD, CONSENTIMIENTOS Y TEXTOS LEGALES */}
+					<RegisterConsents
+						className='mt-6'
+						value={consents}
+						onChange={(value) => {
+							setConsents(value)
+							if (value.ageConfirmed) clearFieldError('age_confirmed')
+						}}
+						ageError={errors.age_confirmed}
 					/>
 
 					{/* ERROR GENERAL */}

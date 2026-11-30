@@ -122,11 +122,16 @@ Never put non-route files under `src/app/`: expo-router turns them into routes. 
 - Logout deletes the user's decrypted cards and clears the SWR cache (`AuthContext`). Keep both when touching auth or cards.
 - Changes here can delete downloaded files on the user's phone; ask before changing the storage layout.
 
+**Legal texts**
+
+- The privacy notice and the terms live on the landing site: link to them with `openLegalPage()` (`services/legal.ts`), never copy their text into the app.
+- Sign-up sends `age_confirmed`, `marketing_consent` and `statistics_consent` (`RegisterData`); keep them in sync with the texts.
+
 **New component**
 
 - Is it in the design system, or used by more than one module? Then `src/components/ui/`, built to the spec.
 - Otherwise `src/components/<domain>/`.
-- Before writing markup, check whether `ui/` already has it (Button, Card, ListCard, IconBox, Chip, Badge, StatCard, DetailRow, Divider, SectionTitle, Notice, ModeSwitch, Modal, BottomSheet…). Extend with a variant or prop rather than copying.
+- Before writing markup, check whether `ui/` already has it (Button, Card, ListCard, IconBox, Checkbox, Chip, Badge, StatCard, DetailRow, Divider, SectionTitle, Notice, ModeSwitch, Modal, BottomSheet…). Extend with a variant or prop rather than copying.
 
 ## Tests
 

@@ -26,6 +26,7 @@ ZooApp is an Android app built with Expo development builds. Its interface is in
 - **MiZoo**: the visitor's species, achievements and rewards.
 - **Point seasons**: when the zoo runs a points season, a banner on Explore, MiZoo and ZooDeck announces it, and a screen lists which actions give more or fewer points.
 - **Panel / Profile**: the visitor's account, personal QR code, and ticket and donation history.
+- **Legal**: sign-up asks the visitor to declare their age (13 or older, or with a guardian's authorization) and offers the privacy notice's optional uses of their data (promotions, usage statistics), off by default. The privacy notice and the terms, hosted on the landing site, open in an in-app browser from sign-up and from Acerca de.
 
 ## Tech stack
 
@@ -162,6 +163,7 @@ When the backend runs on your computer, use your computer's LAN IP (not `localho
 - **Duel timer**: a time limit per question, starting once the animal is placed in AR (or the 360° view has loaded), so looking for a surface never counts.
 - **Help**: complete the Panel's help section.
 - **About and credits**: the screens (Panel → Acerca de ZooApp) are a draft. They need the real team names, the connection to `GET /api/v1/credits` (they show the API doc's example for now) and the open-source software licences.
+- **Consents on the backend**: the app sends the age declaration and the optional consents when registering, but the backend doesn't store them yet. Still to do: storing them with the version of each text accepted, changing the consents from the profile, and account deletion ([zoo#25](https://github.com/ArturoMoralesSan/zoo/issues/25)).
 - **iOS release**: configure, test and publish the iOS build.
 
 ## License
