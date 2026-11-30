@@ -8,6 +8,8 @@ import { SectionTitle } from '@/components/ui/SectionTitle'
 import { TextField } from '@/components/ui/TextField'
 import FixedFooter from '@/components/FixedFooter'
 import { ScreenHeader } from '@/components/ui/TabHeader'
+import { Notice } from '@/components/ui/Notice'
+import { usePaymentStatus } from '@/hooks/usePaymentStatus'
 import {
 	CreditCardIcon,
 	Dollar01Icon,
@@ -31,6 +33,9 @@ export default function DonationsIndexScreen() {
 	const [selectedAmount, setSelectedAmount] = useState<number | null>(null)
 	const [customAmount, setCustomAmount] = useState('')
 	const [isCustomSelected, setIsCustomSelected] = useState(false)
+	// Explore only opens this screen when donations are on; a stale link
+	// still can't continue to the summary.
+	const { donationsEnabled } = usePaymentStatus()
 
 	const parsedCustomAmount = Number(customAmount.replace(',', '.'))
 
@@ -65,7 +70,7 @@ export default function DonationsIndexScreen() {
 	}
 
 	const continueDonation = () => {
-		if (!hasAmount) return
+		if (!hasAmount || !donationsEnabled) return
 
 		router.push({
 			pathname: '/donations/summary',
@@ -96,6 +101,15 @@ export default function DonationsIndexScreen() {
 					subtitle='Tu donación ayuda a conservar y proteger nuestra fauna.'
 					onLayout={onTitleLayout}
 				/>
+
+				{!donationsEnabled && (
+					<Notice
+						tone='warning'
+						title='Donaciones no disponibles'
+						message='Por ahora no es posible donar desde la app. Pronto estará disponible.'
+						className='mb-4'
+					/>
+				)}
 
 				{/* TARJETA INFORMATIVA */}
 				{/* One-off A-38 banner: text on Bosque with a large outline heart. */}
@@ -201,7 +215,7 @@ export default function DonationsIndexScreen() {
 				amount={formatCurrency(amount)}
 				buttonTitle='Continuar'
 				onButtonPress={continueDonation}
-				disabled={!hasAmount}
+				disabled={!hasAmount || !donationsEnabled}
 			/>
 		</ScreenBackground>
 	)

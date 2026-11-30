@@ -5,13 +5,15 @@ import { ScrollView, Text, View } from 'react-native'
 
 import FixedFooter from '@/components/FixedFooter'
 import { ScreenHeader } from '@/components/ui/TabHeader'
+import { usePaymentStatus } from '@/hooks/usePaymentStatus'
 import { useSessionRedirect } from '@/hooks/useSessionRedirect'
 import { useTicketTypes } from '@/hooks/useTickets'
 import { formatCurrency } from '@/utils/format'
-import { useFixedFooterSpace } from '@/theme/layout'
+import { useFixedFooterSpace, useScrollBottomSpace } from '@/theme/layout'
 import { Card } from '@/components/ui/Card'
 import { Divider } from '@/components/ui/Divider'
 import { IconBox } from '@/components/ui/IconBox'
+import { Notice } from '@/components/ui/Notice'
 import { QuantityStepper } from '@/components/ui/QuantityStepper'
 import { QueryView } from '@/components/ui/QueryView'
 import { ScreenBackground } from '@/components/ui/ScreenBackground'
@@ -28,7 +30,12 @@ const MAX_QUANTITY = 20
 export default function TicketsScreen() {
 	const { scrolled, pastTitle, onScroll, onTitleLayout } = useScrolled()
 	const footerSpace = useFixedFooterSpace()
+	const scrollBottomSpace = useScrollBottomSpace(24)
 	const router = useRouter()
+	// Without online payments the screen only lists prices: no quantities and
+	// no footer.
+	const { ticketsEnabled } = usePaymentStatus()
+	const title = ticketsEnabled ? 'Comprar boletos' : 'Precios de boletos'
 
 	const ticketTypesQuery = useTicketTypes()
 	const ticketTypes = ticketTypesQuery.data ?? []
@@ -81,7 +88,7 @@ export default function TicketsScreen() {
 			{/* BARRA SUPERIOR FIJA */}
 			<TopBar
 				onBack={() => router.back()}
-				title='Comprar boletos'
+				title={title}
 				showTitle={pastTitle}
 				scrolled={scrolled}
 			/>
@@ -91,17 +98,32 @@ export default function TicketsScreen() {
 				scrollEventThrottle={16}
 				className='min-h-0 flex-1'
 				contentContainerClassName='grow px-5 pt-2'
-				contentContainerStyle={{ paddingBottom: footerSpace }}
+				contentContainerStyle={{
+					paddingBottom: ticketsEnabled ? footerSpace : scrollBottomSpace,
+				}}
 				showsVerticalScrollIndicator={false}
 				bounces
 				nestedScrollEnabled
 				keyboardShouldPersistTaps='handled'
 			>
 				<ScreenHeader
-					title='Comprar boletos'
-					subtitle='Selecciona los boletos que necesitas.'
+					title={title}
+					subtitle={
+						ticketsEnabled
+							? 'Selecciona los boletos que necesitas.'
+							: 'Consulta los precios de entrada al zoológico.'
+					}
 					onLayout={onTitleLayout}
 				/>
+
+				{!ticketsEnabled && (
+					<Notice
+						tone='warning'
+						title='Compra en taquilla'
+						message='Por ahora los boletos se compran en la taquilla del zoológico. Pronto podrás comprarlos en la app.'
+						className='mb-4'
+					/>
+				)}
 
 				<QueryView
 					query={ticketTypesQuery}
@@ -149,12 +171,14 @@ export default function TicketsScreen() {
 											</Text>
 										</View>
 
-										<QuantityStepper
-											value={quantity}
-											onChange={(value) => changeQuantity(ticket.id, value)}
-											max={MAX_QUANTITY}
-											itemLabel={`boleto de ${ticket.name}`}
-										/>
+										{ticketsEnabled && (
+											<QuantityStepper
+												value={quantity}
+												onChange={(value) => changeQuantity(ticket.id, value)}
+												max={MAX_QUANTITY}
+												itemLabel={`boleto de ${ticket.name}`}
+											/>
+										)}
 									</View>
 								</Card>
 							)
@@ -164,18 +188,20 @@ export default function TicketsScreen() {
 			</ScrollView>
 
 			{/* FOOTER FIJO */}
-			<FixedFooter
-				label='Total a pagar'
-				description={`${selectedQuantity} ${
-					selectedQuantity === 1
-						? 'boleto seleccionado'
-						: 'boletos seleccionados'
-				}`}
-				amount={formatCurrency(total)}
-				buttonTitle='Continuar'
-				onButtonPress={continuePurchase}
-				disabled={selectedTickets.length === 0}
-			/>
+			{ticketsEnabled && (
+				<FixedFooter
+					label='Total a pagar'
+					description={`${selectedQuantity} ${
+						selectedQuantity === 1
+							? 'boleto seleccionado'
+							: 'boletos seleccionados'
+					}`}
+					amount={formatCurrency(total)}
+					buttonTitle='Continuar'
+					onButtonPress={continuePurchase}
+					disabled={selectedTickets.length === 0}
+				/>
+			)}
 		</ScreenBackground>
 	)
 }

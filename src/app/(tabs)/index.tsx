@@ -28,6 +28,7 @@ import { TabHeader } from '@/components/ui/TabHeader'
 import Toast from '@/components/ui/Toast'
 import { useAuth } from '@/contexts/AuthContext'
 import { useExplore } from '@/hooks/useExplore'
+import { usePaymentStatus } from '@/hooks/usePaymentStatus'
 import { usePointSeason } from '@/hooks/usePointSeason'
 import { useSessionRedirect } from '@/hooks/useSessionRedirect'
 
@@ -47,6 +48,7 @@ export default function Explorar() {
 
 	const explore = useExplore()
 	const season = usePointSeason()
+	const { ticketsEnabled, donationsEnabled } = usePaymentStatus()
 	const { refresh } = explore
 	const events = explore.data?.featured_events ?? []
 	const firstLoad = explore.isLoading && !explore.data
@@ -176,10 +178,16 @@ export default function Explorar() {
 								<ListCard
 									className='grow'
 									icon={Ticket01Icon}
-									title='Comprar boletos'
+									title={
+										ticketsEnabled ? 'Comprar boletos' : 'Precios de boletos'
+									}
 									layout='tile'
 									watermark={Ticket01Icon}
-									description='Compra tus entradas en la app y llega directo a disfrutar.'
+									description={
+										ticketsEnabled
+											? 'Compra tus entradas en la app y llega directo a disfrutar.'
+											: 'Consulta los precios y compra tus entradas en taquilla.'
+									}
 									onPress={() => router.push('/tickets')}
 									showChevron={false}
 								/>
@@ -213,7 +221,11 @@ export default function Explorar() {
 							title='Apoya al zoológico'
 							description='Tu donación ayuda a cuidar y proteger a nuestros animales.'
 							icon={HeartIcon}
-							onPress={() => router.push('/donations')}
+							onPress={() =>
+								donationsEnabled
+									? router.push('/donations')
+									: setComingSoon('Pronto podrás donar desde la app.')
+							}
 							showChevron
 						/>
 					</View>
