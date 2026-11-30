@@ -11,27 +11,30 @@ import type {
 } from '@/types/cards'
 import type { PointsAward } from '@/types/points'
 
+// Every flag here is dev only: a release build ignores them, so a stray value
+// in an env file can never reach the store.
+
 // Debug duel (EXPO_PUBLIC_ZOODECK_QUIZ_DEBUG=1): a fake quiz, without QR or
 // AR, that ends in the real 3D view with a fake card. Graded here, never
 // sent to the API.
 export const ZOODECK_QUIZ_DEBUG =
-	process.env.EXPO_PUBLIC_ZOODECK_QUIZ_DEBUG === '1'
+	__DEV__ && process.env.EXPO_PUBLIC_ZOODECK_QUIZ_DEBUG === '1'
 
 // EXPO_PUBLIC_ZOODECK_VISIT_CHECKS=0 lets duels be tested away from the zoo:
 // the app stops asking for location for duels and visit reasons (location,
 // outside the zoo, no ticket) no longer disable anything. The server still
 // decides with its own APP_ZOODECK_ENFORCE_VALIDATIONS flag.
 export const ZOODECK_VISIT_CHECKS =
-	process.env.EXPO_PUBLIC_ZOODECK_VISIT_CHECKS !== '0'
+	!__DEV__ || process.env.EXPO_PUBLIC_ZOODECK_VISIT_CHECKS !== '0'
 
 // Dev only (EXPO_PUBLIC_ZOODECK_FORCE_360=1): the 360° view replaces AR on
-// a phone that supports it, to test the fallback. Ignored in production.
+// a phone that supports it, to test the fallback.
 export const ZOODECK_FORCE_360 =
 	__DEV__ && process.env.EXPO_PUBLIC_ZOODECK_FORCE_360 === '1'
 
 // Dev only (EXPO_PUBLIC_ZOODECK_NOAR_SUPPORT=1): the app behaves as on a phone
-// without ARCore (360° view, no AR selfie), without asking ARCore. Ignored in
-// production; EXPO_PUBLIC_ZOODECK_FORCE_360 wins over it.
+// without ARCore (360° view, no AR selfie), without asking ARCore.
+// EXPO_PUBLIC_ZOODECK_FORCE_360 wins over it.
 export const ZOODECK_NO_AR =
 	__DEV__ && process.env.EXPO_PUBLIC_ZOODECK_NOAR_SUPPORT === '1'
 
