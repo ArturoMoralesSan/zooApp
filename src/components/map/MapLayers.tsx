@@ -1,12 +1,12 @@
+import type { useMapFeatures } from '@/hooks/useMapFeatures'
+import type { useRoute } from '@/hooks/useRoute'
+import colors from '@/theme/colors'
 import {
 	GeoJSONSource,
 	ImageSource,
 	Layer,
 	RasterSource,
 } from '@maplibre/maplibre-react-native'
-import colors from '@/theme/colors'
-import type { useMapFeatures } from '@/hooks/useMapFeatures'
-import type { useRoute } from '@/hooks/useRoute'
 
 type MapLayersProps = Pick<
 	ReturnType<typeof useMapFeatures>,
@@ -118,9 +118,9 @@ export function MapLayers({
 					source='zoo-route-source'
 					filter={['==', ['get', 'type'], 'real-path']}
 					paint={{
-						'line-color': colors.blanco,
+						'line-color': colors.bosque,
 						'line-width': 12,
-						'line-opacity': 0.95,
+						'line-opacity': 1,
 					}}
 					layout={{
 						'line-cap': 'round',
@@ -134,8 +134,25 @@ export function MapLayers({
 					source='zoo-route-source'
 					filter={['==', ['get', 'type'], 'real-path']}
 					paint={{
+						'line-color': colors.blanco,
+						'line-width': 3,
+						'line-opacity': 1,
+						'line-dasharray': [0.1, 2],
+					}}
+					layout={{
+						'line-cap': 'round',
+						'line-join': 'round',
+					}}
+				/>
+
+				<Layer
+					id='zoo-route-connector-outline'
+					type='line'
+					source='zoo-route-source'
+					filter={['==', ['get', 'type'], 'connector']}
+					paint={{
 						'line-color': colors.bosque,
-						'line-width': 7,
+						'line-width': 9,
 						'line-opacity': 1,
 					}}
 					layout={{
@@ -150,10 +167,10 @@ export function MapLayers({
 					source='zoo-route-source'
 					filter={['==', ['get', 'type'], 'connector']}
 					paint={{
-						'line-color': colors.bosque,
-						'line-width': 5,
-						'line-opacity': 0.9,
-						'line-dasharray': [1.5, 2.5],
+						'line-color': colors.blanco,
+						'line-width': 3,
+						'line-opacity': 1,
+						'line-dasharray': [0.1, 2],
 					}}
 					layout={{
 						'line-cap': 'round',
