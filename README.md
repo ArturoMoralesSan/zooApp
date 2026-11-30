@@ -163,7 +163,7 @@ When the backend runs on your computer, use your computer's LAN IP (not `localho
 - **Duel timer**: a time limit per question, starting once the animal is placed in AR (or the 360° view has loaded), so looking for a surface never counts.
 - **Help**: complete the Panel's help section.
 - **About and credits**: the screens (Panel → Acerca de ZooApp) are a draft. They need the real team names, the connection to `GET /api/v1/credits` (they show the API doc's example for now) and the open-source software licences.
-- **Consents on the backend**: the app sends the age declaration and the optional consents when registering, but the backend doesn't store them yet. Still to do: storing them with the version of each text accepted, changing the consents from the profile, and account deletion.
+- **Consents on the backend**: the app sends the age declaration and the optional consents when registering, but the backend doesn't store them yet. Still to do: storing them with the version of each text accepted, changing the consents from the profile, and account deletion ([zoo#25](https://github.com/ArturoMoralesSan/zoo/issues/25)).
 - **iOS release**: configure, test and publish the iOS build.
 
 ## License
