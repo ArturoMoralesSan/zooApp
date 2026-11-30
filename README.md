@@ -122,7 +122,15 @@ npx expo start
 | `EXPO_PUBLIC_ZOODECK_FORCE_360`    | no       | `1` (dev only) shows the 360° view instead of AR, to test it on any phone.                              |
 | `EXPO_PUBLIC_ZOODECK_NOAR_SUPPORT` | no       | `1` (dev only) makes any phone behave as one without ARCore (360° view, no AR selfie).                  |
 
-When the backend runs on your computer, use your computer's LAN IP (not `localhost`) so the phone can reach it. Restart Metro after changing `.env`.
+Restart Metro with `npx expo start -c` after changing `.env`: the values are written into the bundle.
+
+**Local backend.** Keep the production URL in `.env` and put the local one in `.env.local` (also ignored by git), which Expo loads on top of `.env`:
+
+```
+EXPO_PUBLIC_API_URL=http://localhost:8000
+```
+
+On the phone, `localhost` is the phone itself: with it connected over USB, forward the port with `adb reverse tcp:8000 tcp:8000` (again after each reconnect). Over Wi-Fi, use your computer's LAN IP instead and make the backend listen on `0.0.0.0`. To go back to production, delete or rename `.env.local` and restart Metro with `-c`. Plain `http://` only works in development builds; release builds require HTTPS.
 
 ## Scripts and commands
 
@@ -136,6 +144,31 @@ When the backend runs on your computer, use your computer's LAN IP (not `localho
 | `npm run test:ci`              | Tests with coverage, as CI runs them (report in `coverage/`)               |
 | `npx prettier --write <files>` | Format files (tabs, single quotes, no semicolons, sorted Tailwind classes) |
 | `npx expo install <package>`   | Add a dependency with the version that matches SDK 57                      |
+
+## Building and releasing
+
+Release builds run on [EAS Build](https://docs.expo.dev/build/introduction/). The project belongs to the `zoologico-sahuatoba` organization on expo.dev; ask to be invited, then install the CLI and log in:
+
+```bash
+npm install -g eas-cli
+eas login
+```
+
+| Profile       | Output | For                                                          |
+| ------------- | ------ | ------------------------------------------------------------ |
+| `development` | APK    | Development build with the dev client, installed from a link |
+| `preview`     | APK    | Release build to share with testers                          |
+| `production`  | AAB    | Google Play; EAS raises `versionCode` on every build         |
+
+```bash
+eas build -p android --profile production
+eas submit -p android --latest
+```
+
+- **Environment variables**: EAS never sees `.env`. Each build reads the variables of its environment on expo.dev (`eas env:list --environment production`); all three point `EXPO_PUBLIC_API_URL` at the production backend. The ZooDeck debug flags are never set there.
+- **Version**: `version` in `app.json` is the name users see (`1.0.0`); raise it for each release. `versionCode` lives on EAS (`appVersionSource: "remote"`).
+- **Signing**: EAS keeps the upload keystore and Google Play holds the app signing key (Play App Signing). Keep a backup from `eas credentials` somewhere the zoo controls.
+- **Google Play**: `eas submit` sends the build to the Internal testing track as a draft, using a Google Cloud service account with release rights in Play Console. Promote it to other tracks from Play Console. The very first AAB has to be uploaded by hand, since the Play API can't create the app.
 
 ## Troubleshooting
 
@@ -151,7 +184,7 @@ When the backend runs on your computer, use your computer's LAN IP (not `localho
 
 - **"EXPO_PUBLIC_API_URL no está definida"**: `.env` is missing or Metro was started before you created it. Create it and run `npx expo start -c`.
 - **The app opens in Expo Go and crashes**: this project uses native modules (AR, maps) that Expo Go doesn't include. Use the development build installed by `npx expo run:android`.
-- **The phone can't reach the API**: check that phone and computer are on the same network and that `EXPO_PUBLIC_API_URL` uses the computer's LAN IP.
+- **The phone can't reach the local API**: over USB, run `adb reverse tcp:8000 tcp:8000` again (it's lost on reconnect); over Wi-Fi, check that phone and computer are on the same network, that `EXPO_PUBLIC_API_URL` uses the computer's LAN IP and that the backend listens on `0.0.0.0`.
 - **Styles don't update** after editing the Tailwind config or the palette: restart Metro with `-c`.
 - **Build fails with a Java error**: check `java -version` reports 17.
 
