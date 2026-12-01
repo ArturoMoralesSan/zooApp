@@ -92,6 +92,7 @@ Never put non-route files under `src/app/`: expo-router turns them into routes. 
 - **Sizes:** use the Tailwind scale (spacing 4/8/12/16/20/24/32 = `1/2/3/4/5/6/8`). Radius: `rounded-xl` (12) controls and icon boxes, `rounded-2xl` (16) cards, `rounded-3xl` (24) sheets and modals, `rounded-full` chips. Borders: `border-1.5`. Arbitrary values only when the design really needs them.
 - **Layout gotcha:** NativeWind's `flex-1` (grow/shrink/basis) isn't React Native's `flex: 1`. Inside a column whose height depends on its content, use `style={{ flex: 1 }}` (see `ListCard`).
 - **No diffuse shadows:** depth comes from borders.
+- **Cropped photos:** species photos and card thumbnails with "cover" use expo-image (sized with `style`, classes on a wrapping `View`) and `contentPosition` from `utils/focalPosition.ts`, never a centred crop when the API sends a focal point.
 - **Icons:** the `Icon` wrapper (Hugeicons, default size 22, stroke 2.2).
 - **Accessibility:** touch targets ≥ 40dp, the focus ring on controls (`FocusRing`), states never conveyed by color alone (icon or text).
 
