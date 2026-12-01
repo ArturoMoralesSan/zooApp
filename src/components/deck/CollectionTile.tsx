@@ -1,6 +1,7 @@
 import { SquareLock02Icon } from '@hugeicons/core-free-icons'
 import { Pressable, Text, View } from 'react-native'
 
+import { useStrings } from '@/hooks/useStrings'
 import { CardThumbnail } from '@/components/deck/CardThumbnail'
 import { Icon } from '@/components/ui/Icon'
 import colors from '@/theme/colors'
@@ -21,11 +22,12 @@ export function CollectionTile({
 	onPress,
 	className = '',
 }: CollectionTileProps) {
+	const s = useStrings()
 	if (!card.encountered) {
 		return (
 			<View
 				accessible
-				accessibilityLabel='Tarjeta sin descubrir'
+				accessibilityLabel={s.deck.undiscovered}
 				className={`aspect-[0.75] items-center justify-center gap-1 rounded-xl border-1.5 border-dashed border-card-border bg-niebla ${className}`}
 			>
 				<Icon icon={SquareLock02Icon} size={20} color={colors.apagado} />
@@ -39,7 +41,7 @@ export function CollectionTile({
 			onPress={onPress}
 			disabled={!onPress}
 			accessibilityRole='button'
-			accessibilityLabel={`${card.name}, ${rarityLabel(card.rarity)}`}
+			accessibilityLabel={`${card.name}, ${rarityLabel(s, card.rarity)}`}
 			className={`aspect-[0.75] overflow-hidden rounded-xl border-1.5 border-bosque bg-bosque active:opacity-80 ${className}`}
 		>
 			<CardThumbnail card={card} className='w-full' fill />
@@ -52,7 +54,7 @@ export function CollectionTile({
 					{card.name}
 				</Text>
 				<Text className='font-sans-semibold text-[12px] text-lima'>
-					{rarityLabel(card.rarity)}
+					{rarityLabel(s, card.rarity)}
 				</Text>
 			</View>
 		</Pressable>

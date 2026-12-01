@@ -2,6 +2,7 @@ import { ArrowDown01Icon, SquareLock02Icon } from '@hugeicons/core-free-icons'
 import { Fragment } from 'react'
 import { Pressable, Text, View } from 'react-native'
 
+import { useStrings } from '@/hooks/useStrings'
 import { CardThumbnail } from '@/components/deck/CardThumbnail'
 import { OfflineFileRow } from '@/components/deck/OfflineFileRow'
 import { Divider } from '@/components/ui/Divider'
@@ -31,9 +32,10 @@ export function OfflineCardRow({
 	expanded,
 	onToggle,
 }: OfflineCardRowProps) {
+	const s = useStrings()
 	const { focused, focusProps } = useFocusRing()
-	const state = cardPackState(files, active)
-	const title = card?.name ?? 'Tarjeta por descubrir'
+	const state = cardPackState(s, files, active)
+	const title = card?.name ?? s.pack.hiddenCard
 	const size = formatBytes(files.reduce((total, file) => total + file.bytes, 0))
 
 	return (
@@ -46,7 +48,7 @@ export function OfflineCardRow({
 				accessibilityRole='button'
 				accessibilityLabel={`${title}, ${state.label}`}
 				accessibilityHint={
-					expanded ? 'Oculta sus archivos' : 'Muestra sus archivos'
+					expanded ? s.pack.hideCardFiles : s.pack.showCardFiles
 				}
 				accessibilityState={{ expanded }}
 				className='min-h-14 flex-row items-center gap-3 rounded-2xl p-3 active:bg-hoja'

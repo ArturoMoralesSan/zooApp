@@ -1,3 +1,4 @@
+import { useStrings } from '@/hooks/useStrings'
 import { TopBar } from '@/components/ui/TopBar'
 import { useScrolled } from '@/hooks/useScrolled'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -20,6 +21,7 @@ import type { SpeciesImage } from '@/types/species'
 import { ScreenStatusBar } from '@/components/ui/ScreenStatusBar'
 
 export default function SpeciesDetailScreen() {
+	const s = useStrings()
 	const bottomSpace = useScrollBottomSpace(0)
 	const router = useRouter()
 	const params = useLocalSearchParams<{ id: string }>()
@@ -72,8 +74,8 @@ export default function SpeciesDetailScreen() {
 	return (
 		<QueryView
 			query={detail}
-			loadingMessage='Cargando especie…'
-			errorTitle='No pudimos cargar la especie'
+			loadingMessage={s.species.loadingOne}
+			errorTitle={s.species.oneError}
 			wrapper={(state) => (
 				<SpeciesStateFrame onBack={() => router.back()}>
 					{state}
@@ -132,10 +134,7 @@ export default function SpeciesDetailScreen() {
 										{/* DESCRIPCIÓN */}
 										{species.description && (
 											<View className='mt-6'>
-												<SectionTitle
-													title='Conoce a esta especie'
-													className='mb-2'
-												/>
+												<SectionTitle title={s.species.meet} className='mb-2' />
 
 												<Text className='text-body text-tinta-2'>
 													{species.description}

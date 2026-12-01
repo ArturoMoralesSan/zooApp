@@ -3,6 +3,7 @@ import { router } from 'expo-router'
 import { useState } from 'react'
 import { Text, View } from 'react-native'
 
+import { useStrings } from '@/hooks/useStrings'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { KeyboardScrollView } from '@/components/ui/KeyboardScrollView'
@@ -23,20 +24,12 @@ import { ApiError, ApiValidationError, isNetworkError } from '@/services/api'
 import { notifyOffline } from '@/services/offline-notice'
 import { useScrollBottomSpace } from '@/theme/layout'
 
-const OFFLINE_DELETE =
-	'No eliminamos tu cuenta. Conéctate a internet e inténtalo de nuevo.'
-
-const REMOVED = [
-	'Tu perfil, foto y datos personales.',
-	'Tus cartas de ZooDeck, duelos, puntos y recompensas.',
-	'Tus sesiones abiertas en cualquier teléfono.',
-]
-
 type ErrorToast = { title: string; message: string } | null
 
 // Perfil → Eliminar cuenta: the label the public /eliminar-cuenta page
 // points to. Permanent: the server deletes everything at once.
 export default function DeleteAccountScreen() {
+	const s = useStrings()
 	const { deleteAccount } = useAuth()
 	const { scrolled, pastTitle, onScroll, onTitleLayout } = useScrolled()
 	const bottomSpace = useScrollBottomSpace(32)
@@ -51,12 +44,12 @@ export default function DeleteAccountScreen() {
 
 	const handleDelete = async () => {
 		if (!password) {
-			setPasswordError('Escribe tu contraseña para confirmar.')
+			setPasswordError(s.profile.passwordToConfirm)
 			return
 		}
 
 		if (await checkOffline()) {
-			notifyOffline(OFFLINE_DELETE)
+			notifyOffline(s.profile.offlineDelete)
 			return
 		}
 
@@ -79,7 +72,7 @@ export default function DeleteAccountScreen() {
 			}
 
 			if (isNetworkError(error)) {
-				notifyOffline(OFFLINE_DELETE)
+				notifyOffline(s.profile.offlineDelete)
 				return
 			}
 
@@ -91,15 +84,15 @@ export default function DeleteAccountScreen() {
 			setErrorToast(
 				error instanceof ApiError && error.status === 429
 					? {
-							title: 'Demasiados intentos',
-							message: 'Espera un minuto e inténtalo de nuevo.',
+							title: s.profile.tooManyTitle,
+							message: s.profile.tooManyMessage,
 						}
 					: {
-							title: 'No se pudo eliminar la cuenta',
+							title: s.profile.deleteFailed,
 							message:
 								error instanceof Error
 									? error.message
-									: 'Inténtalo de nuevo en unos minutos.',
+									: s.profile.tryAgainLater,
 						},
 			)
 		} finally {
@@ -119,7 +112,7 @@ export default function DeleteAccountScreen() {
 
 			<TopBar
 				onBack={() => router.back()}
-				title='Eliminar cuenta'
+				title={s.profile.deleteAccount}
 				showTitle={pastTitle}
 				scrolled={scrolled}
 			/>
@@ -132,49 +125,50 @@ export default function DeleteAccountScreen() {
 				contentContainerStyle={{ paddingBottom: bottomSpace }}
 			>
 				<ScreenHeader
-					title='Eliminar cuenta'
-					subtitle='Borra tu cuenta de ZooApp y los datos asociados a ella.'
+					title={s.profile.deleteAccount}
+					subtitle={s.profile.deleteSubtitle}
 					className='mb-6'
 					onLayout={onTitleLayout}
 				/>
 
 				<Notice
 					tone='warning'
-					title='No se puede deshacer'
-					message='Tu cuenta se elimina en cuanto confirmes. No podrás recuperarla ni sus datos.'
+					title={s.profile.cannotUndoTitle}
+					message={s.profile.cannotUndoMessage}
 				/>
 
 				<Card className='mt-4'>
-					<Text className='text-h3 text-tinta'>Qué se elimina</Text>
+					<Text className='text-h3 text-tinta'>{s.profile.whatIsDeleted}</Text>
 
-					{REMOVED.map((item) => (
+					{s.profile.removed.map((item) => (
 						<Text key={item} className='text-body mt-2 text-tinta-2'>
 							{`•  ${item}`}
 						</Text>
 					))}
 
-					<Text className='text-h3 mt-4 text-tinta'>Qué se conserva</Text>
+					<Text className='text-h3 mt-4 text-tinta'>
+						{s.profile.whatIsKept}
+					</Text>
 
 					<Text className='text-body mt-2 text-tinta-2'>
-						Tus compras de entradas y donativos, sin tus datos personales: son
-						registros fiscales.
+						{s.profile.keptMessage}
 					</Text>
 				</Card>
 
 				{staffMessage ? (
 					<Notice
 						tone='error'
-						title='Esta cuenta no se puede eliminar desde la app'
+						title={s.profile.staffTitle}
 						message={staffMessage}
 						className='mt-6'
 					/>
 				) : (
 					<View className='mt-6'>
 						<PasswordField
-							label='Contraseña'
+							label={s.auth.password}
 							icon={LockPasswordIcon}
 							value={password}
-							placeholder='Tu contraseña'
+							placeholder={s.auth.login.passwordPlaceholder}
 							error={passwordError}
 							onChangeText={(value) => {
 								setPassword(value)
@@ -187,7 +181,7 @@ export default function DeleteAccountScreen() {
 						/>
 
 						<Button
-							title='Eliminar mi cuenta'
+							title={s.profile.deleteMine}
 							variant='danger'
 							onPress={() => void handleDelete()}
 							loading={deleting}

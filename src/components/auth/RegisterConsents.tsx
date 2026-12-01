@@ -2,6 +2,7 @@ import { Text, View } from 'react-native'
 
 import { Checkbox } from '@/components/ui/Checkbox'
 import { TextLink } from '@/components/ui/TextLink'
+import { useStrings } from '@/hooks/useStrings'
 import { openLegalPage } from '@/services/legal'
 
 export type RegisterConsentsValue = {
@@ -26,42 +27,42 @@ export function RegisterConsents({
 	ageError,
 	className = '',
 }: RegisterConsentsProps) {
+	const s = useStrings()
 	const set = (patch: Partial<RegisterConsentsValue>) =>
 		onChange({ ...value, ...patch })
 
 	return (
 		<View className={className}>
 			<Checkbox
-				label='Tengo 13 años o más. Si soy menor de edad, cuento con la autorización de mi madre, padre o tutor.'
+				label={s.auth.register.age}
 				checked={value.ageConfirmed}
 				onChange={(ageConfirmed) => set({ ageConfirmed })}
 				error={ageError}
 			/>
 
-			<Text className='text-overline mb-1 mt-4 text-tinta-2'>Opcional</Text>
+			<Text className='text-overline mb-1 mt-4 text-tinta-2'>
+				{s.auth.register.optional}
+			</Text>
 
 			<Checkbox
-				label='Quiero recibir promociones, eventos y novedades del zoológico.'
+				label={s.auth.register.marketing}
 				checked={value.marketing}
 				onChange={(marketing) => set({ marketing })}
 			/>
 			<Checkbox
-				label='Permito usar estadísticas de mi uso de la app para mejorarla.'
+				label={s.auth.register.statistics}
 				checked={value.statistics}
 				onChange={(statistics) => set({ statistics })}
 			/>
 
-			<Text className='text-meta mt-4'>
-				Al crear tu cuenta aceptas los Términos y condiciones y el Aviso de
-				privacidad.
-			</Text>
+			<Text className='text-meta mt-4'>{s.auth.register.legalNotice}</Text>
 			<View className='flex-row flex-wrap gap-x-4'>
 				<TextLink
-					label='Términos y condiciones'
+					label={s.auth.register.terms}
 					onPress={() => void openLegalPage('terms')}
 				/>
 				<TextLink
-					label='Aviso de privacidad'
+					label={s.auth.register.privacy}
 					onPress={() => void openLegalPage('privacy')}
 				/>
 			</View>

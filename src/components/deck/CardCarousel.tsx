@@ -17,6 +17,7 @@ import Animated, {
 	useSharedValue,
 } from 'react-native-reanimated'
 
+import { useStrings } from '@/hooks/useStrings'
 import { useCardFace } from '@/hooks/useCardAsset'
 import type { OwnedCard } from '@/types/cards'
 
@@ -113,6 +114,7 @@ function CarouselItem({
 	scrollX,
 	onPress,
 }: CarouselItemProps) {
+	const s = useStrings()
 	const animatedStyle = useAnimatedStyle(() => {
 		// 0 when centered, 1 per card of distance.
 		const distance = Math.abs(scrollX.value / STEP - position)
@@ -157,7 +159,7 @@ function CarouselItem({
 				onPress={onPress}
 				accessibilityRole='button'
 				accessibilityState={{ selected }}
-				accessibilityLabel={`${card.name}, tarjeta ${position + 1} de ${total}`}
+				accessibilityLabel={s.deck.carouselItem(card.name, position + 1, total)}
 				className='h-full w-full'
 			>
 				{image ? (

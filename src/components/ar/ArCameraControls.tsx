@@ -1,6 +1,7 @@
 import type { IconSvgElement } from '@hugeicons/react-native'
 import { Pressable, View } from 'react-native'
 
+import { useStrings } from '@/hooks/useStrings'
 import { RoundCameraButton } from '@/components/ar/RoundCameraButton'
 import { FocusRing, useFocusRing } from '@/components/ui/FocusRing'
 
@@ -39,6 +40,7 @@ type ShutterProps = {
 
 // 76dp: white ring around a white disc.
 function Shutter({ onPress }: ShutterProps) {
+	const s = useStrings()
 	const { focused, focusProps } = useFocusRing()
 
 	return (
@@ -46,7 +48,7 @@ function Shutter({ onPress }: ShutterProps) {
 			<Pressable
 				onPress={onPress}
 				accessibilityRole='button'
-				accessibilityLabel='Tomar foto'
+				accessibilityLabel={s.ar.takePhoto}
 				{...focusProps}
 				className={`h-[76px] w-[76px] items-center justify-center rounded-full border-4 active:opacity-80 ${focused ? 'border-bosque' : 'border-blanco'}`}
 			>

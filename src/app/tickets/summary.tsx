@@ -2,6 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { ScrollView, View } from 'react-native'
 
+import { useStrings } from '@/hooks/useStrings'
 import FixedFooter from '@/components/FixedFooter'
 import { ScreenHeader } from '@/components/ui/TabHeader'
 
@@ -35,10 +36,8 @@ type SelectedTicket = {
 
 const NO_TICKET_TYPES: TicketType[] = []
 
-const OFFLINE_PURCHASE =
-	'No enviamos tu compra. Conéctate a internet e inténtalo de nuevo.'
-
 export default function TicketSummaryScreen() {
+	const s = useStrings()
 	const { scrolled, pastTitle, onScroll, onTitleLayout } = useScrolled()
 	const footerSpace = useFixedFooterSpace()
 	const router = useRouter()
@@ -110,7 +109,7 @@ export default function TicketSummaryScreen() {
 		if (summary.length === 0) return
 
 		if (await checkOffline()) {
-			notifyOffline(OFFLINE_PURCHASE)
+			notifyOffline(s.tickets.offlinePurchase)
 			return
 		}
 
@@ -138,14 +137,14 @@ export default function TicketSummaryScreen() {
 			})
 		} catch (error) {
 			if (isNetworkError(error)) {
-				notifyOffline(OFFLINE_PURCHASE)
+				notifyOffline(s.tickets.offlinePurchase)
 				return
 			}
 
 			setPaymentError(
 				error instanceof ApiValidationError
 					? error.message
-					: 'Verifica los datos de tu tarjeta e intenta de nuevo.',
+					: s.tickets.checkCard,
 			)
 		} finally {
 			setPurchasing(false)
@@ -157,7 +156,7 @@ export default function TicketSummaryScreen() {
 			{/* BARRA SUPERIOR FIJA */}
 			<TopBar
 				onBack={() => router.back()}
-				title='Resumen de compra'
+				title={s.tickets.summaryTitle}
 				showTitle={pastTitle}
 				scrolled={scrolled}
 			/>
@@ -174,15 +173,15 @@ export default function TicketSummaryScreen() {
 				keyboardShouldPersistTaps='handled'
 			>
 				<ScreenHeader
-					title='Resumen de compra'
-					subtitle='Revisa tus boletos antes de continuar.'
+					title={s.tickets.summaryTitle}
+					subtitle={s.tickets.summarySubtitle}
 					onLayout={onTitleLayout}
 				/>
 
 				<QueryView
 					query={ticketTypesQuery}
-					loadingMessage='Cargando resumen…'
-					errorTitle='No pudimos cargar el resumen'
+					loadingMessage={s.tickets.loadingSummary}
+					errorTitle={s.tickets.summaryError}
 				>
 					{() => (
 						<>
@@ -203,15 +202,13 @@ export default function TicketSummaryScreen() {
 
 			{/* FOOTER FIJO */}
 			{purchasing ? (
-				<FooterLoadingBar message='Procesando compra...' />
+				<FooterLoadingBar message={s.tickets.processing} />
 			) : (
 				<FixedFooter
-					label='Total a pagar'
-					description={`${totalTickets} ${
-						totalTickets === 1 ? 'boleto seleccionado' : 'boletos seleccionados'
-					}`}
-					amount={formatCurrency(total)}
-					buttonTitle='Aceptar y comprar'
+					label={s.tickets.totalToPay}
+					description={s.tickets.selectedCount(totalTickets)}
+					amount={formatCurrency(s, total)}
+					buttonTitle={s.tickets.acceptAndBuy}
 					onButtonPress={confirmPurchase}
 					disabled={summary.length === 0}
 				/>
@@ -220,7 +217,7 @@ export default function TicketSummaryScreen() {
 			<Toast
 				visible={paymentError !== null}
 				type='error'
-				title='No se pudo completar el pago'
+				title={s.tickets.paymentFailed}
 				message={paymentError ?? ''}
 				onHide={hidePaymentError}
 			/>

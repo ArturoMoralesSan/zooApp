@@ -1,3 +1,4 @@
+import { useStrings } from '@/hooks/useStrings'
 import { Badge, type BadgeTone } from '@/components/ui/Badge'
 import { Card } from '@/components/ui/Card'
 import { IconBox } from '@/components/ui/IconBox'
@@ -50,31 +51,32 @@ function DataValue({ value }: { value: string }) {
 }
 
 export function SpeciesDataGrid({ species }: SpeciesDataGridProps) {
+	const s = useStrings()
 	return (
 		<View className='mt-6'>
-			<SectionTitle title='Datos de la especie' />
+			<SectionTitle title={s.species.data} />
 
 			<View className='flex-row flex-wrap justify-between'>
 				{species.habitat && (
-					<DataTile icon={Tree01Icon} label='Hábitat'>
+					<DataTile icon={Tree01Icon} label={s.species.habitat}>
 						<DataValue value={species.habitat} />
 					</DataTile>
 				)}
 
 				{species.origin && (
-					<DataTile icon={Location01Icon} label='Origen'>
+					<DataTile icon={Location01Icon} label={s.species.origin}>
 						<DataValue value={species.origin} />
 					</DataTile>
 				)}
 
 				{species.diet && (
-					<DataTile icon={NaturalFoodIcon} label='Alimentación'>
+					<DataTile icon={NaturalFoodIcon} label={s.species.diet}>
 						<DataValue value={species.diet} />
 					</DataTile>
 				)}
 
 				{species.conservation_status && (
-					<DataTile icon={Shield01Icon} label='Conservación'>
+					<DataTile icon={Shield01Icon} label={s.species.conservation}>
 						<Badge
 							dot
 							label={species.conservation_status}

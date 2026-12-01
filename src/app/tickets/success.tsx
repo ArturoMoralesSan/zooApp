@@ -7,6 +7,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useMemo } from 'react'
 import { ScrollView, Text, View } from 'react-native'
 import QRCode from 'react-native-qrcode-svg'
+import { useStrings } from '@/hooks/useStrings'
 import { QrFrame } from '@/components/ui/QrFrame'
 
 import FixedFooter from '@/components/FixedFooter'
@@ -28,6 +29,7 @@ import { useScrolled } from '@/hooks/useScrolled'
 import { TopBar } from '@/components/ui/TopBar'
 
 export default function TicketSuccessScreen() {
+	const s = useStrings()
 	const { scrolled, onScroll } = useScrolled()
 	const footerSpace = useFixedFooterSpace()
 	const router = useRouter()
@@ -69,15 +71,15 @@ export default function TicketSuccessScreen() {
 			>
 				{/* CONFIRMACIÓN DE COMPRA */}
 				<SuccessBanner
-					title='¡Compra realizada!'
-					message='Tu compra se realizó correctamente. Guarda tus códigos QR para ingresar al zoológico.'
+					title={s.tickets.successTitle}
+					message={s.tickets.successMessage}
 				/>
 
 				{/* PUNTOS: once per order, from the server */}
 				{order?.points && (
 					<PointsEarnedCard
 						points={order.points}
-						subject='compra'
+						subject='purchase'
 						className='mb-3'
 					/>
 				)}
@@ -88,10 +90,12 @@ export default function TicketSuccessScreen() {
 						<IconBox icon={Ticket01Icon} />
 
 						<View className='min-w-0 flex-1'>
-							<Text className='text-h3 text-tinta'>Tus boletos</Text>
+							<Text className='text-h3 text-tinta'>
+								{s.tickets.yourTickets}
+							</Text>
 
 							<Text className='text-meta mt-1'>
-								Presenta el código QR en la entrada
+								{s.tickets.showQrAtEntrance}
 							</Text>
 						</View>
 					</View>
@@ -108,7 +112,7 @@ export default function TicketSuccessScreen() {
 									<Chip
 										selected
 										label={[
-											`Boleto ${index + 1}`,
+											s.tickets.ticketIndex(index + 1),
 											ticket.ticket_type?.name ??
 												typeName(ticket.ticket_type_id),
 										]
@@ -129,7 +133,7 @@ export default function TicketSuccessScreen() {
 					) : (
 						<View className='w-full items-center justify-center py-6'>
 							<Text className='text-body text-center text-tinta-2'>
-								No se encontraron boletos en esta compra.
+								{s.tickets.noTicketsInPurchase}
 							</Text>
 						</View>
 					)}
@@ -137,15 +141,17 @@ export default function TicketSuccessScreen() {
 
 				{/* TOTAL PAGADO Y FOLIO */}
 				<Card className='mb-3'>
-					<Text className='text-overline text-tinta-2'>Total pagado</Text>
+					<Text className='text-overline text-tinta-2'>
+						{s.tickets.totalPaid}
+					</Text>
 
 					<Text className='mt-1 font-display-x text-[25px] text-bosque'>
-						{formatCurrency(total)}
+						{formatCurrency(s, total)}
 					</Text>
 
 					<Divider />
 
-					<Text className='text-overline text-tinta-2'>Folio</Text>
+					<Text className='text-overline text-tinta-2'>{s.tickets.folio}</Text>
 
 					<Text className='mt-1 font-display-x text-[14px] text-tinta'>
 						#{order?.id ?? '---'}
@@ -155,19 +161,17 @@ export default function TicketSuccessScreen() {
 				{/* INFORMACIÓN IMPORTANTE */}
 				<ListCard
 					icon={InformationCircleIcon}
-					title='Importante'
-					description='Los códigos QR son tus boletos de entrada. Puedes mostrarlos directamente desde tu celular al llegar al zoológico.'
+					title={s.tickets.important}
+					description={s.tickets.importantMessage}
 				/>
 			</ScrollView>
 
 			{/* FOOTER FIJO */}
 			<FixedFooter
-				label='Compra confirmada'
-				description={`${tickets.length} ${
-					tickets.length === 1 ? 'boleto' : 'boletos'
-				}`}
-				amount={formatCurrency(total)}
-				buttonTitle='Ir al inicio'
+				label={s.tickets.confirmed}
+				description={s.tickets.ticketCount(tickets.length)}
+				amount={formatCurrency(s, total)}
+				buttonTitle={s.tickets.goHome}
 				buttonIcon={Home01Icon}
 				onButtonPress={() => router.replace('/')}
 			/>

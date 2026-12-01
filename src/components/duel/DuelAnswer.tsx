@@ -1,6 +1,7 @@
 import { Cancel01Icon, Tick02Icon } from '@hugeicons/core-free-icons'
 import { Pressable, Text, View } from 'react-native'
 
+import { useStrings } from '@/hooks/useStrings'
 import { FocusRing, useFocusRing } from '@/components/ui/FocusRing'
 import { Icon } from '@/components/ui/Icon'
 import colors from '@/theme/colors'
@@ -22,13 +23,6 @@ const looks = {
 	incorrect: { box: 'border-2 border-error bg-error-bg', text: 'text-error' },
 }
 
-const stateLabels = {
-	idle: '',
-	selected: '',
-	correct: ', correcta',
-	incorrect: ', incorrecta',
-}
-
 // Duel answer (DS p.7): normal, correct and incorrect, always with an icon
 // so the state never relies on color alone. Selected shows a filled radio.
 export function DuelAnswer({
@@ -37,6 +31,7 @@ export function DuelAnswer({
 	onPress,
 	className = '',
 }: DuelAnswerProps) {
+	const s = useStrings()
 	const { focused, focusProps } = useFocusRing()
 	const look = looks[state]
 
@@ -64,7 +59,13 @@ export function DuelAnswer({
 				accessibilityState={
 					onPress ? { checked: state === 'selected' } : undefined
 				}
-				accessibilityLabel={`${label}${stateLabels[state]}`}
+				accessibilityLabel={`${label}${
+					state === 'correct'
+						? s.duel.answerCorrect
+						: state === 'incorrect'
+							? s.duel.answerIncorrect
+							: ''
+				}`}
 				{...focusProps}
 				className={`min-h-[52px] flex-row items-center gap-3 rounded-xl px-4 py-3 active:opacity-80 ${focused ? 'border-2 border-bosque bg-blanco' : look.box}`}
 			>

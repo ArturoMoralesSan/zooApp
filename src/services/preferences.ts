@@ -2,6 +2,7 @@ import * as SecureStore from 'expo-secure-store'
 
 import type {
 	AnimalView,
+	LanguagePreference,
 	ArPlacement,
 	GraphicsEffects,
 	GraphicsQuality,
@@ -10,12 +11,14 @@ import { GRAPHICS_PRESETS } from '@/utils/settings'
 
 // App preferences, remembered per device. SecureStore is the only key-value
 // store the app ships with (see hints.ts).
+const LANGUAGE_KEY = 'zooapp_pref_language'
 const AR_PLACEMENT_KEY = 'zooapp_pref_ar_placement'
 const ANIMAL_VIEW_KEY = 'zooapp_pref_animal_view'
 const GRAPHICS_KEY = 'zooapp_pref_graphics'
 // The switches of "Personalizada", kept even while another level is on.
 const GRAPHICS_CUSTOM_KEY = 'zooapp_pref_graphics_custom'
 
+const LANGUAGES: readonly LanguagePreference[] = ['system', 'es', 'en']
 const AR_PLACEMENTS: readonly ArPlacement[] = ['plane', 'auto']
 const ANIMAL_VIEWS: readonly AnimalView[] = ['ar', '360']
 const GRAPHICS_LEVELS: readonly GraphicsQuality[] = [
@@ -24,6 +27,27 @@ const GRAPHICS_LEVELS: readonly GraphicsQuality[] = [
 	'saver',
 	'custom',
 ]
+
+// "Idioma". Unset, unknown or unreadable: 'system'.
+export async function getLanguagePreference(): Promise<LanguagePreference> {
+	try {
+		const value = await SecureStore.getItemAsync(LANGUAGE_KEY)
+
+		return LANGUAGES.find((item) => item === value) ?? 'system'
+	} catch {
+		return 'system'
+	}
+}
+
+export async function setLanguagePreference(
+	value: LanguagePreference,
+): Promise<void> {
+	try {
+		await SecureStore.setItemAsync(LANGUAGE_KEY, value)
+	} catch {
+		// Not critical: the app follows the phone until it's chosen again.
+	}
+}
 
 // How AR places the animal. Unset, unknown or unreadable: 'plane' ('auto'
 // is experimental).

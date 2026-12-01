@@ -4,6 +4,7 @@ import { shareAsync } from 'expo-sharing'
 import type { RefObject } from 'react'
 import type { View } from 'react-native'
 import { captureRef } from 'react-native-view-shot'
+import { getStrings } from '@/i18n'
 
 // AR photos and selfies (A-29 → A-32). They stay on the phone: every shot
 // lives in the cache until the visitor saves or shares it, and the folder is
@@ -13,7 +14,7 @@ export const photosDir = new Directory(Paths.cache, 'photos')
 // The visitor didn't allow saving to the gallery.
 export class PhotoPermissionError extends Error {
 	constructor() {
-		super('Sin permiso para guardar en la galería')
+		super(getStrings().ar.noGalleryPermission)
 		this.name = 'PhotoPermissionError'
 	}
 }
@@ -80,7 +81,7 @@ export async function savePhoto(uri: string) {
 export function sharePhoto(uri: string) {
 	return shareAsync(uri, {
 		mimeType: 'image/jpeg',
-		dialogTitle: 'Comparte tu foto',
+		dialogTitle: getStrings().ar.shareDialog,
 	})
 }
 

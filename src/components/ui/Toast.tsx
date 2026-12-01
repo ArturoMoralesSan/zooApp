@@ -1,4 +1,5 @@
 import { Notice, type NoticeTone } from '@/components/ui/Notice'
+import { useStrings } from '@/hooks/useStrings'
 import type { IconSvgElement } from '@hugeicons/react-native'
 import { useEffect } from 'react'
 import { Pressable, View } from 'react-native'
@@ -25,12 +26,6 @@ function readingTime(text: string) {
 	return Math.min(20000, Math.max(10000, 5000 + text.length * 100))
 }
 
-const defaultTitles = {
-	success: 'Listo',
-	error: 'No se pudo completar',
-	warning: 'Atención',
-}
-
 // Floating Notice below the status bar that hides itself after `duration`
 // (long enough to read the whole message) or when tapped.
 export default function Toast({
@@ -43,7 +38,8 @@ export default function Toast({
 	duration,
 }: ToastProps) {
 	const insets = useSafeAreaInsets()
-	const shownTitle = title ?? defaultTitles[type]
+	const s = useStrings()
+	const shownTitle = title ?? s.common.toastTitles[type]
 	const timeout = duration ?? readingTime(`${shownTitle} ${message}`)
 
 	useEffect(() => {
@@ -69,7 +65,7 @@ export default function Toast({
 			className='absolute left-5 right-5 z-[9999]'
 			style={{ top: insets.top + 12 }}
 		>
-			<Pressable onPress={onHide} accessibilityHint='Toca para cerrar el aviso'>
+			<Pressable onPress={onHide} accessibilityHint={s.common.toastHint}>
 				<Notice tone={type} icon={icon} title={shownTitle} message={message} />
 			</Pressable>
 		</View>

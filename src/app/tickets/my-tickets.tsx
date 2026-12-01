@@ -1,3 +1,4 @@
+import { useStrings } from '@/hooks/useStrings'
 import { useSessionRedirect } from '@/hooks/useSessionRedirect'
 import { useScrollBottomSpace } from '@/theme/layout'
 import { useMyTickets } from '@/hooks/useTickets'
@@ -20,6 +21,7 @@ import { useScrolled } from '@/hooks/useScrolled'
 import { TopBar } from '@/components/ui/TopBar'
 
 export default function MyTicketsScreen() {
+	const s = useStrings()
 	const { scrolled, pastTitle, onScroll, onTitleLayout } = useScrolled()
 	const bottomSpace = useScrollBottomSpace(40)
 	const router = useRouter()
@@ -42,7 +44,7 @@ export default function MyTicketsScreen() {
 			if (!groups.has(orderId)) {
 				groups.set(orderId, {
 					orderId,
-					folio: ticket.order?.folio ?? `Boleto #${ticket.id}`,
+					folio: ticket.order?.folio ?? s.tickets.ticketNumber(ticket.id),
 					status: ticket.order?.status ?? '',
 					total: Number(ticket.order?.total ?? 0),
 					createdAt: ticket.order?.created_at ?? ticket.order?.paid_at ?? null,
@@ -59,7 +61,7 @@ export default function MyTicketsScreen() {
 
 			return dateB - dateA
 		})
-	}, [tickets])
+	}, [tickets, s])
 
 	const activePurchases = useMemo(() => {
 		return purchases.filter((purchase) =>
@@ -88,7 +90,7 @@ export default function MyTicketsScreen() {
 			{/* BARRA SUPERIOR FIJA */}
 			<TopBar
 				onBack={() => router.back()}
-				title='Mis entradas'
+				title={s.tickets.myTickets}
 				showTitle={pastTitle}
 				scrolled={scrolled}
 			/>
@@ -102,8 +104,8 @@ export default function MyTicketsScreen() {
 				contentContainerClassName='px-5 pt-2'
 			>
 				<ScreenHeader
-					title='Mis entradas'
-					subtitle='Consulta tus compras y entradas.'
+					title={s.tickets.myTickets}
+					subtitle={s.tickets.myTicketsSubtitle}
 					onLayout={onTitleLayout}
 				/>
 
@@ -126,24 +128,24 @@ export default function MyTicketsScreen() {
 
 				<QueryView
 					query={myTickets}
-					loadingMessage='Cargando tus entradas…'
-					errorTitle='No pudimos cargar tus entradas'
+					loadingMessage={s.tickets.loadingMine}
+					errorTitle={s.tickets.mineError}
 					isEmpty={() => visiblePurchases.length === 0}
 					empty={
 						tab === 'active'
 							? {
 									icon: Ticket01Icon,
-									title: 'No tienes compras activas',
-									message: 'Cuando compres una entrada aparecerá aquí.',
+									title: s.tickets.noActiveTitle,
+									message: s.tickets.noActiveMessage,
 									action: {
-										title: 'Comprar boletos',
+										title: s.tickets.buyTitle,
 										onPress: () => router.push('/tickets'),
 									},
 								}
 							: {
 									icon: Ticket01Icon,
-									title: 'No tienes historial',
-									message: 'Tus compras anteriores aparecerán aquí.',
+									title: s.tickets.noHistoryTitle,
+									message: s.tickets.noHistoryMessage,
 								}
 					}
 				>

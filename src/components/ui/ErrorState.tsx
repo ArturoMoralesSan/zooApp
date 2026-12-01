@@ -1,6 +1,7 @@
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { IconBox } from '@/components/ui/IconBox'
+import { useStrings } from '@/hooks/useStrings'
 import { Alert02Icon, ReloadIcon } from '@hugeicons/core-free-icons'
 import { Text, View } from 'react-native'
 
@@ -23,6 +24,8 @@ export function ErrorState({
 	onRetry,
 	className = '',
 }: ErrorStateProps) {
+	const s = useStrings()
+
 	return (
 		<Card className={className}>
 			<View accessibilityRole='alert' className='items-center gap-2 px-2 pt-4'>
@@ -31,16 +34,13 @@ export function ErrorState({
 				<Text className='text-h3 text-center text-tinta'>{title}</Text>
 
 				<Text className='text-body text-center text-tinta-2'>
-					{message ??
-						(offline
-							? 'Revisa tu conexión e inténtalo de nuevo.'
-							: 'Algo salió mal de nuestro lado. Inténtalo de nuevo en unos minutos.')}
+					{message ?? (offline ? s.common.errorOffline : s.common.errorServer)}
 				</Text>
 			</View>
 
 			{onRetry && (
 				<Button
-					title='Reintentar'
+					title={s.common.retry}
 					variant='secondary'
 					icon={ReloadIcon}
 					iconPosition='leading'

@@ -10,6 +10,7 @@ import {
 import { CameraView, useCameraPermissions } from 'expo-camera'
 import * as Location from 'expo-location'
 import { router, useFocusEffect } from 'expo-router'
+import { useStrings } from '@/hooks/useStrings'
 import { ScreenStatusBar } from '@/components/ui/ScreenStatusBar'
 import { useCallback, useRef, useState } from 'react'
 import { ActivityIndicator, Linking, Text, View } from 'react-native'
@@ -22,7 +23,6 @@ import { ScanFrame } from '@/components/duel/ScanFrame'
 import { Badge } from '@/components/ui/Badge'
 import BackButton from '@/components/ui/BackButton'
 import { Button } from '@/components/ui/Button'
-import { VISIT_COPY } from '@/components/zoodeck/VisitNotice'
 import { useDuel } from '@/contexts/DuelContext'
 import { useCardAsset, useCardFace } from '@/hooks/useCardAsset'
 import { useDataRefresh } from '@/hooks/useDataRefresh'
@@ -38,7 +38,6 @@ import {
 import { getDuelCoordinates } from '@/services/location'
 import { notifyOffline } from '@/services/offline-notice'
 import colors from '@/theme/colors'
-import type { VisitReason } from '@/types/map'
 import { formatUnlockTime } from '@/utils/cards'
 import { focalPointPosition } from '@/utils/focalPosition'
 import { ZOODECK_VISIT_CHECKS } from '@/utils/zoodeckDebug'
@@ -52,13 +51,8 @@ type ScanState =
 // same code for a moment so the dialog doesn't open again right away.
 const SAME_CODE_COOLDOWN_MS = 3000
 
-const VISIT_TITLES: Record<VisitReason, string> = {
-	location_required: 'Activa tu ubicación',
-	outside_zoo: 'Estás fuera del zoológico',
-	no_ticket: 'Necesitas un boleto para hoy',
-}
-
 export default function ScanScreen() {
+	const s = useStrings()
 	const insets = useSafeAreaInsets()
 	const [permission, requestPermission] = useCameraPermissions()
 	const { isOffline } = useNetworkStatus()
@@ -156,10 +150,7 @@ export default function ScanScreen() {
 			setState({
 				kind: 'unavailable',
 				code,
-				message:
-					error instanceof Error
-						? error.message
-						: 'No pudimos iniciar el duelo.',
+				message: error instanceof Error ? error.message : s.duel.startFailed,
 			})
 		}
 	}
@@ -199,18 +190,18 @@ export default function ScanScreen() {
 	const visitAction =
 		blockedBy === 'location_required'
 			? {
-					title: 'Permitir ubicación',
+					title: s.duel.allowLocation,
 					icon: Location01Icon,
 					onPress: () => void allowLocation(),
 				}
 			: blockedBy === 'no_ticket'
 				? {
-						title: 'Comprar boleto',
+						title: s.duel.buyTicket,
 						icon: Ticket01Icon,
 						onPress: () => router.push('/tickets'),
 					}
 				: {
-						title: 'Reintentar ubicación',
+						title: s.duel.retryLocation,
 						icon: Refresh01Icon,
 						onPress: () => void retryLocation(),
 					}
@@ -252,7 +243,7 @@ export default function ScanScreen() {
 					{!blockedBy && (
 						<CameraNotice
 							icon={QrCodeScanIcon}
-							message='Apunta a la placa del recinto. El QR se escanea solo.'
+							message={s.duel.aimAtPlate}
 							className='mt-4'
 						/>
 					)}
@@ -263,7 +254,7 @@ export default function ScanScreen() {
 						// The scanner is off until the visit allows a duel.
 						<CameraNotice
 							icon={blockedBy === 'no_ticket' ? Ticket01Icon : Location01Icon}
-							message={`${VISIT_TITLES[blockedBy]}. ${VISIT_COPY[blockedBy].message}`}
+							message={`${s.duel.visitTitles[blockedBy]}. ${s.duel.visit[blockedBy].message}`}
 							className='w-full'
 						>
 							<Button
@@ -274,13 +265,12 @@ export default function ScanScreen() {
 							/>
 						</CameraNotice>
 					) : permission && !permission.granted ? (
-						<CameraNotice
-							message='Necesitamos tu cámara para escanear el código QR del recinto.'
-							className='w-full'
-						>
+						<CameraNotice message={s.duel.cameraNeeded} className='w-full'>
 							<Button
 								title={
-									permission.canAskAgain ? 'Permitir cámara' : 'Abrir ajustes'
+									permission.canAskAgain
+										? s.duel.allowCamera
+										: s.duel.openSettings
 								}
 								onPress={() => {
 									if (permission.canAskAgain) {
@@ -309,7 +299,7 @@ export default function ScanScreen() {
 					<View />
 				) : (
 					<Text className='text-center font-sans-semibold text-[14px] text-blanco'>
-						¿No lo detecta? Acércate a 30 cm
+						{s.duel.notDetected}
 					</Text>
 				)}
 			</View>
@@ -321,20 +311,20 @@ export default function ScanScreen() {
 				imagePosition={focalPointPosition(startedCard?.thumbnail_focal)}
 				overline={
 					state.kind === 'started'
-						? ['Nuevo duelo', state.duel.card.category_name]
+						? [s.duel.newDuel, state.duel.card.category_name]
 								.filter(Boolean)
 								.join(' · ')
 						: undefined
 				}
 				title={
 					state.kind === 'started'
-						? `${state.duel.card.name} te ha retado a un duelo`
+						? s.duel.challenged(state.duel.card.name)
 						: undefined
 				}
-				message='Responde sus preguntas para ganar su tarjeta.'
-				primary={{ title: 'Aceptar', icon: SwordsIcon, onPress: accept }}
+				message={s.duel.answerToWin}
+				primary={{ title: s.duel.accept, icon: SwordsIcon, onPress: accept }}
 				// Rejecting costs nothing: the duel resumes on the next scan.
-				secondary={{ title: 'Rechazar', onPress: resume }}
+				secondary={{ title: s.duel.reject, onPress: resume }}
 				onRequestClose={resume}
 			>
 				{state.kind === 'started' && (
@@ -351,8 +341,12 @@ export default function ScanScreen() {
 				align='center'
 				title={state.kind === 'owned' ? state.card.name : undefined}
 				message={state.kind === 'owned' ? state.message : undefined}
-				primary={{ title: 'Ver tarjeta', icon: Cards01Icon, onPress: openCard }}
-				secondary={{ title: 'Seguir escaneando', onPress: resume }}
+				primary={{
+					title: s.duel.seeCard,
+					icon: Cards01Icon,
+					onPress: openCard,
+				}}
+				secondary={{ title: s.duel.keepScanning, onPress: resume }}
 				onRequestClose={resume}
 			/>
 
@@ -360,10 +354,10 @@ export default function ScanScreen() {
 			<DuelDialog
 				visible={state.kind === 'locked'}
 				align='center'
-				title='Vuelve más tarde'
+				title={s.duel.comeBackLater}
 				message={state.kind === 'locked' ? state.message : undefined}
 				primary={{
-					title: 'Seguir escaneando',
+					title: s.duel.keepScanning,
 					icon: ArrowRight01Icon,
 					onPress: resume,
 				}}
@@ -373,7 +367,9 @@ export default function ScanScreen() {
 					<Badge
 						tone='pending'
 						dot
-						label={`Disponible: ${formatUnlockTime(state.attempts.locked_until)}`}
+						label={s.duel.availableAt(
+							formatUnlockTime(s, state.attempts.locked_until),
+						)}
 					/>
 				)}
 			</DuelDialog>
@@ -382,10 +378,10 @@ export default function ScanScreen() {
 			<DuelDialog
 				visible={state.kind === 'unavailable'}
 				align='center'
-				title='No pudimos iniciar el duelo'
+				title={s.duel.couldNotStart}
 				message={state.kind === 'unavailable' ? state.message : undefined}
 				primary={{
-					title: 'Seguir escaneando',
+					title: s.duel.keepScanning,
 					icon: ArrowRight01Icon,
 					onPress: resume,
 				}}
@@ -396,23 +392,25 @@ export default function ScanScreen() {
 			<DuelDialog
 				visible={state.kind === 'visit'}
 				align='center'
-				title={state.kind === 'visit' ? VISIT_TITLES[state.reason] : undefined}
+				title={
+					state.kind === 'visit' ? s.duel.visitTitles[state.reason] : undefined
+				}
 				message={state.kind === 'visit' ? state.message : undefined}
 				primary={
 					state.kind === 'visit' && state.reason === 'no_ticket'
 						? {
-								title: 'Comprar boleto',
+								title: s.duel.buyTicket,
 								icon: Ticket01Icon,
 								onPress: () => router.replace('/tickets'),
 							}
 						: state.kind === 'visit' && state.reason === 'location_required'
 							? {
-									title: 'Permitir ubicación',
+									title: s.duel.allowLocation,
 									icon: Location01Icon,
 									onPress: () => void allowLocation(),
 								}
 							: {
-									title: 'Seguir escaneando',
+									title: s.duel.keepScanning,
 									icon: ArrowRight01Icon,
 									onPress: resume,
 								}
@@ -420,7 +418,7 @@ export default function ScanScreen() {
 				// Outside the zoo there's nothing to do here but keep scanning.
 				secondary={
 					state.kind === 'visit' && state.reason !== 'outside_zoo'
-						? { title: 'Seguir escaneando', onPress: resume }
+						? { title: s.duel.keepScanning, onPress: resume }
 						: undefined
 				}
 				onRequestClose={resume}

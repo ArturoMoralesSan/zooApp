@@ -1,12 +1,16 @@
 import { Text, View } from 'react-native'
 
+import { useStrings } from '@/hooks/useStrings'
+
 export function RegisterHeader() {
+	const s = useStrings()
+
 	return (
 		<View className='items-center'>
-			<Text className='text-h1 text-center'>Crea tu cuenta</Text>
+			<Text className='text-h1 text-center'>{s.auth.register.title}</Text>
 
 			<Text className='text-subtitle mt-2 text-center'>
-				Únete a ZooApp y comienza a descubrir el zoológico.
+				{s.auth.register.subtitle}
 			</Text>
 		</View>
 	)

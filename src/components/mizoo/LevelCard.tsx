@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
 import { Text, View } from 'react-native'
 
+import { formatNumber } from '@/utils/format'
+import { useStrings } from '@/hooks/useStrings'
 import { ProgressBar } from '@/components/ui/ProgressBar'
 
 type LevelCardProps = {
@@ -25,16 +27,19 @@ export function LevelCard({
 	nextLevel,
 	footer,
 }: LevelCardProps) {
+	const s = useStrings()
 	return (
 		<View className='rounded-2xl border-1.5 border-esmeralda bg-esmeralda p-4'>
 			{/* Grouped apart from the footer, which has its own button. */}
 			<View
 				accessible
-				accessibilityLabel={`Nivel actual ${level}, ${points} puntos`}
+				accessibilityLabel={s.mizoo.levelLabel(level, formatNumber(s, points))}
 			>
 				<View className='flex-row items-end justify-between gap-3'>
 					<View className='min-w-0 flex-1'>
-						<Text className='text-overline text-hoja'>Nivel actual</Text>
+						<Text className='text-overline text-hoja'>
+							{s.mizoo.currentLevel}
+						</Text>
 						<Text
 							className='mt-1 font-display text-[22px] text-blanco'
 							numberOfLines={1}
@@ -44,9 +49,9 @@ export function LevelCard({
 					</View>
 
 					<View className='items-end'>
-						<Text className='text-overline text-hoja'>Puntos</Text>
+						<Text className='text-overline text-hoja'>{s.mizoo.points}</Text>
 						<Text className='mt-1 font-display text-[22px] text-blanco'>
-							{points.toLocaleString('es-MX')}
+							{formatNumber(s, points)}
 						</Text>
 					</View>
 				</View>
@@ -54,18 +59,19 @@ export function LevelCard({
 				<ProgressBar
 					progress={progress}
 					tone='onDark'
-					accessibilityLabel='Progreso al siguiente nivel'
+					accessibilityLabel={s.points.progressToNext}
 					className='mt-3'
 				/>
 
 				{nextLevel && (
 					<Text className='text-meta mt-3 text-blanco'>
-						Te faltan{' '}
+						{s.points.toNext.before}
 						<Text className='font-sans-bold text-blanco'>
-							{pointsToNextLevel.toLocaleString('es-MX')}
-						</Text>{' '}
-						puntos para{' '}
+							{formatNumber(s, pointsToNextLevel)}
+						</Text>
+						{s.points.toNext.middle}
 						<Text className='font-sans-bold text-blanco'>{nextLevel}</Text>
+						{s.points.toNext.after}
 					</Text>
 				)}
 			</View>

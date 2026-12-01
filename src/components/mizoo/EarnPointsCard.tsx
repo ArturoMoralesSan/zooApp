@@ -7,6 +7,7 @@ import type { IconSvgElement } from '@hugeicons/react-native'
 import { Fragment } from 'react'
 import { Text, View } from 'react-native'
 
+import { useStrings } from '@/hooks/useStrings'
 import { Card } from '@/components/ui/Card'
 import { Divider } from '@/components/ui/Divider'
 import { IconBox } from '@/components/ui/IconBox'
@@ -17,56 +18,59 @@ type EarnPointsCardProps = {
 	onOpenSeason?: () => void
 }
 
-type Step = { icon: IconSvgElement; title: string; text: string }
+type Step = { icon: IconSvgElement }
 
 // No point values: the zoo sets them per rarity and can change them, and the
 // app only knows them during a season (points/season shows those).
 const STEPS: Step[] = [
 	{
 		icon: QrCodeScanIcon,
-		title: 'Encuentra un código QR',
-		text: 'Búscalo en el recinto de un animal del zoológico.',
 	},
 	{
 		icon: SwordsIcon,
-		title: 'Gana su duelo',
-		text: 'Responde las preguntas sobre el animal.',
 	},
 	{
 		icon: Cards01Icon,
-		title: 'Captura su tarjeta',
-		text: 'Suma puntos y sube de nivel.',
 	},
 ]
 
 // MiZoo's explainer of the one way to earn points in v1: winning duels.
 export function EarnPointsCard({ onOpenSeason }: EarnPointsCardProps) {
+	const s = useStrings()
 	return (
 		<Card>
-			{STEPS.map((step, index) => (
-				<Fragment key={step.title}>
-					{index > 0 && <Divider />}
+			{STEPS.map(({ icon }, index) => {
+				const step = s.mizoo.steps[index]
 
-					<View
-						accessible
-						accessibilityLabel={`Paso ${index + 1}: ${step.title}. ${step.text}`}
-						className='flex-row items-center gap-3'
-					>
-						<IconBox icon={step.icon} />
+				return (
+					<Fragment key={step.title}>
+						{index > 0 && <Divider />}
 
-						<View style={{ flex: 1, minWidth: 0 }}>
-							<Text className='font-sans-bold text-[14px] text-tinta'>
-								{index + 1}. {step.title}
-							</Text>
-							<Text className='text-meta'>{step.text}</Text>
+						<View
+							accessible
+							accessibilityLabel={s.mizoo.stepLabel(
+								index + 1,
+								step.title,
+								step.text,
+							)}
+							className='flex-row items-center gap-3'
+						>
+							<IconBox icon={icon} />
+
+							<View style={{ flex: 1, minWidth: 0 }}>
+								<Text className='font-sans-bold text-[14px] text-tinta'>
+									{index + 1}. {step.title}
+								</Text>
+								<Text className='text-meta'>{step.text}</Text>
+							</View>
 						</View>
-					</View>
-				</Fragment>
-			))}
+					</Fragment>
+				)
+			})}
 
 			{onOpenSeason && (
 				<TextLink
-					label='Ver la temporada de puntos'
+					label={s.mizoo.seeSeason}
 					onPress={onOpenSeason}
 					className='mt-2 self-start'
 				/>

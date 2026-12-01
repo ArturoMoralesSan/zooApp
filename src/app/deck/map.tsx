@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Linking, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
+import { useStrings } from '@/hooks/useStrings'
 import { MapControls } from '@/components/map/MapControls'
 import { MapLayers } from '@/components/map/MapLayers'
 import { UserLocationMarker } from '@/components/map/UserLocationMarker'
@@ -38,6 +39,7 @@ const NO_ZONES: Zone[] = []
 // A-17 Duelos: the zoo map with only the animals that can be challenged
 // (active card, questions and a usable QR), each with its card's state.
 export default function ZooDeckMapScreen() {
+	const s = useStrings()
 	const { userLocation, locationAccuracy, locating, retry } = useUserLocation()
 	const zoodeck = useZooDeckMap(userLocation, locationAccuracy)
 	const { isOffline } = useNetworkStatus()
@@ -189,8 +191,8 @@ export default function ZooDeckMapScreen() {
 	return (
 		<QueryView
 			query={zoodeck}
-			loadingMessage='Cargando mapa…'
-			errorTitle='No pudimos cargar el mapa'
+			loadingMessage={s.duel.loadingMap}
+			errorTitle={s.duel.mapError}
 			wrapper={(state) => (
 				<SafeAreaView className='flex-1 bg-screen px-5 pt-2'>
 					<BackButton onPress={() => router.back()} position='relative' />
@@ -277,16 +279,14 @@ export default function ZooDeckMapScreen() {
 
 								{(isUserInsideZoo || route) && (
 									<TextLink
-										label={route ? 'Quitar ruta' : 'Cómo llegar'}
+										label={route ? s.duel.removeRoute : s.duel.howToGetThere}
 										onPress={route ? () => setRoute(null) : howToGetThere}
 										className='mt-1 self-start'
 									/>
 								)}
 							</View>
 						) : (
-							<Text className='text-meta'>
-								Aún no hay animales para retar. Vuelve pronto.
-							</Text>
+							<Text className='text-meta'>{s.duel.noAnimals}</Text>
 						)}
 					</DuelSheet>
 				</SafeAreaView>

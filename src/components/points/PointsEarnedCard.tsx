@@ -1,6 +1,8 @@
 import { Coins02Icon, Crown02Icon } from '@hugeicons/core-free-icons'
 import { Animated, Text, View } from 'react-native'
 
+import { formatNumber } from '@/utils/format'
+import { useStrings } from '@/hooks/useStrings'
 import { SeasonPointsNotice } from '@/components/points/SeasonPointsNotice'
 import { Badge } from '@/components/ui/Badge'
 import { IconBox } from '@/components/ui/IconBox'
@@ -14,11 +16,9 @@ import { levelProgress } from '@/utils/profile'
 type PointsEarnedCardProps = {
 	points: PointsAward
 	// "Esta compra…" / "Esta donación…" in the season notice.
-	subject: Exclude<PointsSubject, 'carta'>
+	subject: Exclude<PointsSubject, 'card'>
 	className?: string
 }
-
-const formatPoints = (value: number) => value.toLocaleString('es-MX')
 
 // Success screens (tickets, donations): the points the server gave for the
 // action, counted up, with the progress to the next level and the season
@@ -29,6 +29,7 @@ export function PointsEarnedCard({
 	subject,
 	className = '',
 }: PointsEarnedCardProps) {
+	const s = useStrings()
 	const { awarded, total, level, level_up } = points
 	const season = points.season ?? null
 	const levelName = level_up ? level?.name : undefined
@@ -43,12 +44,14 @@ export function PointsEarnedCard({
 
 	if (awarded === 0 && !season) return null
 
+	const formatPoints = (value: number) => formatNumber(s, value)
+
 	const summary = [
-		`Ganaste ${formatPoints(awarded)} puntos.`,
-		`Total: ${formatPoints(total)} puntos.`,
-		levelName ? `Subiste a nivel ${levelName}.` : null,
+		s.points.youEarned(formatPoints(awarded)),
+		s.points.totalSentence(formatPoints(total)),
+		levelName ? s.points.levelUpSentence(levelName) : null,
 		fresh && nextLevel
-			? `Te faltan ${formatPoints(pointsToNextLevel)} puntos para ${nextLevel}.`
+			? s.points.toNextSentence(formatPoints(pointsToNextLevel), nextLevel)
 			: null,
 	]
 		.filter(Boolean)
@@ -66,36 +69,41 @@ export function PointsEarnedCard({
 						<IconBox icon={Coins02Icon} tone='accent' />
 
 						<View style={{ flex: 1, minWidth: 0 }}>
-							<Text className='text-overline text-tinta-2'>Puntos ganados</Text>
+							<Text className='text-overline text-tinta-2'>
+								{s.points.earned}
+							</Text>
 							<View className='flex-row items-baseline gap-1.5'>
 								<Text className='font-display-x text-[34px] text-bosque'>
 									+{formatPoints(shown)}
 								</Text>
-								<Text className='text-h3 text-bosque'>puntos</Text>
+								<Text className='text-h3 text-bosque'>
+									{s.points.pointsWord}
+								</Text>
 							</View>
 						</View>
 					</View>
 
 					<Text className='text-meta mt-2 text-tinta-2'>
-						Total: {formatPoints(total)} puntos
-						{level ? ` · Nivel ${level.name}` : ''}
+						{s.points.total(formatPoints(total))}
+						{level ? s.points.levelSuffix(level.name) : ''}
 					</Text>
 
 					{fresh && (
 						<>
 							<ProgressBar
 								progress={progress}
-								accessibilityLabel='Progreso al siguiente nivel'
+								accessibilityLabel={s.points.progressToNext}
 								className='mt-3'
 							/>
 							{!topLevel && nextLevel && (
 								<Text className='text-meta mt-2 text-tinta'>
-									Te faltan{' '}
+									{s.points.toNext.before}
 									<Text className='font-sans-bold'>
 										{formatPoints(pointsToNextLevel)}
-									</Text>{' '}
-									puntos para{' '}
+									</Text>
+									{s.points.toNext.middle}
 									<Text className='font-sans-bold'>{nextLevel}</Text>
+									{s.points.toNext.after}
 								</Text>
 							)}
 						</>
@@ -106,7 +114,7 @@ export function PointsEarnedCard({
 							<Badge
 								tone='success'
 								icon={Crown02Icon}
-								label={`¡Subiste a nivel ${levelName}!`}
+								label={s.points.levelUp(levelName)}
 							/>
 						</Animated.View>
 					)}

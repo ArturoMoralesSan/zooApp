@@ -1,3 +1,4 @@
+import { useStrings } from '@/hooks/useStrings'
 import { Button } from '@/components/ui/Button'
 import { IconButton } from '@/components/ui/IconButton'
 import { Cancel01Icon } from '@hugeicons/core-free-icons'
@@ -24,6 +25,7 @@ export function SpeciesImageViewer({
 	onSelect,
 	onClose,
 }: SpeciesImageViewerProps) {
+	const s = useStrings()
 	const shown = useOverlayStatusBar(selectedImage !== null)
 	const insets = useSafeAreaInsets()
 	const index = images.findIndex((image) => image.url === selectedImage?.url)
@@ -46,14 +48,14 @@ export function SpeciesImageViewer({
 			>
 				<View className='flex-row items-center justify-between'>
 					<Text className='font-sans-bold text-[14px] text-blanco'>
-						{index >= 0 ? `${index + 1} de ${images.length}` : ''}
+						{index >= 0 ? s.species.photoOf(index + 1, images.length) : ''}
 					</Text>
 
 					<IconButton
 						icon={Cancel01Icon}
 						variant='outline'
 						onPress={onClose}
-						accessibilityLabel='Cerrar'
+						accessibilityLabel={s.common.close}
 					/>
 				</View>
 
@@ -80,7 +82,7 @@ export function SpeciesImageViewer({
 								key={image.id}
 								onPress={() => onSelect(image)}
 								accessibilityRole='imagebutton'
-								accessibilityLabel={`Foto ${i + 1} de ${images.length}`}
+								accessibilityLabel={s.species.photoLabel(i + 1, images.length)}
 								accessibilityState={{ selected: i === index }}
 								className={`h-14 w-14 overflow-hidden rounded-xl border-2 ${i === index ? 'border-lima' : 'border-transparent opacity-70'}`}
 							>
@@ -94,7 +96,7 @@ export function SpeciesImageViewer({
 					</ScrollView>
 				)}
 
-				<Button title='Cerrar' variant='secondary' onPress={onClose} />
+				<Button title={s.common.close} variant='secondary' onPress={onClose} />
 			</View>
 		</Modal>
 	)

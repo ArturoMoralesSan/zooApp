@@ -3,6 +3,8 @@ import { router } from 'expo-router'
 import { Fragment, useState } from 'react'
 import { RefreshControl, ScrollView, Text, View } from 'react-native'
 
+import type { Strings } from '@/i18n'
+import { useStrings } from '@/hooks/useStrings'
 import { SeasonChangeRow } from '@/components/points/SeasonChangeRow'
 import { Card } from '@/components/ui/Card'
 import { Divider } from '@/components/ui/Divider'
@@ -78,15 +80,15 @@ function SeasonHero({ season }: { season: PointSeason }) {
 }
 
 // "2 suben · 1 baja" for the sections' subtitles.
-function summarize(items: Change[]): string {
+function summarize(s: Strings, items: Change[]): string {
 	const up = items.filter((i) => pointChange(i.base, i.points) === 'up').length
 	const down = items.filter(
 		(i) => pointChange(i.base, i.points) === 'down',
 	).length
 
 	return [
-		up ? `${up} ${up === 1 ? 'sube' : 'suben'}` : null,
-		down ? `${down} ${down === 1 ? 'baja' : 'bajan'}` : null,
+		up ? s.points.upCount(up) : null,
+		down ? s.points.downCount(down) : null,
 	]
 		.filter(Boolean)
 		.join(' · ')
@@ -95,6 +97,7 @@ function summarize(items: Change[]): string {
 // What the active points season changes: cards per rarity, then any other
 // action. Informative only: the real points come with each action.
 export default function PointSeasonScreen() {
+	const s = useStrings()
 	const { scrolled, pastTitle, onScroll, onTitleLayout } = useScrolled()
 	const season = usePointSeason()
 	const bottomSpace = useScrollBottomSpace(32)
@@ -117,7 +120,7 @@ export default function PointSeasonScreen() {
 		<ScreenBackground>
 			<TopBar
 				onBack={() => router.back()}
-				title='Temporada de puntos'
+				title={s.points.season}
 				showTitle={pastTitle}
 				scrolled={scrolled}
 			/>
@@ -138,21 +141,21 @@ export default function PointSeasonScreen() {
 				}
 			>
 				<ScreenHeader
-					title='Temporada de puntos'
-					subtitle='Así cambian los puntos mientras dure.'
+					title={s.points.season}
+					subtitle={s.points.seasonSubtitle}
 					className='mb-6'
 					onLayout={onTitleLayout}
 				/>
 
 				<QueryView
 					query={season}
-					loadingMessage='Cargando la temporada…'
-					errorTitle='No pudimos cargar la temporada'
+					loadingMessage={s.points.loadingSeason}
+					errorTitle={s.points.seasonError}
 					isEmpty={(data) => data === null}
 					empty={{
 						icon: SparklesIcon,
-						title: 'No hay temporada activa',
-						message: 'Por ahora cada acción da sus puntos de siempre.',
+						title: s.points.noSeasonTitle,
+						message: s.points.noSeasonMessage,
 					}}
 				>
 					{(data) => {
@@ -160,7 +163,7 @@ export default function PointSeasonScreen() {
 
 						const cards: Change[] = data.cards.map((card) => ({
 							key: card.rarity,
-							label: `Carta ${rarityLabel(card.rarity).toLowerCase()}`,
+							label: s.points.cardRarity(rarityLabel(s, card.rarity)),
 							base: card.base_points,
 							points: card.points,
 						}))
@@ -178,8 +181,8 @@ export default function PointSeasonScreen() {
 								{cards.length > 0 && (
 									<View>
 										<SectionTitle
-											title='Cartas'
-											subtitle={`Al capturar una carta · ${summarize(cards)}`}
+											title={s.points.cards}
+											subtitle={s.points.cardsSubtitle(summarize(s, cards))}
 										/>
 										<ChangeList items={cards} />
 									</View>
@@ -188,8 +191,8 @@ export default function PointSeasonScreen() {
 								{other.length > 0 && (
 									<View>
 										<SectionTitle
-											title='Otras acciones'
-											subtitle={summarize(other)}
+											title={s.points.otherActions}
+											subtitle={summarize(s, other)}
 										/>
 										<ChangeList items={other} />
 									</View>
@@ -197,8 +200,8 @@ export default function PointSeasonScreen() {
 
 								<Text className='text-meta text-tinta-2'>
 									{cards.length + other.length > 0
-										? 'Lo que no aparece aquí da sus puntos de siempre. Los puntos que ganas te los confirmamos al completar cada acción.'
-										: 'Esta temporada no cambia los puntos: cada acción da sus puntos de siempre.'}
+										? s.points.seasonFootnote
+										: s.points.seasonNoChanges}
 								</Text>
 							</View>
 						)

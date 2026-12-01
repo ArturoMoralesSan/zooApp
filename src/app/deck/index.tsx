@@ -3,6 +3,7 @@ import { router } from 'expo-router'
 import { useMemo, useState } from 'react'
 import { RefreshControl, View } from 'react-native'
 
+import { useStrings } from '@/hooks/useStrings'
 import { CardGrid } from '@/components/deck/CardGrid'
 import { DeckCardTile } from '@/components/deck/DeckCardTile'
 import { KeyboardScrollView } from '@/components/ui/KeyboardScrollView'
@@ -23,6 +24,7 @@ type DeckTab = 'owned' | 'all'
 const PRIMARY = colors.esmeralda
 
 export default function DeckScreen() {
+	const s = useStrings()
 	const { scrolled, pastTitle, onScroll, onTitleLayout } = useScrolled()
 	const bottomSpace = useScrollBottomSpace(40)
 
@@ -62,7 +64,7 @@ export default function DeckScreen() {
 		<ScreenBackground>
 			<TopBar
 				onBack={() => router.back()}
-				title='Mi Deck'
+				title={s.deck.title}
 				showTitle={pastTitle}
 				scrolled={scrolled}
 			/>
@@ -83,8 +85,8 @@ export default function DeckScreen() {
 				}
 			>
 				<ScreenHeader
-					title='Mi Deck'
-					subtitle='Las tarjetas que has ganado en tus duelos.'
+					title={s.deck.title}
+					subtitle={s.deck.subtitle}
 					className='mb-6'
 					onLayout={onTitleLayout}
 				/>
@@ -95,37 +97,36 @@ export default function DeckScreen() {
 					tabs={[
 						{
 							key: 'owned',
-							label: `Obtenidos · ${ownedCount}`,
+							label: s.deck.ownedTab(ownedCount),
 						},
-						{ key: 'all', label: `Todos · ${cards.length}` },
+						{ key: 'all', label: s.deck.allTab(cards.length) },
 					]}
 				/>
 
 				<SearchField
-					label='Buscar tarjeta'
+					label={s.deck.search}
 					value={search}
 					onChangeText={setSearch}
-					placeholder='Buscar tarjeta'
+					placeholder={s.deck.search}
 				/>
 
 				<QueryView
 					query={cardsQuery}
-					loadingMessage='Cargando tus tarjetas…'
+					loadingMessage={s.deck.loadingCards}
 					loadingLayout='tiles'
-					errorTitle='No pudimos cargar tus tarjetas'
+					errorTitle={s.deck.cardsError}
 					isEmpty={() => visibleCards.length === 0}
 					empty={
 						query
 							? {
 									icon: Cards01Icon,
-									title: 'No encontramos tarjetas',
-									message: 'Intenta con otro nombre.',
+									title: s.deck.noResultsTitle,
+									message: s.deck.noResultsMessage,
 								}
 							: {
 									icon: Cards01Icon,
-									title: 'Aún no tienes tarjetas',
-									message:
-										'Escanea el QR de un recinto y gana el duelo para obtener tu primera tarjeta.',
+									title: s.deck.emptyTitle,
+									message: s.deck.emptyMessage,
 								}
 					}
 					className='mt-6'

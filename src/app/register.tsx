@@ -17,17 +17,17 @@ import { notifyOffline } from '@/services/offline-notice'
 import { PasswordField } from '@/components/ui/PasswordField'
 import { TextField } from '@/components/ui/TextField'
 import type { RegisterFormErrors as FormErrors } from '@/types/auth'
+import { useStrings } from '@/hooks/useStrings'
 import { validateRegisterForm } from '@/utils/auth'
 import { router } from 'expo-router'
 import { useState } from 'react'
 import { Image, ImageBackground, View } from 'react-native'
 import { ScreenStatusBar } from '@/components/ui/ScreenStatusBar'
 
-const OFFLINE_MESSAGE = 'Conéctate a internet para crear tu cuenta.'
-
 export default function Register() {
 	const bottomSpace = useScrollBottomSpace(48)
 	const { register } = useAuth()
+	const s = useStrings()
 
 	const [name, setName] = useState('')
 	const [email, setEmail] = useState('')
@@ -57,7 +57,7 @@ export default function Register() {
 		setError('')
 		setErrors({})
 
-		const localErrors = validateRegisterForm({
+		const localErrors = validateRegisterForm(s, {
 			name,
 			email,
 			password,
@@ -72,7 +72,7 @@ export default function Register() {
 
 		// Not sent while offline: the request would only fail.
 		if (await checkOffline()) {
-			notifyOffline(OFFLINE_MESSAGE)
+			notifyOffline(s.auth.register.offline)
 			return
 		}
 
@@ -92,7 +92,7 @@ export default function Register() {
 			router.replace('/(tabs)')
 		} catch (err) {
 			if (isNetworkError(err)) {
-				notifyOffline(OFFLINE_MESSAGE)
+				notifyOffline(s.auth.register.offline)
 				return
 			}
 
@@ -118,15 +118,13 @@ export default function Register() {
 				if (Object.keys(apiErrors).length > 0) {
 					setErrors(apiErrors)
 				} else {
-					setError('Revisa tus datos e inténtalo de nuevo.')
+					setError(s.auth.checkYourData)
 				}
 
 				return
 			}
 
-			setError(
-				err instanceof Error ? err.message : 'No fue posible crear la cuenta.',
-			)
+			setError(err instanceof Error ? err.message : s.auth.register.failed)
 		} finally {
 			setLoading(false)
 		}
@@ -159,7 +157,7 @@ export default function Register() {
 					<Image
 						source={require('../../assets/images/zooapp-logo.png')}
 						resizeMode='contain'
-						accessibilityLabel='Logo de ZooApp'
+						accessibilityLabel={s.auth.logo}
 						className='h-12 w-16'
 					/>
 				</View>
@@ -171,7 +169,7 @@ export default function Register() {
 
 					{/* NOMBRE */}
 					<TextField
-						label='Nombre completo'
+						label={s.auth.register.name}
 						className='mt-8'
 						error={errors.name}
 						value={name}
@@ -179,7 +177,7 @@ export default function Register() {
 							setName(value)
 							clearFieldError('name')
 						}}
-						placeholder='Tu nombre'
+						placeholder={s.auth.register.namePlaceholder}
 						autoCapitalize='words'
 						autoCorrect={false}
 						returnKeyType='next'
@@ -187,14 +185,14 @@ export default function Register() {
 
 					{/* CORREO */}
 					<TextField
-						label='Correo electrónico'
+						label={s.auth.email}
 						error={errors.email}
 						value={email}
 						onChangeText={(value) => {
 							setEmail(value)
 							clearFieldError('email')
 						}}
-						placeholder='correo@ejemplo.com'
+						placeholder={s.auth.emailPlaceholder}
 						keyboardType='email-address'
 						autoCapitalize='none'
 						autoCorrect={false}
@@ -205,7 +203,7 @@ export default function Register() {
 
 					{/* CONTRASEÑA */}
 					<PasswordField
-						label='Contraseña'
+						label={s.auth.password}
 						error={errors.password}
 						value={password}
 						onChangeText={(value) => {
@@ -213,7 +211,7 @@ export default function Register() {
 							clearFieldError('password')
 							clearFieldError('password_confirmation')
 						}}
-						placeholder='Mínimo 8 caracteres'
+						placeholder={s.auth.register.passwordPlaceholder}
 						autoCapitalize='none'
 						autoCorrect={false}
 						textContentType='newPassword'
@@ -223,16 +221,16 @@ export default function Register() {
 
 					{/* CONFIRMAR CONTRASEÑA */}
 					<PasswordField
-						label='Confirmar contraseña'
+						label={s.auth.register.confirmPassword}
 						error={errors.password_confirmation}
-						showLabel='Mostrar confirmación de contraseña'
-						hideLabel='Ocultar confirmación de contraseña'
+						showLabel={s.auth.register.showConfirmation}
+						hideLabel={s.auth.register.hideConfirmation}
 						value={passwordConfirmation}
 						onChangeText={(value) => {
 							setPasswordConfirmation(value)
 							clearFieldError('password_confirmation')
 						}}
-						placeholder='Repite tu contraseña'
+						placeholder={s.auth.register.confirmPlaceholder}
 						autoCapitalize='none'
 						autoCorrect={false}
 						textContentType='newPassword'
@@ -256,7 +254,7 @@ export default function Register() {
 					{error !== '' && (
 						<Notice
 							tone='error'
-							title='No se pudo crear la cuenta'
+							title={s.auth.register.errorTitle}
 							message={error}
 							className='mt-5'
 						/>
@@ -264,7 +262,7 @@ export default function Register() {
 
 					{/* BOTÓN CREAR CUENTA */}
 					<Button
-						title='Crear cuenta'
+						title={s.auth.register.submit}
 						onPress={handleRegister}
 						loading={loading}
 						className='mt-8'
@@ -272,8 +270,8 @@ export default function Register() {
 
 					{/* INICIAR SESIÓN */}
 					<AuthSwitchLink
-						prompt='¿Ya tienes una cuenta?'
-						label='Inicia sesión'
+						prompt={s.auth.register.haveAccount}
+						label={s.auth.register.logIn}
 						onPress={() => router.replace('/login')}
 					/>
 				</AuthCard>

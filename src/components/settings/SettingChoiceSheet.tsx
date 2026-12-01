@@ -1,6 +1,7 @@
 import { Cancel01Icon } from '@hugeicons/core-free-icons'
 import { Text, View } from 'react-native'
 
+import { useStrings } from '@/hooks/useStrings'
 import { SettingOptionCard } from '@/components/settings/SettingOptionCard'
 import { BottomSheet } from '@/components/ui/BottomSheet'
 import { IconButton } from '@/components/ui/IconButton'
@@ -26,6 +27,7 @@ export function SettingChoiceSheet<T extends string>({
 	onChange,
 	onClose,
 }: SettingChoiceSheetProps<T>) {
+	const s = useStrings()
 	return (
 		<BottomSheet visible={visible} onClose={onClose}>
 			<View className='flex-row items-start gap-3'>
@@ -39,7 +41,7 @@ export function SettingChoiceSheet<T extends string>({
 				<IconButton
 					icon={Cancel01Icon}
 					onPress={onClose}
-					accessibilityLabel='Cerrar'
+					accessibilityLabel={s.common.close}
 				/>
 			</View>
 

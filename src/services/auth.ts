@@ -1,3 +1,4 @@
+import { getStrings } from '@/i18n'
 import type { RegisterData } from '@/types/auth'
 import type { User } from '@/types/user'
 
@@ -55,7 +56,7 @@ export async function getCurrentUser(): Promise<User> {
 	const token = await getToken()
 
 	if (!token) {
-		throw new Error('No hay una sesión activa.')
+		throw new Error(getStrings().common.noSession)
 	}
 
 	const response = await api<UserResponse>(userKeys.current)

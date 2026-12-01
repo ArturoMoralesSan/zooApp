@@ -10,6 +10,7 @@ import { router, useFocusEffect } from 'expo-router'
 import { useCallback, useState } from 'react'
 import { ScrollView, View } from 'react-native'
 
+import { useStrings } from '@/hooks/useStrings'
 import { SettingChoiceSheet } from '@/components/settings/SettingChoiceSheet'
 import { Badge } from '@/components/ui/Badge'
 import { ListCard } from '@/components/ui/ListCard'
@@ -22,27 +23,30 @@ import { useAnimalView } from '@/hooks/useAnimalView'
 import { useArAvailability } from '@/hooks/useArAvailability'
 import { useArPlacement } from '@/hooks/useArPlacement'
 import { useGraphicsQuality } from '@/hooks/useGraphicsQuality'
+import { useLanguage } from '@/hooks/useLanguage'
 import { useScrolled } from '@/hooks/useScrolled'
 import { useScrollBottomSpace } from '@/theme/layout'
-import type { AppLanguage, ThemeMode } from '@/types/settings'
+import type { ThemeMode } from '@/types/settings'
 import { formatBytes } from '@/utils/format'
 import {
-	ANIMAL_VIEW_OPTIONS,
-	AR_PLACEMENT_OPTIONS,
+	animalViewOptions,
+	arPlacementOptions,
 	DRAFT_STORAGE,
-	GRAPHICS_OPTIONS,
-	LANGUAGE_OPTIONS,
+	graphicsOptions,
+	languageOptions,
 	optionLabel,
-	THEME_OPTIONS,
+	themeOptions,
 } from '@/utils/settings'
 
 type Sheet = 'language' | 'theme' | 'view' | 'placement' | null
 
-// App preferences. "Vista de los animales", "Colocación del animal" and "Calidad gráfica" (its own
-// screen) are saved and used by AR and the 360° view; language and theme
-// are still a draft: those choices live only while the screen is open and
-// don't change the app yet.
+// App preferences. "Idioma" switches the app at once; "Vista de los
+// animales", "Colocación del animal" and "Calidad gráfica" (its own screen)
+// are saved and used by AR and the 360° view. The theme is still a draft:
+// the choice lives only while the screen is open and doesn't change the app
+// yet.
 export default function SettingsScreen() {
+	const s = useStrings()
 	const { scrolled, pastTitle, onScroll, onTitleLayout } = useScrolled()
 	const bottomSpace = useScrollBottomSpace(32)
 	// The camera isn't needed just to know whether AR exists.
@@ -50,7 +54,7 @@ export default function SettingsScreen() {
 	const noAr = availability === 'unsupported'
 
 	const [sheet, setSheet] = useState<Sheet>(null)
-	const [language, setLanguage] = useState<AppLanguage>('es')
+	const { language, setLanguage } = useLanguage()
 	const [theme, setTheme] = useState<ThemeMode>('light')
 	// null while they're read: the rows show no value yet.
 	const { view, setView, reload: reloadView } = useAnimalView()
@@ -71,7 +75,7 @@ export default function SettingsScreen() {
 	// Badge is self-start; the wrapper centres it with the chevron.
 	const soon = (
 		<View>
-			<Badge tone='neutral' label='Próximamente' />
+			<Badge tone='neutral' label={s.common.comingSoon} />
 		</View>
 	)
 
@@ -79,7 +83,7 @@ export default function SettingsScreen() {
 		<ScreenBackground>
 			<TopBar
 				onBack={() => router.back()}
-				title='Configuración'
+				title={s.settings.title}
 				showTitle={pastTitle}
 				scrolled={scrolled}
 			/>
@@ -92,62 +96,63 @@ export default function SettingsScreen() {
 				contentContainerStyle={{ paddingBottom: bottomSpace }}
 			>
 				<ScreenHeader
-					title='Configuración'
-					subtitle='Preferencias de la aplicación en este teléfono.'
+					title={s.settings.title}
+					subtitle={s.settings.subtitle}
 					className='mb-6'
 					onLayout={onTitleLayout}
 				/>
 
 				{/* GENERAL */}
-				<SectionTitle title='General' />
+				<SectionTitle title={s.settings.general} />
 				<View className='gap-3'>
 					<ListCard
 						icon={LanguageSquareIcon}
-						title='Idioma'
-						description={optionLabel(LANGUAGE_OPTIONS, language)}
-						trailing={soon}
-						onPress={() => setSheet('language')}
+						title={s.settings.language}
+						description={
+							language ? optionLabel(languageOptions(s), language) : undefined
+						}
+						onPress={language ? () => setSheet('language') : undefined}
 					/>
 					<ListCard
 						icon={PaintBoardIcon}
-						title='Apariencia'
-						description={optionLabel(THEME_OPTIONS, theme)}
+						title={s.settings.appearance}
+						description={optionLabel(themeOptions(s), theme)}
 						trailing={soon}
 						onPress={() => setSheet('theme')}
 					/>
 				</View>
 
 				{/* AR Y 3D */}
-				<SectionTitle title='Realidad aumentada y 3D' className='mb-3 mt-6' />
+				<SectionTitle title={s.settings.arAnd3d} className='mb-3 mt-6' />
 				{noAr && (
 					<Notice
 						tone='warning'
-						title='Tu teléfono no es compatible con AR'
-						message='Verás a los animales en la vista 360°. La calidad gráfica también se aplica ahí.'
+						title={s.settings.noArTitle}
+						message={s.settings.noArMessage}
 						className='mb-3'
 					/>
 				)}
 				<View className='gap-3'>
 					<ListCard
 						icon={view === '360' || noAr ? Rotate360Icon : VrGlassesIcon}
-						title='Vista de los animales'
+						title={s.settings.animalView}
 						description={
 							noAr
-								? 'Vista 360° (este teléfono no tiene AR)'
+								? s.settings.animalViewNoAr
 								: view
-									? optionLabel(ANIMAL_VIEW_OPTIONS, view)
+									? optionLabel(animalViewOptions(s), view)
 									: undefined
 						}
 						onPress={noAr || !view ? undefined : () => setSheet('view')}
 					/>
 					<ListCard
 						icon={VrGlassesIcon}
-						title='Colocación del animal'
+						title={s.settings.placement}
 						description={
 							noAr
-								? 'No disponible en este teléfono'
+								? s.settings.placementUnavailable
 								: placement
-									? optionLabel(AR_PLACEMENT_OPTIONS, placement)
+									? optionLabel(arPlacementOptions(s), placement)
 									: undefined
 						}
 						onPress={
@@ -156,38 +161,40 @@ export default function SettingsScreen() {
 					/>
 					<ListCard
 						icon={DashboardSpeed01Icon}
-						title='Calidad gráfica'
+						title={s.settings.graphics}
 						description={
-							graphics ? optionLabel(GRAPHICS_OPTIONS, graphics) : undefined
+							graphics ? optionLabel(graphicsOptions(s), graphics) : undefined
 						}
 						onPress={() => router.push('/settings/graphics')}
 					/>
 				</View>
 
 				{/* ALMACENAMIENTO */}
-				<SectionTitle title='Almacenamiento' className='mb-3 mt-6' />
+				<SectionTitle title={s.settings.storage} className='mb-3 mt-6' />
 				<ListCard
 					icon={HardDriveIcon}
-					title='Espacio y descargas'
-					description={`${formatBytes(used)} en uso`}
+					title={s.settings.spaceAndDownloads}
+					description={s.settings.inUse(formatBytes(used))}
 					onPress={() => router.push('/settings/storage')}
 				/>
 			</ScrollView>
 
-			<SettingChoiceSheet
-				visible={sheet === 'language'}
-				title='Idioma'
-				description='Pronto podrás usar la app en inglés.'
-				options={LANGUAGE_OPTIONS}
-				value={language}
-				onChange={setLanguage}
-				onClose={closeSheet}
-			/>
+			{language && (
+				<SettingChoiceSheet
+					visible={sheet === 'language'}
+					title={s.settings.language}
+					description={s.settings.languageNote || undefined}
+					options={languageOptions(s)}
+					value={language}
+					onChange={setLanguage}
+					onClose={closeSheet}
+				/>
+			)}
 			<SettingChoiceSheet
 				visible={sheet === 'theme'}
-				title='Apariencia'
-				description='El tema oscuro llegará pronto.'
-				options={THEME_OPTIONS}
+				title={s.settings.appearance}
+				description={s.settings.appearanceSoon}
+				options={themeOptions(s)}
 				value={theme}
 				onChange={setTheme}
 				onClose={closeSheet}
@@ -195,9 +202,9 @@ export default function SettingsScreen() {
 			{view && (
 				<SettingChoiceSheet
 					visible={sheet === 'view'}
-					title='Vista de los animales'
-					description='Cómo se abre el animal desde una tarjeta o un duelo. También puedes cambiarla en la propia vista.'
-					options={ANIMAL_VIEW_OPTIONS}
+					title={s.settings.animalView}
+					description={s.settings.animalViewDescription}
+					options={animalViewOptions(s)}
 					value={view}
 					onChange={setView}
 					onClose={closeSheet}
@@ -206,9 +213,9 @@ export default function SettingsScreen() {
 			{placement && (
 				<SettingChoiceSheet
 					visible={sheet === 'placement'}
-					title='Colocación del animal'
-					description='Cómo aparece el animal al abrir la cámara en AR.'
-					options={AR_PLACEMENT_OPTIONS}
+					title={s.settings.placement}
+					description={s.settings.placementDescription}
+					options={arPlacementOptions(s)}
 					value={placement}
 					onChange={setPlacement}
 					onClose={closeSheet}

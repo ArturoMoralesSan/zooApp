@@ -9,6 +9,7 @@ import {
 } from '@hugeicons/core-free-icons'
 import { ViroARSceneNavigator } from '@reactvision/react-viro'
 import { router, useFocusEffect } from 'expo-router'
+import { useStrings } from '@/hooks/useStrings'
 import { ScreenStatusBar } from '@/components/ui/ScreenStatusBar'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ActivityIndicator, BackHandler, Text, View } from 'react-native'
@@ -61,6 +62,7 @@ type ToastState = {
 } | null
 
 export default function DuelPlayScreen() {
+	const s = useStrings()
 	const insets = useSafeAreaInsets()
 	const { isOffline } = useNetworkStatus()
 	const { addOwnedCard, refreshCards, refreshProfile } = useDataRefresh()
@@ -260,8 +262,8 @@ export default function DuelPlayScreen() {
 				style={{ paddingBottom: insets.bottom }}
 			>
 				<ScreenStatusBar style='light' />
-				<CameraNotice message='Este duelo ya no está disponible. Escanea el QR del recinto otra vez.' />
-				<Button title='Volver' onPress={leave} />
+				<CameraNotice message={s.duel.noLongerAvailable} />
+				<Button title={s.duel.back} onPress={leave} />
 			</View>
 		)
 	}
@@ -270,7 +272,7 @@ export default function DuelPlayScreen() {
 	const question = questions[index]
 	const isLast = index === questions.length - 1
 	const allAnswered = questions.every((q) => answers[q.id] !== undefined)
-	const attemptsLabel = `${attempts.left} ${attempts.left === 1 ? 'intento' : 'intentos'}`
+	const attemptsLabel = s.duel.attempts(attempts.left)
 
 	// After a failed submit, the picked option shows ✓/✗ behind the dialog.
 	// The correct option is never revealed here.
@@ -314,15 +316,15 @@ export default function DuelPlayScreen() {
 				void refreshCards()
 				setToast({
 					type: 'warning',
-					title: 'Ya recibimos tus respuestas',
-					message: 'Revisa tu colección y tus puntos.',
+					title: s.duel.alreadyReceivedTitle,
+					message: s.duel.alreadyReceivedMessage,
 				})
 				return
 			}
 
 			setToast({
-				title: 'No pudimos enviar tus respuestas',
-				message: error instanceof Error ? error.message : 'Inténtalo de nuevo.',
+				title: s.duel.sendFailed,
+				message: error instanceof Error ? error.message : s.duel.tryAgain,
 			})
 		}
 	}
@@ -344,7 +346,7 @@ export default function DuelPlayScreen() {
 				return
 			}
 
-			setToast({ title: 'No pudimos reintentar', message: started.message })
+			setToast({ title: s.duel.retryFailed, message: started.message })
 		} catch (error) {
 			if (isNetworkError(error)) {
 				notifyOffline()
@@ -352,8 +354,8 @@ export default function DuelPlayScreen() {
 			}
 
 			setToast({
-				title: 'No pudimos reintentar',
-				message: error instanceof Error ? error.message : 'Inténtalo de nuevo.',
+				title: s.duel.retryFailed,
+				message: error instanceof Error ? error.message : s.duel.tryAgain,
 			})
 		} finally {
 			setRetrying(false)
@@ -435,9 +437,7 @@ export default function DuelPlayScreen() {
 				{phase === 'placing' && switching && (
 					<CameraNotice
 						message={
-							switchingTo === '360'
-								? 'Abriendo la Vista 360°…'
-								: 'Abriendo la cámara…'
+							switchingTo === '360' ? s.ar.opening360 : s.ar.openingCamera
 						}
 						className='mt-4'
 					>
@@ -457,14 +457,14 @@ export default function DuelPlayScreen() {
 						icon={auto ? Target02Icon : Touch01Icon}
 						message={
 							model.downloading
-								? 'Descargando el animal…'
+								? s.ar.downloading
 								: modelLoading || startingAr
-									? `Cargando a ${card.name}…`
+									? s.ar.loadingAnimal(card.name)
 									: !auto
-										? `Toca el plano donde quieras colocar a ${card.name}.`
+										? s.ar.tapPlane(card.name)
 										: planeFound
-											? `Apunta al suelo donde quieras a ${card.name}.`
-											: 'Mueve el teléfono despacio para encontrar el suelo.'
+											? s.ar.aimFloor(card.name)
+											: s.ar.findFloor
 						}
 						className='mt-4'
 					>
@@ -483,7 +483,7 @@ export default function DuelPlayScreen() {
 							</Text>
 							{/* Badge is self-start; its wrapper is what gets centered. */}
 							<View>
-								<Badge tone='success' label={rarityLabel(card.rarity)} />
+								<Badge tone='success' label={rarityLabel(s, card.rarity)} />
 							</View>
 						</View>
 
@@ -491,18 +491,18 @@ export default function DuelPlayScreen() {
 
 						{modelStatus === 'error' && (
 							<CameraNotice
-								message={`No pudimos mostrar a ${card.name}, pero puedes jugar el duelo.`}
+								message={s.duel.showFailed(card.name)}
 								className='mb-3'
 							/>
 						)}
 
 						<CameraNotice
 							icon={SwordsIcon}
-							message={`${card.name} está listo. Tienes ${attemptsLabel} para ganar su tarjeta.`}
+							message={s.duel.ready(card.name, attemptsLabel)}
 						/>
 
 						<Button
-							title='Empezar duelo'
+							title={s.duel.startDuel}
 							icon={ArrowRight01Icon}
 							iconPosition='leading'
 							onPress={() => setPhase('quiz')}
@@ -519,7 +519,7 @@ export default function DuelPlayScreen() {
 						<View className='mt-3 rounded-2xl border-1.5 border-card-border bg-blanco p-4'>
 							<View className='flex-row items-center justify-between gap-3'>
 								<Text className='text-overline min-w-0 flex-1 text-esmeralda'>
-									Pregunta {index + 1} de {questions.length} · {card.name}
+									{s.duel.questionOf(index + 1, questions.length, card.name)}
 								</Text>
 								<Badge tone='success' label={attemptsLabel} />
 							</View>
@@ -552,7 +552,7 @@ export default function DuelPlayScreen() {
 							{index > 0 && (
 								<View style={{ flex: 1 }}>
 									<Button
-										title='Anterior'
+										title={s.duel.previous}
 										variant='secondary'
 										onPress={() => setIndex(index - 1)}
 									/>
@@ -562,14 +562,14 @@ export default function DuelPlayScreen() {
 							<View style={{ flex: 1 }}>
 								{isLast ? (
 									<Button
-										title='Enviar'
+										title={s.duel.send}
 										loading={submitting}
 										disabled={!allAnswered || submitting || Boolean(result)}
 										onPress={() => void handleSubmit()}
 									/>
 								) : (
 									<Button
-										title='Siguiente'
+										title={s.duel.next}
 										disabled={answers[question.id] === undefined}
 										onPress={() => setIndex(index + 1)}
 									/>
@@ -595,7 +595,7 @@ export default function DuelPlayScreen() {
 				align='center'
 				title={result?.message}
 				primary={{
-					title: 'Tomar tarjeta',
+					title: s.duel.takeCard,
 					icon: Cards01Icon,
 					loading: exiting,
 					onPress: takeCard,
@@ -613,14 +613,14 @@ export default function DuelPlayScreen() {
 				align='center'
 				title={result?.message}
 				primary={{
-					title: 'Reintentar',
+					title: s.duel.retry,
 					icon: Refresh01Icon,
 					loading: retrying,
 					onPress: () => void handleRetry(),
 				}}
 				// The failure is already counted: leaving needs no request.
 				secondary={{
-					title: 'Rendirte',
+					title: s.duel.giveUp,
 					icon: Flag02Icon,
 					disabled: retrying,
 					onPress: leave,
@@ -631,7 +631,7 @@ export default function DuelPlayScreen() {
 					<Badge
 						tone='pending'
 						dot
-						label={`Reintentos: ${resultAttempts.left} de ${resultAttempts.max}`}
+						label={s.duel.retriesOf(resultAttempts.left, resultAttempts.max)}
 					/>
 				)}
 			</DuelDialog>
@@ -646,14 +646,16 @@ export default function DuelPlayScreen() {
 				primary={
 					result?.data.review
 						? {
-								title: 'Ver respuestas',
+								title: s.duel.seeAnswers,
 								icon: ArrowRight01Icon,
 								onPress: () => exit(() => router.replace('/duel/review')),
 							}
-						: { title: 'Salir', onPress: leave }
+						: { title: s.duel.exit, onPress: leave }
 				}
 				secondary={
-					result?.data.review ? { title: 'Salir', onPress: leave } : undefined
+					result?.data.review
+						? { title: s.duel.exit, onPress: leave }
+						: undefined
 				}
 				onRequestClose={leave}
 			>
@@ -661,7 +663,9 @@ export default function DuelPlayScreen() {
 					<Badge
 						tone='pending'
 						dot
-						label={`Disponible: ${formatUnlockTime(resultAttempts.locked_until)}`}
+						label={s.duel.availableAt(
+							formatUnlockTime(s, resultAttempts.locked_until),
+						)}
 					/>
 				)}
 			</DuelDialog>

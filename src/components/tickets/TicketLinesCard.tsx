@@ -1,3 +1,4 @@
+import { useStrings } from '@/hooks/useStrings'
 import { Card } from '@/components/ui/Card'
 import { Divider } from '@/components/ui/Divider'
 import { IconBox } from '@/components/ui/IconBox'
@@ -12,19 +13,20 @@ type TicketLinesCardProps = {
 }
 
 export function TicketLinesCard({ summary, total }: TicketLinesCardProps) {
+	const s = useStrings()
 	return (
 		<Card className='mb-3'>
 			<View className='mb-2 flex-row items-center gap-3'>
 				<IconBox icon={Ticket01Icon} />
 
 				<View className='flex-1'>
-					<Text className='text-h3 text-tinta'>Tus boletos</Text>
-					<Text className='text-meta mt-1'>Detalle de la compra</Text>
+					<Text className='text-h3 text-tinta'>{s.tickets.yourTickets}</Text>
+					<Text className='text-meta mt-1'>{s.tickets.purchaseDetail}</Text>
 				</View>
 			</View>
 
 			{summary.length === 0 ? (
-				<Text className='text-meta mt-1'>No hay boletos seleccionados.</Text>
+				<Text className='text-meta mt-1'>{s.tickets.noneSelected}</Text>
 			) : (
 				summary.map((item) => (
 					<View
@@ -37,13 +39,13 @@ export function TicketLinesCard({ summary, total }: TicketLinesCardProps) {
 							</Text>
 
 							<Text className='text-meta mt-1'>
-								{item.quantity} {item.quantity === 1 ? 'boleto' : 'boletos'} ×{' '}
-								{formatCurrency(Number(item.ticket.price) || 0)}
+								{s.tickets.lineQuantity(item.quantity)}{' '}
+								{formatCurrency(s, Number(item.ticket.price) || 0)}
 							</Text>
 						</View>
 
 						<Text className='font-display-x text-[15px] text-bosque'>
-							{formatCurrency(item.subtotal)}
+							{formatCurrency(s, item.subtotal)}
 						</Text>
 					</View>
 				))
@@ -52,9 +54,11 @@ export function TicketLinesCard({ summary, total }: TicketLinesCardProps) {
 			<Divider />
 
 			<View className='flex-row items-center justify-between pt-1'>
-				<Text className='font-sans-bold text-[14px] text-tinta'>Total</Text>
+				<Text className='font-sans-bold text-[14px] text-tinta'>
+					{s.tickets.total}
+				</Text>
 				<Text className='font-display-x text-[22px] text-bosque'>
-					{formatCurrency(total)}
+					{formatCurrency(s, total)}
 				</Text>
 			</View>
 		</Card>

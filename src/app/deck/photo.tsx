@@ -4,6 +4,7 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { useCallback, useEffect, useState } from 'react'
 import { BackHandler, ScrollView, Text, View } from 'react-native'
 
+import { useStrings } from '@/hooks/useStrings'
 import { Button } from '@/components/ui/Button'
 import { ScreenBackground } from '@/components/ui/ScreenBackground'
 import Toast, { type ToastType } from '@/components/ui/Toast'
@@ -24,6 +25,7 @@ type Feedback = { type: ToastType; title: string; message: string }
 // share menu or save to the gallery. Back returns to the camera it came
 // from (`camera`: the selfie or AR). Leaving deletes the photo files.
 export default function PhotoScreen() {
+	const s = useStrings()
 	const { uri, id, mode, camera, from } = useLocalSearchParams<{
 		uri: string
 		id: string
@@ -76,17 +78,17 @@ export default function PhotoScreen() {
 			setSaved(true)
 			setFeedback({
 				type: 'success',
-				title: 'Foto guardada',
-				message: 'La encuentras en la galería de tu teléfono.',
+				title: s.deck.photoSavedTitle,
+				message: s.deck.photoSavedMessage,
 			})
 		} catch (error) {
 			setFeedback({
 				type: 'error',
-				title: 'No se pudo guardar',
+				title: s.deck.saveFailed,
 				message:
 					error instanceof PhotoPermissionError
-						? 'Permite que ZooApp guarde fotos en los ajustes del teléfono e inténtalo de nuevo.'
-						: 'Inténtalo de nuevo en un momento.',
+						? s.deck.allowSaving
+						: s.deck.tryAgainSoon,
 			})
 		} finally {
 			setSaving(false)
@@ -99,9 +101,8 @@ export default function PhotoScreen() {
 		} catch {
 			setFeedback({
 				type: 'error',
-				title: 'No se pudo compartir',
-				message:
-					'Inténtalo de nuevo, o guárdala en la galería y compártela desde ahí.',
+				title: s.deck.shareFailed,
+				message: s.deck.shareFailedMessage,
 			})
 		}
 	}
@@ -110,7 +111,7 @@ export default function PhotoScreen() {
 		<ScreenBackground>
 			<TopBar
 				onBack={goBack}
-				title='Comparte tu foto'
+				title={s.deck.shareTitle}
 				showTitle
 				scrolled={scrolled}
 			/>
@@ -127,7 +128,7 @@ export default function PhotoScreen() {
 					<Image
 						source={{ uri }}
 						contentFit='contain'
-						accessibilityLabel='Tu foto con el marco del zoológico'
+						accessibilityLabel={s.deck.photoLabel}
 						onLoad={({ source }) => {
 							if (source.height > 0) setAspect(source.width / source.height)
 						}}
@@ -136,19 +137,17 @@ export default function PhotoScreen() {
 				</View>
 
 				<Button
-					title='Compartir'
+					title={s.deck.share}
 					variant='secondary'
 					icon={Share08Icon}
 					iconPosition='leading'
 					onPress={() => void share()}
 					className='mt-6'
 				/>
-				<Text className='text-meta mt-2 text-center'>
-					Instagram, WhatsApp o cualquier app de tu teléfono.
-				</Text>
+				<Text className='text-meta mt-2 text-center'>{s.deck.shareApps}</Text>
 
 				<Button
-					title={saved ? 'Guardada en tu galería' : 'Guardar en galería'}
+					title={saved ? s.deck.saved : s.deck.save}
 					icon={Download04Icon}
 					iconPosition='leading'
 					onPress={() => void save()}

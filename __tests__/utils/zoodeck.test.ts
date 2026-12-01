@@ -1,5 +1,7 @@
 import { describe, expect, test } from '@jest/globals'
 
+import { es as s } from '@/i18n/es'
+
 import type { MapSpecies, Zone } from '@/types/map'
 import { duelCardOf, duelStatus, zoneNamesByItem } from '@/utils/zoodeck'
 
@@ -62,7 +64,7 @@ describe('zoneNamesByItem', () => {
 
 describe('duelStatus', () => {
 	test('owned', () => {
-		expect(duelStatus(makeZooDeckCard({ status: 'owned' }))).toEqual({
+		expect(duelStatus(s, makeZooDeckCard({ status: 'owned' }))).toEqual({
 			label: 'En tu colección',
 			tone: 'success',
 			detail: null,
@@ -72,6 +74,7 @@ describe('duelStatus', () => {
 	test('available shows the attempts left', () => {
 		expect(
 			duelStatus(
+				s,
 				makeZooDeckCard({ attempts: { max: 3, left: 2, locked_until: null } }),
 			),
 		).toEqual({
@@ -83,6 +86,7 @@ describe('duelStatus', () => {
 
 	test('locked shows when it unlocks', () => {
 		const status = duelStatus(
+			s,
 			makeZooDeckCard({
 				status: 'locked',
 				attempts: { max: 3, left: 0, locked_until: '2026-11-05T18:30:00Z' },
@@ -98,6 +102,7 @@ describe('duelStatus', () => {
 	test('locked without an unlock time', () => {
 		expect(
 			duelStatus(
+				s,
 				makeZooDeckCard({
 					status: 'locked',
 					attempts: { max: 3, left: 0, locked_until: null },

@@ -5,12 +5,15 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Button } from '@/components/ui/Button'
 import { IconBox } from '@/components/ui/IconBox'
+import { useStrings } from '@/hooks/useStrings'
 
 // A-44: "404" in Hoja, map-search tile, title, text and a way home.
 export default function NotFoundScreen() {
+	const s = useStrings()
+
 	return (
 		<>
-			<Stack.Screen options={{ title: 'Página no encontrada' }} />
+			<Stack.Screen options={{ title: s.auth.notFound.title }} />
 			<SafeAreaView className='flex-1 justify-center bg-screen px-5'>
 				<View className='items-center'>
 					<Text
@@ -23,16 +26,16 @@ export default function NotFoundScreen() {
 					<IconBox icon={MapsSearchIcon} size='lg' className='mt-2' />
 
 					<Text className='text-h2 mt-4 text-center text-bosque'>
-						Página no encontrada
+						{s.auth.notFound.title}
 					</Text>
 
 					<Text className='text-body mt-2 text-center text-tinta'>
-						Parece que este camino no lleva a ningún recinto.
+						{s.auth.notFound.message}
 					</Text>
 				</View>
 
 				<Button
-					title='Regresar a página de inicio'
+					title={s.auth.notFound.home}
 					icon={Home01Icon}
 					iconPosition='leading'
 					onPress={() => router.replace('/')}

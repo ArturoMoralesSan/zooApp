@@ -8,6 +8,7 @@ import {
 	type ReactNode,
 } from 'react'
 
+import { getStrings } from '@/i18n'
 import { startDuel, submitDuel, type DuelStartResult } from '@/services/duels'
 import { getDuelCoordinates } from '@/services/location'
 import type { DuelStart, DuelSubmitResponse } from '@/types/cards'
@@ -69,7 +70,7 @@ export function DuelProvider({ children }: DuelProviderProps) {
 	}, [])
 
 	const retry = useCallback(async () => {
-		if (!code) throw new Error('No hay un duelo en curso.')
+		if (!code) throw new Error(getStrings().duel.noDuel)
 
 		// Debug duel: a new local attempt with what's left.
 		const started: DuelStartResult = isDebugDuel(code)
@@ -87,8 +88,8 @@ export function DuelProvider({ children }: DuelProviderProps) {
 	}, [code, begin, result])
 
 	const submit = useCallback(async () => {
-		if (!duel) throw new Error('No hay un duelo en curso.')
-		if (inFlight.current) throw new Error('Ya estamos enviando tus respuestas.')
+		if (!duel) throw new Error(getStrings().duel.noDuel)
+		if (inFlight.current) throw new Error(getStrings().duel.sending)
 
 		inFlight.current = true
 		setSubmitting(true)
