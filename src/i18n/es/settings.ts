@@ -33,10 +33,13 @@ export const settings = {
 	noArTitle: 'Tu teléfono no es compatible con AR',
 	noArMessage:
 		'Verás a los animales en la vista 360°. La calidad gráfica también se aplica ahí.',
-	animalView: 'Vista de los animales',
+	cardView: 'Vista de las tarjetas',
+	cardViewDescription:
+		'Cómo se abre el animal desde una tarjeta de tu colección. También puedes cambiarla en la propia vista.',
+	duelView: 'Vista de los duelos',
+	duelViewDescription:
+		'Cómo se abre el animal en un duelo. La vista 360° no necesita buscar una superficie, así respondes con más calma. También puedes cambiarla antes de empezar el cuestionario.',
 	animalViewNoAr: 'Vista 360° (este teléfono no tiene AR)',
-	animalViewDescription:
-		'Cómo se abre el animal desde una tarjeta o un duelo. También puedes cambiarla en la propia vista.',
 	animalViews: {
 		ar: {
 			label: 'Realidad aumentada (AR)',

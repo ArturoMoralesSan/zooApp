@@ -2,6 +2,7 @@ import * as SecureStore from 'expo-secure-store'
 
 import type {
 	AnimalView,
+	AnimalViewScope,
 	LanguagePreference,
 	ArPlacement,
 	GraphicsEffects,
@@ -13,7 +14,17 @@ import { GRAPHICS_PRESETS } from '@/utils/settings'
 // store the app ships with (see hints.ts).
 const LANGUAGE_KEY = 'zooapp_pref_language'
 const AR_PLACEMENT_KEY = 'zooapp_pref_ar_placement'
-const ANIMAL_VIEW_KEY = 'zooapp_pref_animal_view'
+// Cards keep the key from before duels had their own.
+const ANIMAL_VIEW_KEYS: Record<AnimalViewScope, string> = {
+	cards: 'zooapp_pref_animal_view',
+	duel: 'zooapp_pref_duel_view',
+}
+// Cards show off AR; a duel is a quiz answered on foot, where 360° needs no
+// surface and keeps the camera off.
+const ANIMAL_VIEW_DEFAULTS: Record<AnimalViewScope, AnimalView> = {
+	cards: 'ar',
+	duel: '360',
+}
 const GRAPHICS_KEY = 'zooapp_pref_graphics'
 // The switches of "Personalizada", kept even while another level is on.
 const GRAPHICS_CUSTOM_KEY = 'zooapp_pref_graphics_custom'
@@ -70,23 +81,31 @@ export async function setArPlacement(value: ArPlacement): Promise<void> {
 	}
 }
 
-// AR or the 360° view, the last one the user switched to. Unset, unknown or
-// unreadable: 'ar'.
-export async function getAnimalView(): Promise<AnimalView> {
-	try {
-		const value = await SecureStore.getItemAsync(ANIMAL_VIEW_KEY)
+// AR or the 360° view, the last one the user switched to, per scope (a
+// card's viewer or a duel). Unset, unknown or unreadable: the scope's
+// default.
+export async function getAnimalView(
+	scope: AnimalViewScope,
+): Promise<AnimalView> {
+	const fallback = ANIMAL_VIEW_DEFAULTS[scope]
 
-		return ANIMAL_VIEWS.find((item) => item === value) ?? 'ar'
+	try {
+		const value = await SecureStore.getItemAsync(ANIMAL_VIEW_KEYS[scope])
+
+		return ANIMAL_VIEWS.find((item) => item === value) ?? fallback
 	} catch {
-		return 'ar'
+		return fallback
 	}
 }
 
-export async function setAnimalView(value: AnimalView): Promise<void> {
+export async function setAnimalView(
+	scope: AnimalViewScope,
+	value: AnimalView,
+): Promise<void> {
 	try {
-		await SecureStore.setItemAsync(ANIMAL_VIEW_KEY, value)
+		await SecureStore.setItemAsync(ANIMAL_VIEW_KEYS[scope], value)
 	} catch {
-		// Not critical: the animal opens in AR until it's chosen again.
+		// Not critical: the animal opens in the default until it's chosen again.
 	}
 }
 

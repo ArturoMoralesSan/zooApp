@@ -46,9 +46,10 @@ test('without ARCore placement is off; graphics opens its own screen', async () 
 		await screen.findByText('Tu teléfono no es compatible con AR'),
 	).toBeTruthy()
 	expect(screen.getByText('No disponible en este teléfono')).toBeTruthy()
+	// Both rows: cards and duels.
 	expect(
-		screen.getByText('Vista 360° (este teléfono no tiene AR)'),
-	).toBeTruthy()
+		screen.getAllByText('Vista 360° (este teléfono no tiene AR)'),
+	).toHaveLength(2)
 
 	await fireEvent.press(screen.getByLabelText('Calidad gráfica, Automática'))
 

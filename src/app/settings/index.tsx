@@ -38,7 +38,7 @@ import {
 	themeOptions,
 } from '@/utils/settings'
 
-type Sheet = 'language' | 'theme' | 'view' | 'placement' | null
+type Sheet = 'language' | 'theme' | 'cardView' | 'duelView' | 'placement' | null
 
 // App preferences. "Idioma" switches the app at once; "Vista de los
 // animales", "Colocación del animal" and "Calidad gráfica" (its own screen)
@@ -57,7 +57,10 @@ export default function SettingsScreen() {
 	const { language, setLanguage } = useLanguage()
 	const [theme, setTheme] = useState<ThemeMode>('light')
 	// null while they're read: the rows show no value yet.
-	const { view, setView, reload: reloadView } = useAnimalView()
+	const cardView = useAnimalView('cards')
+	const duelView = useAnimalView('duel')
+	const reloadCardView = cardView.reload
+	const reloadDuelView = duelView.reload
 	const { placement, setPlacement } = useArPlacement()
 	// Chosen on its own screen: read again when coming back from it.
 	const { quality: graphics, reload: reloadGraphics } = useGraphicsQuality()
@@ -66,11 +69,12 @@ export default function SettingsScreen() {
 	useFocusEffect(
 		useCallback(() => {
 			reloadGraphics()
-			// A viewer's switch changes it too.
-			reloadView()
+			// A viewer's switch changes them too.
+			reloadCardView()
+			reloadDuelView()
 			// Freed or downloaded on the storage and pack screens.
 			reloadStorage()
-		}, [reloadGraphics, reloadView, reloadStorage]),
+		}, [reloadGraphics, reloadCardView, reloadDuelView, reloadStorage]),
 	)
 
 	const used = categories.reduce((sum, item) => sum + item.bytes, 0)
@@ -137,16 +141,36 @@ export default function SettingsScreen() {
 				)}
 				<View className='gap-3'>
 					<ListCard
-						icon={view === '360' || noAr ? Rotate360Icon : VrGlassesIcon}
-						title={s.settings.animalView}
+						icon={
+							cardView.view === '360' || noAr ? Rotate360Icon : VrGlassesIcon
+						}
+						title={s.settings.cardView}
 						description={
 							noAr
 								? s.settings.animalViewNoAr
-								: view
-									? optionLabel(animalViewOptions(s), view)
+								: cardView.view
+									? optionLabel(animalViewOptions(s), cardView.view)
 									: undefined
 						}
-						onPress={noAr || !view ? undefined : () => setSheet('view')}
+						onPress={
+							noAr || !cardView.view ? undefined : () => setSheet('cardView')
+						}
+					/>
+					<ListCard
+						icon={
+							duelView.view === '360' || noAr ? Rotate360Icon : VrGlassesIcon
+						}
+						title={s.settings.duelView}
+						description={
+							noAr
+								? s.settings.animalViewNoAr
+								: duelView.view
+									? optionLabel(animalViewOptions(s), duelView.view)
+									: undefined
+						}
+						onPress={
+							noAr || !duelView.view ? undefined : () => setSheet('duelView')
+						}
 					/>
 					<ListCard
 						icon={VrGlassesIcon}
@@ -202,14 +226,25 @@ export default function SettingsScreen() {
 				onChange={setTheme}
 				onClose={closeSheet}
 			/>
-			{view && (
+			{cardView.view && (
 				<SettingChoiceSheet
-					visible={sheet === 'view'}
-					title={s.settings.animalView}
-					description={s.settings.animalViewDescription}
+					visible={sheet === 'cardView'}
+					title={s.settings.cardView}
+					description={s.settings.cardViewDescription}
 					options={animalViewOptions(s)}
-					value={view}
-					onChange={setView}
+					value={cardView.view}
+					onChange={cardView.setView}
+					onClose={closeSheet}
+				/>
+			)}
+			{duelView.view && (
+				<SettingChoiceSheet
+					visible={sheet === 'duelView'}
+					title={s.settings.duelView}
+					description={s.settings.duelViewDescription}
+					options={animalViewOptions(s)}
+					value={duelView.view}
+					onChange={duelView.setView}
 					onClose={closeSheet}
 				/>
 			)}

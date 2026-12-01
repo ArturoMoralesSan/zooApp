@@ -74,7 +74,7 @@ export default function DuelPlayScreen() {
 	// The camera was already allowed to scan the QR.
 	const availability = useArAvailability({ camera: false })
 	// The view for this duel: the saved one, then what the switch picks.
-	const savedView = useAnimalView()
+	const savedView = useAnimalView('duel')
 	const [target, setTarget] = useState<AnimalView | null>(null)
 
 	if (target === null && savedView.view) setTarget(savedView.view)

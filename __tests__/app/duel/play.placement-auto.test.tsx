@@ -64,6 +64,8 @@ const duel = makeDuelStart({
 test('auto placement: A-20 waits for the animal to land, and the 360° offer still comes', async () => {
 	viroMock.isARSupportedOnDevice.mockResolvedValue({ isARSupported: true })
 	await SecureStore.setItemAsync('zooapp_pref_ar_placement', 'auto')
+	// Duels open in 360° by default.
+	await SecureStore.setItemAsync('zooapp_pref_duel_view', 'ar')
 	await SecureStore.setItemAsync('zooapp_pref_graphics', 'saver')
 	// For the 10 s before the 360° offer.
 	jest.useFakeTimers()

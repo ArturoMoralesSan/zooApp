@@ -67,7 +67,7 @@ export default function CardViewScreen() {
 	// The button names the view it opens: the saved one, or 360° without
 	// ARCore. The camera isn't needed (or asked for) just to name it.
 	const availability = useArAvailability({ camera: false })
-	const savedView = useAnimalView().view
+	const savedView = useAnimalView('cards').view
 	const opens360 =
 		availability === 'unsupported' ||
 		availability === 'forced' ||
