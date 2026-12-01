@@ -72,7 +72,8 @@
       "@maplibre/maplibre-react-native",
       "expo-image",
       "expo-web-browser",
-      "expo-sharing"
+      "expo-sharing",
+      "expo-localization"
     ],
     "experiments": {
       "typedRoutes": true,
