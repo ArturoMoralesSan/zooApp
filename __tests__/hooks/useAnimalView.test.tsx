@@ -17,7 +17,7 @@ test('is null while reading, then the saved view', async () => {
 			}),
 	)
 
-	const { result } = await renderHook(() => useAnimalView())
+	const { result } = await renderHook(() => useAnimalView('cards'))
 
 	expect(result.current.view).toBeNull()
 
@@ -26,7 +26,7 @@ test('is null while reading, then the saved view', async () => {
 })
 
 test('setting it shows at once and is saved for next time', async () => {
-	const { result } = await renderHook(() => useAnimalView())
+	const { result } = await renderHook(() => useAnimalView('cards'))
 
 	await waitFor(() => expect(result.current.view).toBe('ar'))
 
@@ -34,7 +34,7 @@ test('setting it shows at once and is saved for next time', async () => {
 	expect(result.current.view).toBe('360')
 	expect(await SecureStore.getItemAsync(KEY)).toBe('360')
 
-	const next = await renderHook(() => useAnimalView())
+	const next = await renderHook(() => useAnimalView('cards'))
 
 	await waitFor(() => expect(next.result.current.view).toBe('360'))
 })
@@ -50,7 +50,7 @@ test('a choice made while reading wins over the stored one', async () => {
 			}),
 	)
 
-	const { result } = await renderHook(() => useAnimalView())
+	const { result } = await renderHook(() => useAnimalView('cards'))
 
 	await act(async () => result.current.setView('360'))
 	await act(async () => release())
@@ -58,11 +58,23 @@ test('a choice made while reading wins over the stored one', async () => {
 })
 
 test("reload reads a view saved elsewhere (a viewer's switch)", async () => {
-	const { result } = await renderHook(() => useAnimalView())
+	const { result } = await renderHook(() => useAnimalView('cards'))
 
 	await waitFor(() => expect(result.current.view).toBe('ar'))
 
 	await SecureStore.setItemAsync(KEY, '360')
 	await act(async () => result.current.reload())
 	await waitFor(() => expect(result.current.view).toBe('360'))
+})
+
+test('a duel reads its own view, 360° until chosen', async () => {
+	await SecureStore.setItemAsync(KEY, 'ar')
+
+	const { result } = await renderHook(() => useAnimalView('duel'))
+
+	await waitFor(() => expect(result.current.view).toBe('360'))
+
+	await act(async () => result.current.setView('ar'))
+	expect(await SecureStore.getItemAsync('zooapp_pref_duel_view')).toBe('ar')
+	expect(await SecureStore.getItemAsync(KEY)).toBe('ar')
 })

@@ -64,6 +64,8 @@ const duel = makeDuelStart({
 test('plane placement (the default): tap, load, then A-20, as before', async () => {
 	viroMock.isARSupportedOnDevice.mockResolvedValue({ isARSupported: true })
 	await SecureStore.setItemAsync('zooapp_pref_graphics', 'high')
+	// Duels open in 360° by default.
+	await SecureStore.setItemAsync('zooapp_pref_duel_view', 'ar')
 
 	const { result } = await renderHook(() => useDuel(), {
 		wrapper: ({ children }: { children: ReactNode }) => (

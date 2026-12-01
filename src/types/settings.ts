@@ -11,9 +11,12 @@ export type ThemeMode = 'system' | 'light' | 'dark'
 // animal appears on the first floor found.
 export type ArPlacement = 'auto' | 'plane'
 
-// How the animal opens from a card or a duel: 'ar' (default) on the camera,
-// '360' in the savanna. Phones without ARCore always get '360'.
+// How the animal opens from a card or a duel: 'ar' on the camera, '360' in
+// the savanna. Phones without ARCore always get '360'.
 export type AnimalView = 'ar' | '360'
+
+// Where the animal opens: a card's viewer or a duel, each with its own choice.
+export type AnimalViewScope = 'cards' | 'duel'
 
 // What the 3D views may spend: live shadow, the 360° scenario… 'custom'
 // picks each effect (GraphicsEffects).
@@ -37,8 +40,10 @@ export type SettingOption<T extends string> = {
 	label: string
 	description: string
 	icon: IconSvgElement
-	// Shown as a badge next to the label, e.g. "Experimental".
+	// Shown as a badge next to the label, e.g. "Experimental" (a warning, the
+	// default tone) or "Recomendada" ('neutral').
 	badge?: string
+	badgeTone?: 'pending' | 'neutral'
 }
 
 export type StorageCategory = {
