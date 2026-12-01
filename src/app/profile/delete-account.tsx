@@ -71,7 +71,7 @@ export default function DeleteAccountScreen() {
 			// Perfil and the tabs are under this screen: drop them, so Back from
 			// login can't return to an account that no longer exists.
 			if (router.canDismiss()) router.dismissAll()
-			router.replace('/login')
+			router.replace({ pathname: '/login', params: { accountDeleted: '1' } })
 		} catch (error) {
 			if (error instanceof ApiValidationError) {
 				setPasswordError(error.errors.password?.[0] ?? error.message)

@@ -48,7 +48,10 @@ test('a deleted account signs out and goes to login with nothing under it', asyn
 	await fireEvent.press(screen.getByText('Eliminar mi cuenta'))
 
 	await waitFor(() =>
-		expect(routerSpies.replace).toHaveBeenCalledWith('/login'),
+		expect(routerSpies.replace).toHaveBeenCalledWith({
+			pathname: '/login',
+			params: { accountDeleted: '1' },
+		}),
 	)
 	await expect(SecureStore.getItemAsync('zooapp_token')).resolves.toBeNull()
 	expect(copy.exists).toBe(false)
