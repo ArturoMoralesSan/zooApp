@@ -28,7 +28,8 @@ jest.mock('react-native-keyboard-controller', () =>
 	jest.requireActual('react-native-keyboard-controller/jest'),
 )
 
-test('a deleted account signs out and goes to login', async () => {
+test('a deleted account signs out and goes to login with nothing under it', async () => {
+	routerSpies.canDismiss.mockReturnValue(true)
 	const { user, copy } = await seedSignedInUser()
 
 	server.use(
