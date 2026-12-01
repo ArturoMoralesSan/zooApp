@@ -1,6 +1,7 @@
 import Toast, { type ToastType } from '@/components/ui/Toast'
 import type { FormErrors } from '@/types/profile'
 import { PersonalDataSection } from '@/components/profile/PersonalDataSection'
+import { PrivacySection } from '@/components/profile/PrivacySection'
 import { ProfileProgress } from '@/components/profile/ProfileProgress'
 import { ProfileHeader } from '@/components/profile/ProfileHeader'
 import { ApiValidationError, isNetworkError } from '@/services/api'
@@ -9,6 +10,7 @@ import { checkOffline } from '@/hooks/useNetworkStatus'
 import { useDataRefresh } from '@/hooks/useDataRefresh'
 import { redirectIfSignedOut } from '@/hooks/useSessionRedirect'
 import { type User } from '@/services/auth'
+import type { ConsentKey } from '@/types/user'
 import * as FileSystem from 'expo-file-system'
 import * as ImagePicker from 'expo-image-picker'
 import { useCallback, useState } from 'react'
@@ -61,6 +63,12 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
 	)
 	const [city, setCity] = useState(initialUser?.profile?.city || '')
 	const [country, setCountry] = useState(initialUser?.profile?.country || '')
+
+	const [consents, setConsents] = useState({
+		marketing_consent: initialUser.consents?.marketing_consent ?? false,
+		statistics_consent: initialUser.consents?.statistics_consent ?? false,
+	})
+	const [savingConsent, setSavingConsent] = useState<ConsentKey | null>(null)
 
 	const [showDatePicker, setShowDatePicker] = useState(false)
 	const [errors, setErrors] = useState<FormErrors>({})
@@ -191,6 +199,61 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
 			)
 		} finally {
 			setSaving(false)
+		}
+	}
+
+	// Saves on its own, right away. PUT /profile needs the whole profile and
+	// clears what it doesn't get, so it sends the profile as the server last
+	// returned it: unsaved edits in the form stay unsaved.
+	const handleConsentChange = async (key: ConsentKey, value: boolean) => {
+		if (await checkOffline()) {
+			notifyOffline(OFFLINE_SAVE)
+			return
+		}
+
+		const previous = consents[key]
+		setConsents((current) => ({ ...current, [key]: value }))
+		setSavingConsent(key)
+
+		try {
+			if (await redirectIfSignedOut()) {
+				setConsents((current) => ({ ...current, [key]: previous }))
+				return
+			}
+
+			const response = await updateProfile({
+				name: user.name,
+				email: user.email,
+				phone: user.profile?.phone ?? null,
+				birth_date: user.profile?.birth_date ?? null,
+				city: user.profile?.city ?? null,
+				country: user.profile?.country ?? null,
+				[key]: value,
+			})
+
+			setUser(response.user)
+			setConsents((current) => ({
+				...current,
+				[key]: response.user.consents?.[key] ?? value,
+			}))
+			void refreshProfile(response.user)
+		} catch (error) {
+			setConsents((current) => ({ ...current, [key]: previous }))
+
+			if (isNetworkError(error)) {
+				notifyOffline(OFFLINE_SAVE)
+				return
+			}
+
+			showToast(
+				error instanceof Error
+					? error.message
+					: 'Inténtalo de nuevo en unos minutos.',
+				'error',
+				'No se guardó tu preferencia',
+			)
+		} finally {
+			setSavingConsent(null)
 		}
 	}
 
@@ -419,6 +482,15 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
 					onDateChange={handleDateChange}
 					saving={saving}
 					onSave={handleSave}
+				/>
+
+				{/* PRIVACIDAD */}
+				<PrivacySection
+					marketing={consents.marketing_consent}
+					statistics={consents.statistics_consent}
+					savingConsent={savingConsent}
+					onConsentChange={(key, value) => void handleConsentChange(key, value)}
+					onDeleteAccount={() => router.push('/profile/delete-account')}
 				/>
 			</KeyboardScrollView>
 		</View>
