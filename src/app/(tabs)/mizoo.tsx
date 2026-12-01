@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { CollectionProgressCard } from '@/components/mizoo/CollectionProgressCard'
 import { LevelCard } from '@/components/mizoo/LevelCard'
 import { SeeMoreTile } from '@/components/mizoo/SeeMoreTile'
+import { SpeciesOfTheDayCard } from '@/components/mizoo/SpeciesOfTheDayCard'
 import { SpeciesTile } from '@/components/mizoo/SpeciesTile'
 import { SeasonBanner } from '@/components/points/SeasonBanner'
 import { SeasonChip } from '@/components/points/SeasonChip'
@@ -24,10 +25,30 @@ import { useSessionRedirect } from '@/hooks/useSessionRedirect'
 import { useSpecies } from '@/hooks/useSpecies'
 import colors from '@/theme/colors'
 import { getTabBarExtraSpace } from '@/theme/layout'
+import type { Species } from '@/types/species'
 import { levelProgress } from '@/utils/profile'
+import { speciesOfTheDay } from '@/utils/speciesOfTheDay'
 
 // Species shown before the "Ver más" tile.
 const CAROUSEL_LIMIT = 8
+
+// Shares the carousel's query, so it has no loading state of its own.
+function SpeciesOfTheDaySection({ species }: { species: Species[] }) {
+	const pick = speciesOfTheDay(species)
+
+	if (!pick) return null
+
+	return (
+		<View className='mt-6'>
+			<SectionTitle title='Especie del día' />
+
+			<SpeciesOfTheDayCard
+				species={pick}
+				onPress={() => router.push(`/species/${pick.id}`)}
+			/>
+		</View>
+	)
+}
 
 export default function MiZoo() {
 	const { scrolled, onScroll } = useScrolled()
@@ -177,28 +198,32 @@ export default function MiZoo() {
 						}}
 					>
 						{(species) => (
-							<ScrollView
-								horizontal
-								showsHorizontalScrollIndicator={false}
-								nestedScrollEnabled
-								className='-mx-5'
-								contentContainerClassName='gap-3 px-5'
-							>
-								{species.slice(0, CAROUSEL_LIMIT).map((item) => (
-									<SpeciesTile
-										key={item.id}
-										species={item}
-										onPress={() => router.push(`/species/${item.id}`)}
-									/>
-								))}
+							<>
+								<ScrollView
+									horizontal
+									showsHorizontalScrollIndicator={false}
+									nestedScrollEnabled
+									className='-mx-5'
+									contentContainerClassName='gap-3 px-5'
+								>
+									{species.slice(0, CAROUSEL_LIMIT).map((item) => (
+										<SpeciesTile
+											key={item.id}
+											species={item}
+											onPress={() => router.push(`/species/${item.id}`)}
+										/>
+									))}
 
-								{species.length > CAROUSEL_LIMIT && (
-									<SeeMoreTile
-										remaining={species.length - CAROUSEL_LIMIT}
-										onPress={() => router.push('/species')}
-									/>
-								)}
-							</ScrollView>
+									{species.length > CAROUSEL_LIMIT && (
+										<SeeMoreTile
+											remaining={species.length - CAROUSEL_LIMIT}
+											onPress={() => router.push('/species')}
+										/>
+									)}
+								</ScrollView>
+
+								<SpeciesOfTheDaySection species={species} />
+							</>
 						)}
 					</QueryView>
 				</View>
