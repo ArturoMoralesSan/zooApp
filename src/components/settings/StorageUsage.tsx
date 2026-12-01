@@ -15,8 +15,6 @@ type StorageUsageProps = {
 
 const SEGMENT: Record<StorageCategory['key'], string> = {
 	cards: 'bg-esmeralda',
-	photos: 'bg-lima',
-	offline: 'bg-aviso',
 	cache: 'bg-apagado',
 }
 

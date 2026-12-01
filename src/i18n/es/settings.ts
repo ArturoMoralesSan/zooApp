@@ -122,18 +122,12 @@ export const settings = {
 		'Descárgalo en casa y úsalo en el zoológico sin gastar datos.',
 	zooDeckPack: 'Paquete ZooDeck',
 	zooDeckPackDescription: (size: string) => `${size} · tus tarjetas ganadas`,
-	speciesAndMap: 'Especies y mapa',
-	speciesAndMapDescription: 'Consúltalos en el zoológico sin internet',
-	cellular: 'Usar datos móviles para descargar',
-	cellularDescription: 'Si está apagado, las descargas esperan al Wi-Fi.',
 	onThisPhone: 'En este teléfono',
-	photos: 'Fotos y selfies',
-	photosDescription: (size: string) => `${size} · se guardan solo aquí`,
 	tempFiles: 'Archivos temporales',
 	tempFilesDescription: (size: string) =>
 		`${size} · se vuelven a crear al usar la app`,
 	clearTemp: 'Liberar archivos temporales',
-	notDeleted: 'Tus tarjetas, fotos y descargas no se borran.',
+	notDeleted: 'Tus tarjetas y descargas no se borran.',
 	clearedTitle: 'Espacio liberado',
 	clearedMessage: 'Se borraron los archivos temporales.',
 	appUses: (size: string) => `ZooApp usa ${size}`,
@@ -141,8 +135,6 @@ export const settings = {
 	spaceUsed: (size: string) => `Espacio usado: ${size}`,
 	categories: {
 		cards: 'Paquete ZooDeck',
-		photos: 'Fotos y selfies',
-		offline: 'Especies y mapa',
 		cache: 'Archivos temporales',
 	},
 }

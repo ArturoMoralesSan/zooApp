@@ -22,7 +22,6 @@ import type {
 	GraphicsQuality,
 	LanguagePreference,
 	SettingOption,
-	StorageCategory,
 	ThemeMode,
 } from '@/types/settings'
 
@@ -148,16 +147,6 @@ export function optionLabel<T extends string>(
 	// The badge goes along, so the row also says "Experimental".
 	return option.badge ? `${option.label} · ${option.badge}` : option.label
 }
-
-// Placeholder sizes for the settings draft, until storage is measured.
-export const DRAFT_STORAGE: StorageCategory[] = [
-	{ key: 'cards', bytes: 124_000_000 },
-	{ key: 'photos', bytes: 15_600_000 },
-	{ key: 'offline', bytes: 0 },
-	{ key: 'cache', bytes: 48_300_000 },
-]
-
-export const DRAFT_FREE_BYTES = 12_400_000_000
 
 export type DeviceClass = {
 	totalMemory: number | null
