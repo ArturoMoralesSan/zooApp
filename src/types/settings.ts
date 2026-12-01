@@ -42,6 +42,6 @@ export type SettingOption<T extends string> = {
 }
 
 export type StorageCategory = {
-	key: 'cards' | 'photos' | 'offline' | 'cache'
+	key: 'cards' | 'cache'
 	bytes: number
 }
