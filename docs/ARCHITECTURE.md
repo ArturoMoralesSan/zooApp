@@ -77,7 +77,7 @@ src/app/
   deck/                index, [id], map, offline, ar/[id]
   duel/                _layout (DuelProvider), scan → play → review, debug
   points/              season (what the active points season changes)
-  settings/            index (preferences: AR placement and graphics are saved, the rest a draft), graphics (Calidad gráfica), storage (what the app keeps on the phone)
+  settings/            index (preferences: AR placement and graphics are saved, the rest a draft), graphics (Calidad gráfica), storage (measures what the app keeps on the phone and frees the temporary files, `services/storage.ts`)
   about/               index (team, legal texts), credits (content credits per card), licenses (by licence); draft data
   profile/             index (profile, consents), delete-account (Perfil → Eliminar cuenta)
   map.tsx +not-found.tsx

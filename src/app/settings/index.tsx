@@ -25,13 +25,13 @@ import { useArPlacement } from '@/hooks/useArPlacement'
 import { useGraphicsQuality } from '@/hooks/useGraphicsQuality'
 import { useLanguage } from '@/hooks/useLanguage'
 import { useScrolled } from '@/hooks/useScrolled'
+import { useStorageUsage } from '@/hooks/useStorageUsage'
 import { useScrollBottomSpace } from '@/theme/layout'
 import type { ThemeMode } from '@/types/settings'
 import { formatBytes } from '@/utils/format'
 import {
 	animalViewOptions,
 	arPlacementOptions,
-	DRAFT_STORAGE,
 	graphicsOptions,
 	languageOptions,
 	optionLabel,
@@ -61,16 +61,19 @@ export default function SettingsScreen() {
 	const { placement, setPlacement } = useArPlacement()
 	// Chosen on its own screen: read again when coming back from it.
 	const { quality: graphics, reload: reloadGraphics } = useGraphicsQuality()
+	const { categories, reload: reloadStorage } = useStorageUsage()
 
 	useFocusEffect(
 		useCallback(() => {
 			reloadGraphics()
 			// A viewer's switch changes it too.
 			reloadView()
-		}, [reloadGraphics, reloadView]),
+			// Freed or downloaded on the storage and pack screens.
+			reloadStorage()
+		}, [reloadGraphics, reloadView, reloadStorage]),
 	)
 
-	const used = DRAFT_STORAGE.reduce((sum, item) => sum + item.bytes, 0)
+	const used = categories.reduce((sum, item) => sum + item.bytes, 0)
 	const closeSheet = () => setSheet(null)
 	// Badge is self-start; the wrapper centres it with the chevron.
 	const soon = (
