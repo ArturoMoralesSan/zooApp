@@ -33,7 +33,12 @@ export function SettingOptionCard<T extends string>({
 				<View style={{ flex: 1, minWidth: 0 }}>
 					<View className='flex-row flex-wrap items-center gap-2'>
 						<Text className='text-h3 text-tinta'>{option.label}</Text>
-						{option.badge && <Badge tone='pending' label={option.badge} />}
+						{option.badge && (
+							<Badge
+								tone={option.badgeTone ?? 'pending'}
+								label={option.badge}
+							/>
+						)}
 					</View>
 					<Text className='text-meta mt-1'>{option.description}</Text>
 				</View>

@@ -67,7 +67,7 @@ export default function CardArScreen() {
 	const insets = useSafeAreaInsets()
 	const { data } = useCards()
 	// The view for this visit: the saved one, then what the switch picks.
-	const savedView = useAnimalView()
+	const savedView = useAnimalView('cards')
 	const [target, setTarget] = useState<AnimalView | null>(null)
 
 	if (target === null && savedView.view) setTarget(savedView.view)

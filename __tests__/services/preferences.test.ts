@@ -44,20 +44,38 @@ test('a failed save is not an error', async () => {
 	await expect(setArPlacement('plane')).resolves.toBeUndefined()
 })
 
-test('animals open in AR until the user switches to the 360° view', async () => {
-	expect(await getAnimalView()).toBe('ar')
+test('cards open in AR until the user switches to the 360° view', async () => {
+	expect(await getAnimalView('cards')).toBe('ar')
 
-	await setAnimalView('360')
+	await setAnimalView('cards', '360')
 	expect(await SecureStore.getItemAsync('zooapp_pref_animal_view')).toBe('360')
-	expect(await getAnimalView()).toBe('360')
+	expect(await getAnimalView('cards')).toBe('360')
 
 	await SecureStore.setItemAsync('zooapp_pref_animal_view', 'vr')
-	expect(await getAnimalView()).toBe('ar')
+	expect(await getAnimalView('cards')).toBe('ar')
 
 	jest
 		.mocked(SecureStore.getItemAsync)
 		.mockRejectedValueOnce(new Error('keystore'))
-	expect(await getAnimalView()).toBe('ar')
+	expect(await getAnimalView('cards')).toBe('ar')
+})
+
+test('duels open in 360° and keep their own choice apart from cards', async () => {
+	expect(await getAnimalView('duel')).toBe('360')
+
+	await setAnimalView('cards', '360')
+	await setAnimalView('duel', 'ar')
+	expect(await SecureStore.getItemAsync('zooapp_pref_duel_view')).toBe('ar')
+	expect(await getAnimalView('duel')).toBe('ar')
+	expect(await getAnimalView('cards')).toBe('360')
+
+	await SecureStore.setItemAsync('zooapp_pref_duel_view', 'vr')
+	expect(await getAnimalView('duel')).toBe('360')
+
+	jest
+		.mocked(SecureStore.getItemAsync)
+		.mockRejectedValueOnce(new Error('keystore'))
+	expect(await getAnimalView('duel')).toBe('360')
 })
 
 test('graphics are automatic until the user picks a level', async () => {

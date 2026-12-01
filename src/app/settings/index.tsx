@@ -3,7 +3,7 @@ import {
 	HardDriveIcon,
 	LanguageSquareIcon,
 	PaintBoardIcon,
-	Rotate360Icon,
+	ViewIcon,
 	VrGlassesIcon,
 } from '@hugeicons/core-free-icons'
 import { router, useFocusEffect } from 'expo-router'
@@ -30,7 +30,6 @@ import { useScrollBottomSpace } from '@/theme/layout'
 import type { ThemeMode } from '@/types/settings'
 import { formatBytes } from '@/utils/format'
 import {
-	animalViewOptions,
 	arPlacementOptions,
 	graphicsOptions,
 	languageOptions,
@@ -38,7 +37,7 @@ import {
 	themeOptions,
 } from '@/utils/settings'
 
-type Sheet = 'language' | 'theme' | 'view' | 'placement' | null
+type Sheet = 'language' | 'theme' | 'cardView' | 'duelView' | 'placement' | null
 
 // App preferences. "Idioma" switches the app at once; "Vista de los
 // animales", "Colocación del animal" and "Calidad gráfica" (its own screen)
@@ -57,7 +56,10 @@ export default function SettingsScreen() {
 	const { language, setLanguage } = useLanguage()
 	const [theme, setTheme] = useState<ThemeMode>('light')
 	// null while they're read: the rows show no value yet.
-	const { view, setView, reload: reloadView } = useAnimalView()
+	const cardView = useAnimalView('cards')
+	const duelView = useAnimalView('duel')
+	const reloadCardView = cardView.reload
+	const reloadDuelView = duelView.reload
 	const { placement, setPlacement } = useArPlacement()
 	// Chosen on its own screen: read again when coming back from it.
 	const { quality: graphics, reload: reloadGraphics } = useGraphicsQuality()
@@ -66,11 +68,12 @@ export default function SettingsScreen() {
 	useFocusEffect(
 		useCallback(() => {
 			reloadGraphics()
-			// A viewer's switch changes it too.
-			reloadView()
+			// Chosen on their screen or with a viewer's switch.
+			reloadCardView()
+			reloadDuelView()
 			// Freed or downloaded on the storage and pack screens.
 			reloadStorage()
-		}, [reloadGraphics, reloadView, reloadStorage]),
+		}, [reloadGraphics, reloadCardView, reloadDuelView, reloadStorage]),
 	)
 
 	const used = categories.reduce((sum, item) => sum + item.bytes, 0)
@@ -137,16 +140,19 @@ export default function SettingsScreen() {
 				)}
 				<View className='gap-3'>
 					<ListCard
-						icon={view === '360' || noAr ? Rotate360Icon : VrGlassesIcon}
+						icon={ViewIcon}
 						title={s.settings.animalView}
 						description={
 							noAr
 								? s.settings.animalViewNoAr
-								: view
-									? optionLabel(animalViewOptions(s), view)
+								: cardView.view && duelView.view
+									? s.settings.animalViewSummary(
+											s.settings.animalViewShort[cardView.view],
+											s.settings.animalViewShort[duelView.view],
+										)
 									: undefined
 						}
-						onPress={noAr || !view ? undefined : () => setSheet('view')}
+						onPress={noAr ? undefined : () => router.push('/settings/view')}
 					/>
 					<ListCard
 						icon={VrGlassesIcon}
@@ -202,17 +208,6 @@ export default function SettingsScreen() {
 				onChange={setTheme}
 				onClose={closeSheet}
 			/>
-			{view && (
-				<SettingChoiceSheet
-					visible={sheet === 'view'}
-					title={s.settings.animalView}
-					description={s.settings.animalViewDescription}
-					options={animalViewOptions(s)}
-					value={view}
-					onChange={setView}
-					onClose={closeSheet}
-				/>
-			)}
 			{placement && (
 				<SettingChoiceSheet
 					visible={sheet === 'placement'}

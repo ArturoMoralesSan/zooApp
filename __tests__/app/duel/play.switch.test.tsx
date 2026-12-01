@@ -83,7 +83,7 @@ const duel = makeDuelStart({
 })
 
 // One scenario: useArAvailability keeps ARCore's answer in the module.
-test('before the quiz the switch moves the duel to 360° and back to AR', async () => {
+test('a duel opens in 360°, and before the quiz the switch moves it to AR and back', async () => {
 	viroMock.isARSupportedOnDevice.mockResolvedValue({ isARSupported: true })
 
 	const { result } = await renderHook(() => useDuel(), {
@@ -97,15 +97,25 @@ test('before the quiz the switch moves the duel to 360° and back to AR', async 
 
 	await act(async () => result.current.begin('QR-1', duel))
 
-	// AR by default: place the animal, then A-20.
-	await waitFor(() => expect(scene()?.placement).toBe('plane'))
+	// 360° by default: nothing to place, straight to A-20.
+	await waitFor(() => expect(screen.getByText('Empezar duelo')).toBeTruthy())
+	expect(
+		screen.getByRole('radio', { name: '360°' }).props.accessibilityState,
+	).toMatchObject({ checked: true })
+	expect(arSceneProps).not.toHaveBeenCalled()
+
+	// AR: place the animal first, and the choice is saved for duels only.
+	await fireEvent.press(screen.getByRole('radio', { name: 'AR' }))
+	expect(await screen.findByText(PLACE, {}, SWITCH)).toBeTruthy()
+	expect(screen.queryByText('Empezar duelo')).toBeNull()
+	expect(await SecureStore.getItemAsync('zooapp_pref_duel_view')).toBe('ar')
+	expect(await SecureStore.getItemAsync('zooapp_pref_animal_view')).toBeNull()
+
 	await act(async () => scene()?.onPlaced())
 	await act(async () => scene()?.onModelLoaded())
 	expect(screen.getByText('Empezar duelo')).toBeTruthy()
 
-	// 360°: nothing to place, A-20 stays, and the choice is saved.
-	const calls = arSceneProps.mock.calls.length
-
+	// 360° again: A-20 stays, and the choice is saved.
 	await fireEvent.press(screen.getByRole('radio', { name: '360°' }))
 	await waitFor(
 		() =>
@@ -115,17 +125,7 @@ test('before the quiz the switch moves the duel to 360° and back to AR', async 
 		SWITCH,
 	)
 	expect(screen.getByText('Empezar duelo')).toBeTruthy()
-	expect(await SecureStore.getItemAsync('zooapp_pref_animal_view')).toBe('360')
-
-	// AR again: a new session, and the animal is placed again first.
-	await fireEvent.press(screen.getByRole('radio', { name: 'AR' }))
-	expect(await screen.findByText(PLACE, {}, SWITCH)).toBeTruthy()
-	expect(arSceneProps.mock.calls.length).toBeGreaterThan(calls)
-	expect(screen.queryByText('Empezar duelo')).toBeNull()
-
-	await act(async () => scene()?.onPlaced())
-	await act(async () => scene()?.onModelLoaded())
-	expect(screen.getByText('Empezar duelo')).toBeTruthy()
+	expect(await SecureStore.getItemAsync('zooapp_pref_duel_view')).toBe('360')
 
 	// Once the quiz starts, the duel keeps its view.
 	await fireEvent.press(screen.getByText('Empezar duelo'))

@@ -34,9 +34,18 @@ export const settings: Strings['settings'] = {
 	noArMessage:
 		"You'll see the animals in the 360° view. The graphics quality applies there too.",
 	animalView: 'Animal view',
+	animalViewSubtitle:
+		'How the animal opens: in augmented reality or in the 360° view. Cards and duels each keep their own choice.',
+	animalViewSummary: (cards: string, duels: string) =>
+		`Cards: ${cards} · Duels: ${duels}`,
+	animalViewShort: { ar: 'AR', '360': '360°' },
+	cardsView: 'Cards',
+	cardsViewNote:
+		'When you open an animal from your collection. You can also change it in the view itself.',
+	duelsView: 'Duels',
+	duelsViewNote:
+		"The 360° view doesn't need to find a surface or use the camera, so you can answer more calmly. You can also change it in the duel before the quiz starts.",
 	animalViewNoAr: "360° view (this phone doesn't have AR)",
-	animalViewDescription:
-		'How the animal opens from a card or a duel. You can also change it in the view itself.',
 	animalViews: {
 		ar: {
 			label: 'Augmented reality (AR)',
@@ -63,6 +72,7 @@ export const settings: Strings['settings'] = {
 		},
 	},
 	experimental: 'Experimental',
+	recommended: 'Recommended',
 	graphics: 'Graphics quality',
 	graphicsLevels: {
 		auto: { label: 'Automatic', description: 'Adjusts to your phone.' },
