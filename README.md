@@ -24,7 +24,7 @@ ZooApp is an Android app built with Expo development builds. Its interface is in
 - **Payment switch**: buying and donating show only when the server allows them (`GET /payments/status`); otherwise the app lists prices and points visitors to the box office.
 - **ZooDeck**: collect animal cards, see them in 3D, in AR with a live shadow on the real floor (on a surface you tap, or placed automatically on the floor, an experimental option in Configuración) or in a 360° view of a savanna (switch between them in the view, or before a duel's quiz; the last choice is remembered and also set in Configuración), with a graphics quality setting (Automática, Alta, Ahorro or each effect by hand) for slower phones, take photos and selfies with the animal in the zoo's frame to save or share, and download the cards for offline use.
 - **Duels**: scan a QR code at an enclosure and answer a quiz to win that animal's card.
-- **MiZoo**: the visitor's species, achievements and rewards.
+- **MiZoo**: the visitor's level and points, ZooDeck progress, the zoo's species, a species of the day and how to earn points.
 - **Point seasons**: when the zoo runs a points season, a banner on Explore, MiZoo and ZooDeck announces it, and a screen lists which actions give more or fewer points.
 - **Panel / Profile**: the visitor's account, personal QR code, and ticket and donation history.
 - **Legal**: sign-up asks the visitor to declare their age (13 or older, or with a guardian's authorization) and offers the privacy notice's optional uses of their data (promotions, usage statistics), off by default. The privacy notice and the terms, hosted on the landing site, open in an in-app browser from sign-up, Perfil and Acerca de.
@@ -198,6 +198,7 @@ eas submit -p android --latest
 - **Duel timer**: a time limit per question, starting once the animal is placed in AR (or the 360° view has loaded), so looking for a surface never counts.
 - **Help**: complete the Panel's help section.
 - **About and credits**: the screens (Panel → Acerca de ZooApp) are a draft. They need the real team names, the connection to `GET /api/v1/credits` (they show the API doc's example for now) and the open-source software licences.
+- **Achievements and rewards**: MiZoo sections backed by the API (achievements earned by playing, rewards redeemed with points).
 - **iOS release**: configure, test and publish the iOS build.
 
 ## License

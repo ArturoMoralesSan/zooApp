@@ -1,29 +1,24 @@
-import {
-	Album02Icon,
-	ChampionIcon,
-	GiftIcon,
-	HeartIcon,
-	UserGroupIcon,
-} from '@hugeicons/core-free-icons'
-import type { IconSvgElement } from '@hugeicons/react-native'
+import { Cards01Icon, UserGroupIcon } from '@hugeicons/core-free-icons'
 import { router } from 'expo-router'
 import { useState } from 'react'
-import { RefreshControl, ScrollView, Text, View } from 'react-native'
+import { RefreshControl, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
+import { CollectionProgressCard } from '@/components/mizoo/CollectionProgressCard'
+import { EarnPointsCard } from '@/components/mizoo/EarnPointsCard'
 import { LevelCard } from '@/components/mizoo/LevelCard'
 import { SeeMoreTile } from '@/components/mizoo/SeeMoreTile'
+import { SpeciesOfTheDayCard } from '@/components/mizoo/SpeciesOfTheDayCard'
 import { SpeciesTile } from '@/components/mizoo/SpeciesTile'
 import { SeasonBanner } from '@/components/points/SeasonBanner'
 import { SeasonChip } from '@/components/points/SeasonChip'
-import { Badge } from '@/components/ui/Badge'
-import { ListCard } from '@/components/ui/ListCard'
 import { QueryView } from '@/components/ui/QueryView'
 import { ScreenBackground } from '@/components/ui/ScreenBackground'
 import { SectionTitle } from '@/components/ui/SectionTitle'
 import { TabHeader } from '@/components/ui/TabHeader'
 import { TextLink } from '@/components/ui/TextLink'
 import { useAuth } from '@/contexts/AuthContext'
+import { useCards } from '@/hooks/useCards'
 import { usePointSeason } from '@/hooks/usePointSeason'
 import { useProfile } from '@/hooks/useProfile'
 import { useScrolled } from '@/hooks/useScrolled'
@@ -31,69 +26,28 @@ import { useSessionRedirect } from '@/hooks/useSessionRedirect'
 import { useSpecies } from '@/hooks/useSpecies'
 import colors from '@/theme/colors'
 import { getTabBarExtraSpace } from '@/theme/layout'
+import type { Species } from '@/types/species'
 import { levelProgress } from '@/utils/profile'
+import { speciesOfTheDay } from '@/utils/speciesOfTheDay'
 
 // Species shown before the "Ver más" tile.
 const CAROUSEL_LIMIT = 8
 
-type MockReward = {
-	title: string
-	description: string
-	icon: IconSvgElement
-	// Points earned ("+50 pts") or a reward's cost ("100 pts"); a "2/3" count
-	// while in progress.
-	badge?: string
-	progress?: string
-}
+// Shares the carousel's query, so it has no loading state of its own.
+function SpeciesOfTheDaySection({ species }: { species: Species[] }) {
+	const pick = speciesOfTheDay(species)
 
-// Placeholders until achievements and rewards exist in the API.
-const ACHIEVEMENTS: MockReward[] = [
-	{
-		title: 'Primer hallazgo',
-		description: 'Captura tu primera tarjeta',
-		icon: Album02Icon,
-		badge: '+50 pts',
-	},
-	{
-		title: 'Explorador de la Sabana',
-		description: 'Captura 3 especies de la Sabana',
-		icon: ChampionIcon,
-		progress: '2/3',
-	},
-	{
-		title: 'Amigo del zoológico',
-		description: 'Haz tu primera donación',
-		icon: HeartIcon,
-		badge: '+50 pts',
-	},
-]
+	if (!pick) return null
 
-const REWARDS: MockReward[] = [
-	{
-		title: 'Sticker del Zoológico',
-		description: 'Canjéalo en taquilla con tu código QR',
-		icon: GiftIcon,
-		badge: '100 pts',
-	},
-]
-
-function MockRewardCard({ item }: { item: MockReward }) {
 	return (
-		<ListCard
-			className='mb-3'
-			icon={item.icon}
-			// In progress: white box, so it doesn't read as earned.
-			iconTone={item.progress ? 'surface' : undefined}
-			title={item.title}
-			description={item.description}
-			trailing={
-				item.progress ? (
-					<Text className='text-meta'>{item.progress}</Text>
-				) : (
-					item.badge && <Badge label={item.badge} tone='success' />
-				)
-			}
-		/>
+		<View className='mt-6'>
+			<SectionTitle title='Especie del día' />
+
+			<SpeciesOfTheDayCard
+				species={pick}
+				onPress={() => router.push(`/species/${pick.id}`)}
+			/>
+		</View>
 	)
 }
 
@@ -103,6 +57,7 @@ export default function MiZoo() {
 
 	const { user, refreshUser } = useAuth()
 	const profile = useProfile()
+	const cards = useCards()
 	const speciesQuery = useSpecies()
 	const season = usePointSeason()
 
@@ -115,6 +70,7 @@ export default function MiZoo() {
 
 		try {
 			await Promise.all([
+				cards.refresh(),
 				speciesQuery.refresh(),
 				profile.refresh(),
 				refreshUser(),
@@ -179,6 +135,40 @@ export default function MiZoo() {
 
 				<SeasonBanner className='mt-3' />
 
+				{/* TU COLECCIÓN: ZooDeck progress, the way to earn points */}
+				<View className='mt-6'>
+					<SectionTitle
+						title='Tu colección'
+						trailing={
+							<TextLink
+								label='Ver todas'
+								onPress={() => router.push('/deck')}
+							/>
+						}
+					/>
+
+					<QueryView
+						query={cards}
+						loadingMessage='Cargando tu colección…'
+						errorTitle='No pudimos cargar tu colección'
+						isEmpty={(list) => list.length === 0}
+						empty={{
+							icon: Cards01Icon,
+							title: 'Aún no hay tarjetas',
+							message: 'Pronto podrás capturar a los animales del zoológico.',
+						}}
+					>
+						{(list) => (
+							<CollectionProgressCard
+								owned={list.filter((card) => card.encountered).length}
+								total={list.length}
+								onCapture={() => router.push('/deck/map')}
+								onOpenCollection={() => router.push('/deck')}
+							/>
+						)}
+					</QueryView>
+				</View>
+
 				{/* ESPECIES: replaces A-06's card collection */}
 				<View className='mt-6'>
 					<SectionTitle
@@ -209,48 +199,45 @@ export default function MiZoo() {
 						}}
 					>
 						{(species) => (
-							<ScrollView
-								horizontal
-								showsHorizontalScrollIndicator={false}
-								nestedScrollEnabled
-								className='-mx-5'
-								contentContainerClassName='gap-3 px-5'
-							>
-								{species.slice(0, CAROUSEL_LIMIT).map((item) => (
-									<SpeciesTile
-										key={item.id}
-										species={item}
-										onPress={() => router.push(`/species/${item.id}`)}
-									/>
-								))}
+							<>
+								<ScrollView
+									horizontal
+									showsHorizontalScrollIndicator={false}
+									nestedScrollEnabled
+									className='-mx-5'
+									contentContainerClassName='gap-3 px-5'
+								>
+									{species.slice(0, CAROUSEL_LIMIT).map((item) => (
+										<SpeciesTile
+											key={item.id}
+											species={item}
+											onPress={() => router.push(`/species/${item.id}`)}
+										/>
+									))}
 
-								{species.length > CAROUSEL_LIMIT && (
-									<SeeMoreTile
-										remaining={species.length - CAROUSEL_LIMIT}
-										onPress={() => router.push('/species')}
-									/>
-								)}
-							</ScrollView>
+									{species.length > CAROUSEL_LIMIT && (
+										<SeeMoreTile
+											remaining={species.length - CAROUSEL_LIMIT}
+											onPress={() => router.push('/species')}
+										/>
+									)}
+								</ScrollView>
+
+								<SpeciesOfTheDaySection species={species} />
+							</>
 						)}
 					</QueryView>
 				</View>
 
-				{/* LOGROS */}
+				{/* CÓMO GANAR PUNTOS */}
 				<View className='mt-6'>
-					<SectionTitle title='Logros' />
+					<SectionTitle title='Cómo ganar puntos' />
 
-					{ACHIEVEMENTS.map((item) => (
-						<MockRewardCard key={item.title} item={item} />
-					))}
-				</View>
-
-				{/* RECOMPENSAS */}
-				<View className='mt-3'>
-					<SectionTitle title='Recompensas' />
-
-					{REWARDS.map((item) => (
-						<MockRewardCard key={item.title} item={item} />
-					))}
+					<EarnPointsCard
+						onOpenSeason={
+							season.data ? () => router.push('/points/season') : undefined
+						}
+					/>
 				</View>
 			</ScrollView>
 		</ScreenBackground>
