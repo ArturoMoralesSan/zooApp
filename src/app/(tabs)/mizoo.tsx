@@ -1,14 +1,7 @@
-import {
-	Album02Icon,
-	ChampionIcon,
-	GiftIcon,
-	HeartIcon,
-	UserGroupIcon,
-} from '@hugeicons/core-free-icons'
-import type { IconSvgElement } from '@hugeicons/react-native'
+import { UserGroupIcon } from '@hugeicons/core-free-icons'
 import { router } from 'expo-router'
 import { useState } from 'react'
-import { RefreshControl, ScrollView, Text, View } from 'react-native'
+import { RefreshControl, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { LevelCard } from '@/components/mizoo/LevelCard'
@@ -16,8 +9,6 @@ import { SeeMoreTile } from '@/components/mizoo/SeeMoreTile'
 import { SpeciesTile } from '@/components/mizoo/SpeciesTile'
 import { SeasonBanner } from '@/components/points/SeasonBanner'
 import { SeasonChip } from '@/components/points/SeasonChip'
-import { Badge } from '@/components/ui/Badge'
-import { ListCard } from '@/components/ui/ListCard'
 import { QueryView } from '@/components/ui/QueryView'
 import { ScreenBackground } from '@/components/ui/ScreenBackground'
 import { SectionTitle } from '@/components/ui/SectionTitle'
@@ -35,67 +26,6 @@ import { levelProgress } from '@/utils/profile'
 
 // Species shown before the "Ver más" tile.
 const CAROUSEL_LIMIT = 8
-
-type MockReward = {
-	title: string
-	description: string
-	icon: IconSvgElement
-	// Points earned ("+50 pts") or a reward's cost ("100 pts"); a "2/3" count
-	// while in progress.
-	badge?: string
-	progress?: string
-}
-
-// Placeholders until achievements and rewards exist in the API.
-const ACHIEVEMENTS: MockReward[] = [
-	{
-		title: 'Primer hallazgo',
-		description: 'Captura tu primera tarjeta',
-		icon: Album02Icon,
-		badge: '+50 pts',
-	},
-	{
-		title: 'Explorador de la Sabana',
-		description: 'Captura 3 especies de la Sabana',
-		icon: ChampionIcon,
-		progress: '2/3',
-	},
-	{
-		title: 'Amigo del zoológico',
-		description: 'Haz tu primera donación',
-		icon: HeartIcon,
-		badge: '+50 pts',
-	},
-]
-
-const REWARDS: MockReward[] = [
-	{
-		title: 'Sticker del Zoológico',
-		description: 'Canjéalo en taquilla con tu código QR',
-		icon: GiftIcon,
-		badge: '100 pts',
-	},
-]
-
-function MockRewardCard({ item }: { item: MockReward }) {
-	return (
-		<ListCard
-			className='mb-3'
-			icon={item.icon}
-			// In progress: white box, so it doesn't read as earned.
-			iconTone={item.progress ? 'surface' : undefined}
-			title={item.title}
-			description={item.description}
-			trailing={
-				item.progress ? (
-					<Text className='text-meta'>{item.progress}</Text>
-				) : (
-					item.badge && <Badge label={item.badge} tone='success' />
-				)
-			}
-		/>
-	)
-}
 
 export default function MiZoo() {
 	const { scrolled, onScroll } = useScrolled()
@@ -233,24 +163,6 @@ export default function MiZoo() {
 							</ScrollView>
 						)}
 					</QueryView>
-				</View>
-
-				{/* LOGROS */}
-				<View className='mt-6'>
-					<SectionTitle title='Logros' />
-
-					{ACHIEVEMENTS.map((item) => (
-						<MockRewardCard key={item.title} item={item} />
-					))}
-				</View>
-
-				{/* RECOMPENSAS */}
-				<View className='mt-3'>
-					<SectionTitle title='Recompensas' />
-
-					{REWARDS.map((item) => (
-						<MockRewardCard key={item.title} item={item} />
-					))}
 				</View>
 			</ScrollView>
 		</ScreenBackground>
