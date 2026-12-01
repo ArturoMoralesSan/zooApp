@@ -1,7 +1,9 @@
-import { Image, View } from 'react-native'
+import { Image } from 'expo-image'
+import { View } from 'react-native'
 
 import { useCardAsset } from '@/hooks/useCardAsset'
 import type { OwnedCard } from '@/types/cards'
+import { focalPointPosition } from '@/utils/focalPosition'
 
 type CardThumbnailProps = {
 	card: OwnedCard
@@ -28,13 +30,16 @@ export function CardThumbnail({
 
 	if (!uri) return <View className={`bg-hoja ${className}`} style={style} />
 
+	// expo-image takes no className: the wrapper sizes and rounds it.
 	return (
-		<Image
-			source={{ uri }}
-			resizeMode='cover'
-			accessibilityIgnoresInvertColors
-			className={`bg-hoja ${className}`}
-			style={style}
-		/>
+		<View className={`overflow-hidden bg-hoja ${className}`} style={style}>
+			<Image
+				source={{ uri }}
+				contentFit='cover'
+				contentPosition={focalPointPosition(card.thumbnail_focal)}
+				accessibilityIgnoresInvertColors
+				style={{ width: '100%', height: '100%' }}
+			/>
+		</View>
 	)
 }

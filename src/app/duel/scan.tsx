@@ -40,6 +40,7 @@ import { notifyOffline } from '@/services/offline-notice'
 import colors from '@/theme/colors'
 import type { VisitReason } from '@/types/map'
 import { formatUnlockTime } from '@/utils/cards'
+import { focalPointPosition } from '@/utils/focalPosition'
 import { ZOODECK_VISIT_CHECKS } from '@/utils/zoodeckDebug'
 
 type ScanState =
@@ -72,7 +73,7 @@ export default function ScanScreen() {
 		startedCard?.pack?.thumbnail,
 		startedCard?.thumbnail_image ?? null,
 	).uri
-	const ownedImage = useCardFace(state.kind === 'owned' ? state.card : null).uri
+	const ownedFace = useCardFace(state.kind === 'owned' ? state.card : null)
 	const lastScan = useRef<{ code: string; at: number } | null>(null)
 
 	useSessionRedirect()
@@ -317,6 +318,7 @@ export default function ScanScreen() {
 			<DuelDialog
 				visible={state.kind === 'started'}
 				image={challengerImage}
+				imagePosition={focalPointPosition(startedCard?.thumbnail_focal)}
 				overline={
 					state.kind === 'started'
 						? ['Nuevo duelo', state.duel.card.category_name]
@@ -343,8 +345,9 @@ export default function ScanScreen() {
 			{/* 409: the card is already in the deck */}
 			<DuelDialog
 				visible={state.kind === 'owned'}
-				image={ownedImage}
+				image={ownedFace.uri}
 				imageLook='card'
+				imagePosition={ownedFace.position}
 				align='center'
 				title={state.kind === 'owned' ? state.card.name : undefined}
 				message={state.kind === 'owned' ? state.message : undefined}

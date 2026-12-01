@@ -1,10 +1,12 @@
 import type { SpeciesDetail, SpeciesImage } from '@/types/species'
 import { UserGroupIcon } from '@hugeicons/core-free-icons'
 import { IconBox } from '@/components/ui/IconBox'
-import { Image, Pressable, View } from 'react-native'
+import { Image } from 'expo-image'
+import { Pressable, View } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import colors from '@/theme/colors'
+import { focalPosition } from '@/utils/focalPosition'
 
 type SpeciesHeroProps = {
 	heroImage: SpeciesImage | null
@@ -28,8 +30,13 @@ export function SpeciesHero({
 				>
 					<Image
 						source={{ uri: heroImage.url }}
-						className='h-full w-full'
-						resizeMode='cover'
+						contentFit='cover'
+						contentPosition={focalPosition(
+							heroImage.focal_x,
+							heroImage.focal_y,
+						)}
+						accessibilityIgnoresInvertColors
+						style={{ width: '100%', height: '100%' }}
 						accessibilityLabel={heroImage.alt_text || species.common_name}
 					/>
 				</Pressable>

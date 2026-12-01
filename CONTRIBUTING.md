@@ -409,7 +409,7 @@ npm run test:ci                           # with coverage, as CI runs it
 
 - `__tests__/`: the tests, mirroring `src/` (`src/services/duels.ts` → `__tests__/services/duels.test.ts`). Never under `src/app/`, which expo-router would turn into routes.
 - `jest/setup.ts`: in-memory fakes of the native modules (`jest/mocks/`) and the MSW server lifecycle. Every test starts with an empty SecureStore, an empty file system, NetInfo online on Wi-Fi and no request handlers.
-- `test-utils/`: `server.ts` (MSW server and the `API` base URL), `render.tsx` (`renderWithProviders`, `renderHookWithProviders`, with an empty SWR cache per render), `router.ts` (expo-router mock with shared spies), `pack.ts` (encrypted `.bin` files and pack handlers) and `factories.ts` (cards, pack files, duels).
+- `test-utils/`: `server.ts` (MSW server and the `API` base URL), `render.tsx` (`renderWithProviders`, `renderHookWithProviders`, with an empty SWR cache per render), `router.ts` (expo-router mock with shared spies), `pack.ts` (encrypted `.bin` files and pack handlers), `factories.ts` (cards, pack files, duels) and `hosts.ts` (`hostsOfType`, for host elements with no role to query, like expo-image's `EXPO_IMAGE`: RNTL 14 has no `UNSAFE_*ByType`).
 
 **Writing a test**
 

@@ -1,4 +1,5 @@
 import type { PointsAward } from '@/types/points'
+import type { FocalPoint } from '@/types/species'
 
 import type { CardPack } from './pack'
 
@@ -24,6 +25,7 @@ export type OwnedCard = {
 	rarity: Rarity
 	category_name: string | null
 	thumbnail_image: string | null
+	thumbnail_focal?: FocalPoint | null
 	card_image_url: string | null
 	stats: CardStats
 	model_url: string | null
@@ -51,6 +53,7 @@ export type DuelCard = {
 	rarity: Rarity
 	category_name: string | null
 	thumbnail_image: string | null
+	thumbnail_focal?: FocalPoint | null
 	stats: CardStats
 	model_url: string | null
 	// Only `model` and `thumbnail`: the card image's key arrives on a win.

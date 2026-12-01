@@ -1,3 +1,4 @@
+import type { ImageContentPosition } from 'expo-image'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 
 import {
@@ -9,6 +10,8 @@ import {
 	subscribePack,
 } from '@/services/packSync'
 import type { CardPack, PackKind, PackRef } from '@/types/pack'
+import type { FocalPoint } from '@/types/species'
+import { focalPointPosition } from '@/utils/focalPosition'
 
 export type CardAssetResult = {
 	uri: string | null
@@ -81,12 +84,23 @@ type CardFaceSource = {
 	id?: number
 	card_image_url?: string | null
 	thumbnail_image: string | null
+	thumbnail_focal?: FocalPoint | null
 	pack?: CardPack
+}
+
+export type CardFaceResult = CardAssetResult & {
+	// The thumbnail stands in for a card without its final image.
+	isThumbnail: boolean
+	// Where to crop the thumbnail with "cover"; none for a real card image,
+	// which already has the card's ratio.
+	position?: ImageContentPosition
 }
 
 // The card's final image, or its thumbnail when it has none (carousel, 3D
 // view, duel result).
-export function useCardFace(card: CardFaceSource | null | undefined) {
+export function useCardFace(
+	card: CardFaceSource | null | undefined,
+): CardFaceResult {
 	const hasImage = Boolean(card?.card_image_url || card?.pack?.card_image)
 	const image = useCardAsset(
 		card?.id,
@@ -101,5 +115,11 @@ export function useCardFace(card: CardFaceSource | null | undefined) {
 		hasImage ? null : (card?.thumbnail_image ?? null),
 	)
 
-	return hasImage ? image : thumbnail
+	if (hasImage) return { ...image, isThumbnail: false }
+
+	return {
+		...thumbnail,
+		isThumbnail: Boolean(card),
+		position: card ? focalPointPosition(card.thumbnail_focal) : undefined,
+	}
 }

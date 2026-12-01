@@ -46,6 +46,7 @@ import { clearDuelCache } from '@/services/packSync'
 import colors from '@/theme/colors'
 import type { AnimalView, ArPlacement } from '@/types/settings'
 import { formatUnlockTime, rarityLabel } from '@/utils/cards'
+import { focalPointPosition } from '@/utils/focalPosition'
 import { GRAPHICS_PRESETS } from '@/utils/settings'
 import { DEBUG_DUEL_CODE, ZOODECK_QUIZ_DEBUG } from '@/utils/zoodeckDebug'
 
@@ -106,7 +107,8 @@ export default function DuelPlayScreen() {
 		duel?.card.pack?.thumbnail,
 		duel?.card.thumbnail_image ?? null,
 	).uri
-	const wonImage = useCardFace(result?.data.card).uri
+	const thumbnailPosition = focalPointPosition(duel?.card.thumbnail_focal)
+	const wonFace = useCardFace(result?.data.card)
 	// Without a model there's nothing to place: straight to A-20.
 	const [placingPhase, setPhase] = useState<Phase>(
 		duel?.card.model_url ? 'placing' : 'ready',
@@ -587,8 +589,9 @@ export default function DuelPlayScreen() {
 			{/* A-22 GANASTE */}
 			<DuelDialog
 				visible={outcome === 'won'}
-				image={wonImage}
+				image={wonFace.uri}
 				imageLook='card'
+				imagePosition={wonFace.position}
 				align='center'
 				title={result?.message}
 				primary={{
@@ -606,6 +609,7 @@ export default function DuelPlayScreen() {
 			<DuelDialog
 				visible={outcome === 'retry'}
 				image={thumbnail}
+				imagePosition={thumbnailPosition}
 				align='center'
 				title={result?.message}
 				primary={{
@@ -636,6 +640,7 @@ export default function DuelPlayScreen() {
 			<DuelDialog
 				visible={outcome === 'locked'}
 				image={thumbnail}
+				imagePosition={thumbnailPosition}
 				align='center'
 				title={result?.message}
 				primary={
