@@ -31,11 +31,18 @@ export function PasswordField({
 					accessibilityRole='button'
 					accessibilityLabel={showPassword ? hideLabel : showLabel}
 				>
-					<View className='h-8 justify-center rounded-lg bg-hoja px-3 active:bg-card-border'>
-						<Text className='font-sans-bold text-[14px] text-bosque'>
-							{showPassword ? 'Ocultar' : 'Ver'}
-						</Text>
-					</View>
+					{/* Pressed color from the Pressable, not `active:` on the chip:
+					    NativeWind makes an `active:` View a touch target of its own,
+					    which swallows the tap before the Pressable sees it. */}
+					{({ pressed }) => (
+						<View
+							className={`h-8 justify-center rounded-lg px-3 ${pressed ? 'bg-card-border' : 'bg-hoja'}`}
+						>
+							<Text className='font-sans-bold text-[14px] text-bosque'>
+								{showPassword ? 'Ocultar' : 'Ver'}
+							</Text>
+						</View>
+					)}
 				</Pressable>
 			)}
 		/>
