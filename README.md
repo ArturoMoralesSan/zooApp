@@ -28,7 +28,7 @@ ZooApp is an Android app built with Expo development builds. Its interface is in
 - **Point seasons**: when the zoo runs a points season, a banner on Explore, MiZoo and ZooDeck announces it, and a screen lists which actions give more or fewer points.
 - **Panel / Profile**: the visitor's account, personal QR code, and ticket and donation history.
 - **Legal**: sign-up asks the visitor to declare their age (13 or older, or with a guardian's authorization) and offers the privacy notice's optional uses of their data (promotions, usage statistics), off by default. The privacy notice and the terms, hosted on the landing site, open in an in-app browser from sign-up, Perfil and Acerca de.
-- **Privacy in Perfil**: two switches change the optional consents at any time, and **Perfil → Eliminar cuenta** deletes the account for good after the password is confirmed, then clears the session and everything of the account kept on the phone. The public page `/eliminar-cuenta` on the backend points to that same label.
+- **Privacy in Perfil**: two switches change the optional consents at any time, and **Perfil → Eliminar cuenta** deletes the account for good after the password is confirmed, then clears the session and everything of the account kept on the phone, and login confirms it with a toast. The public page `/eliminar-cuenta` on the backend points to that same label.
 
 ## Tech stack
 
