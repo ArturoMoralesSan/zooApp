@@ -40,8 +40,10 @@ export type SettingOption<T extends string> = {
 	label: string
 	description: string
 	icon: IconSvgElement
-	// Shown as a badge next to the label, e.g. "Experimental".
+	// Shown as a badge next to the label, e.g. "Experimental" (a warning, the
+	// default tone) or "Recomendada" ('neutral').
 	badge?: string
+	badgeTone?: 'pending' | 'neutral'
 }
 
 export type StorageCategory = {

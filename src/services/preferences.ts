@@ -21,7 +21,7 @@ const ANIMAL_VIEW_KEYS: Record<AnimalViewScope, string> = {
 }
 // Cards show off AR; a duel is a quiz answered on foot, where 360° needs no
 // surface and keeps the camera off.
-const ANIMAL_VIEW_DEFAULTS: Record<AnimalViewScope, AnimalView> = {
+export const ANIMAL_VIEW_DEFAULTS: Record<AnimalViewScope, AnimalView> = {
 	cards: 'ar',
 	duel: '360',
 }

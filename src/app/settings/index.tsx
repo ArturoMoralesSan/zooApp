@@ -3,7 +3,7 @@ import {
 	HardDriveIcon,
 	LanguageSquareIcon,
 	PaintBoardIcon,
-	Rotate360Icon,
+	ViewIcon,
 	VrGlassesIcon,
 } from '@hugeicons/core-free-icons'
 import { router, useFocusEffect } from 'expo-router'
@@ -30,7 +30,6 @@ import { useScrollBottomSpace } from '@/theme/layout'
 import type { ThemeMode } from '@/types/settings'
 import { formatBytes } from '@/utils/format'
 import {
-	animalViewOptions,
 	arPlacementOptions,
 	graphicsOptions,
 	languageOptions,
@@ -69,7 +68,7 @@ export default function SettingsScreen() {
 	useFocusEffect(
 		useCallback(() => {
 			reloadGraphics()
-			// A viewer's switch changes them too.
+			// Chosen on their screen or with a viewer's switch.
 			reloadCardView()
 			reloadDuelView()
 			// Freed or downloaded on the storage and pack screens.
@@ -141,36 +140,19 @@ export default function SettingsScreen() {
 				)}
 				<View className='gap-3'>
 					<ListCard
-						icon={
-							cardView.view === '360' || noAr ? Rotate360Icon : VrGlassesIcon
-						}
-						title={s.settings.cardView}
+						icon={ViewIcon}
+						title={s.settings.animalView}
 						description={
 							noAr
 								? s.settings.animalViewNoAr
-								: cardView.view
-									? optionLabel(animalViewOptions(s), cardView.view)
+								: cardView.view && duelView.view
+									? s.settings.animalViewSummary(
+											s.settings.animalViewShort[cardView.view],
+											s.settings.animalViewShort[duelView.view],
+										)
 									: undefined
 						}
-						onPress={
-							noAr || !cardView.view ? undefined : () => setSheet('cardView')
-						}
-					/>
-					<ListCard
-						icon={
-							duelView.view === '360' || noAr ? Rotate360Icon : VrGlassesIcon
-						}
-						title={s.settings.duelView}
-						description={
-							noAr
-								? s.settings.animalViewNoAr
-								: duelView.view
-									? optionLabel(animalViewOptions(s), duelView.view)
-									: undefined
-						}
-						onPress={
-							noAr || !duelView.view ? undefined : () => setSheet('duelView')
-						}
+						onPress={noAr ? undefined : () => router.push('/settings/view')}
 					/>
 					<ListCard
 						icon={VrGlassesIcon}
@@ -226,28 +208,6 @@ export default function SettingsScreen() {
 				onChange={setTheme}
 				onClose={closeSheet}
 			/>
-			{cardView.view && (
-				<SettingChoiceSheet
-					visible={sheet === 'cardView'}
-					title={s.settings.cardView}
-					description={s.settings.cardViewDescription}
-					options={animalViewOptions(s)}
-					value={cardView.view}
-					onChange={cardView.setView}
-					onClose={closeSheet}
-				/>
-			)}
-			{duelView.view && (
-				<SettingChoiceSheet
-					visible={sheet === 'duelView'}
-					title={s.settings.duelView}
-					description={s.settings.duelViewDescription}
-					options={animalViewOptions(s)}
-					value={duelView.view}
-					onChange={duelView.setView}
-					onClose={closeSheet}
-				/>
-			)}
 			{placement && (
 				<SettingChoiceSheet
 					visible={sheet === 'placement'}
