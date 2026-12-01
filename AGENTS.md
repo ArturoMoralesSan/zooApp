@@ -57,7 +57,8 @@ src/
     points/            season: what the active points season changes
     settings/          index (preferences), graphics (Calidad gráfica), storage (what the app keeps, links to each download)
     about/             index (team), credits (content credits per card), licenses (grouped by licence)
-    map.tsx profile.tsx +not-found.tsx
+    profile/           index (profile + Privacidad consents), delete-account
+    map.tsx +not-found.tsx
   components/
     ui/                Generic design-system components (Button, Card, ListCard, TextField,
                        QueryView, LoadingState/ErrorState/EmptyState, Toast, BottomSheet, Modal…)
@@ -124,13 +125,14 @@ Never put non-route files under `src/app/`: expo-router turns them into routes. 
 **Offline card pack (ZooDeck)**
 
 - `services/packSync.ts` downloads the encrypted pack and decrypts the user's own cards; `packStore.ts` owns the on-device layout; screens read it through `usePackStatus()`.
-- Logout deletes the user's decrypted cards and clears the SWR cache (`AuthContext`). Keep both when touching auth or cards.
+- Logout and account deletion delete the user's decrypted cards and clear the SWR cache (`AuthContext`). Keep both when touching auth or cards.
 - Changes here can delete downloaded files on the user's phone; ask before changing the storage layout.
 
 **Legal texts**
 
 - The privacy notice and the terms live on the landing site: link to them with `openLegalPage()` (`services/legal.ts`), never copy their text into the app.
-- Sign-up sends `age_confirmed`, `marketing_consent` and `statistics_consent` (`RegisterData`); keep them in sync with the texts.
+- Sign-up sends `age_confirmed`, `marketing_consent` and `statistics_consent` (`RegisterData`); keep them in sync with the texts. Perfil's switches change the two consents: `PUT /profile` clears what it doesn't get, so always send the full saved profile.
+- The public `/eliminar-cuenta` page sends users to **Perfil → Eliminar cuenta**: don't rename that entry.
 
 **New component**
 

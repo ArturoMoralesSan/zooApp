@@ -11,7 +11,8 @@ import { ApiValidationError, isNetworkError } from '@/services/api'
 import { notifyOffline } from '@/services/offline-notice'
 import { PasswordField } from '@/components/ui/PasswordField'
 import { TextField } from '@/components/ui/TextField'
-import { router } from 'expo-router'
+import Toast from '@/components/ui/Toast'
+import { router, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
 import { Image, ImageBackground, Text, View } from 'react-native'
 import { ScreenStatusBar } from '@/components/ui/ScreenStatusBar'
@@ -26,6 +27,9 @@ const OFFLINE_MESSAGE = 'Conéctate a internet para iniciar sesión.'
 export default function Login() {
 	const bottomSpace = useScrollBottomSpace(48)
 	const { login } = useAuth()
+	// Set by Perfil → Eliminar cuenta, the only way to know it worked. The
+	// toast follows the param, so it also shows when login is already mounted.
+	const { accountDeleted } = useLocalSearchParams<{ accountDeleted?: string }>()
 
 	const [email, setEmail] = useState('')
 	const [password, setPassword] = useState('')
@@ -116,6 +120,14 @@ export default function Login() {
 			className='flex-1'
 		>
 			<ScreenStatusBar style='light' />
+
+			<Toast
+				visible={accountDeleted === '1'}
+				type='success'
+				title='Cuenta eliminada'
+				message='Tu cuenta y sus datos se eliminaron.'
+				onHide={() => router.setParams({ accountDeleted: undefined })}
+			/>
 
 			<View pointerEvents='none' className='absolute inset-0 bg-blanco/10' />
 

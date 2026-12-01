@@ -14,6 +14,9 @@ export const routerSpies = {
 	push: jest.fn(),
 	replace: jest.fn(),
 	back: jest.fn(),
+	dismissAll: jest.fn(),
+	setParams: jest.fn(),
+	canDismiss: jest.fn(() => false),
 }
 
 export const searchParams = jest.fn((): Record<string, string> => ({}))

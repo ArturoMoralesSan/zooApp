@@ -58,7 +58,7 @@ export function PersonalDataSection({
 }: PersonalDataSectionProps) {
 	return (
 		<View className='bg-blanco'>
-			<View className='px-5 pb-12 pt-1'>
+			<View className='px-5 pb-6 pt-1'>
 				<Card>
 					<SectionTitle
 						title='Datos personales'
