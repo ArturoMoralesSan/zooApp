@@ -44,6 +44,7 @@ src/
   utils/        Pure helpers without JSX (format, date, map…)
   theme/        colors.js (the palette) and layout.ts (safe-area/footer spacing)
   contexts/     AuthContext, DuelContext
+  i18n/         The app's texts: es/ (the reference) and en/, one file per area
   global.css    Tailwind layers + typography role classes
 assets/
   images/       App images and icons
@@ -167,13 +168,13 @@ Writes are plain async service functions (e.g. `createDonation` in `services/don
 
 There is no global store. State lives in three places:
 
-| Kind                | Where                                                                                                                                                                                                                          |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Server data         | SWR cache, through domain hooks                                                                                                                                                                                                |
-| Session             | `AuthContext` ([src/contexts/AuthContext.tsx](../src/contexts/AuthContext.tsx)): `user`, `isAuthenticated`, `login`, `register`, `logout`, `deleteAccount`, `refreshUser`. The user itself is an SWR query (`useCurrentUser`). |
-| A multi-screen flow | A context scoped to that flow's layout, e.g. `DuelContext`, provided by `src/app/duel/_layout.tsx` for scan → play → review                                                                                                    |
-| Device preferences  | SecureStore, through [`services/preferences.ts`](../src/services/preferences.ts) (AR placement, read with `useArPlacement`) and [`services/hints.ts`](../src/services/hints.ts) (one-time hints)                               |
-| Screen UI           | `useState` in the screen                                                                                                                                                                                                       |
+| Kind                | Where                                                                                                                                                                                                                               |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Server data         | SWR cache, through domain hooks                                                                                                                                                                                                     |
+| Session             | `AuthContext` ([src/contexts/AuthContext.tsx](../src/contexts/AuthContext.tsx)): `user`, `isAuthenticated`, `login`, `register`, `logout`, `deleteAccount`, `refreshUser`. The user itself is an SWR query (`useCurrentUser`).      |
+| A multi-screen flow | A context scoped to that flow's layout, e.g. `DuelContext`, provided by `src/app/duel/_layout.tsx` for scan → play → review                                                                                                         |
+| Device preferences  | SecureStore, through [`services/preferences.ts`](../src/services/preferences.ts) (language, read with `useLanguage`; AR placement, read with `useArPlacement`) and [`services/hints.ts`](../src/services/hints.ts) (one-time hints) |
+| Screen UI           | `useState` in the screen                                                                                                                                                                                                            |
 
 On logout, and after the server deletes the account (`DELETE /account`, which also revokes the token), `useDataRefresh().clearCache()` drops every cached response so nothing leaks into the next account, even if deleting the cards fails, and the user's decrypted cards are deleted. When an account signs in, any other account's decrypted cards still on the phone (a delete that failed at logout) are deleted too.
 
@@ -215,6 +216,16 @@ The server can run one **points mode** at a time (a season or event) that change
 - **Layout helpers**: [src/theme/layout.ts](../src/theme/layout.ts) computes bottom spacing from the safe-area insets (`useFixedFooterSpace`, `useScrollBottomSpace`, tab bar padding), since the Android navigation bar height varies.
 - **Components**: `src/components/ui/` holds the design-system components (Button, Card, ListCard, TextField, Checkbox, Chip, Badge, Modal, BottomSheet, Toast, QueryView, ScreenBackground, TopBar…). Module-specific pieces go in `src/components/<domain>/`.
 
+## Languages
+
+Every text the user sees comes from [`src/i18n/`](../src/i18n/): `es/` holds the Spanish texts, one file per area (`auth`, `tickets`, `duel`, `pack`…), and `en/` the English ones. `Strings` is the type of the Spanish dictionary, so a key missing in English, or a function whose parameters differ, fails the typecheck. A text that takes values is a function (`s.tickets.selectedCount(3)`), so each language builds its own sentence: plurals, word order and gender (Spanish "esta compra" against English "this purchase") never get glued together from pieces.
+
+- **Reading the texts.** Components call `useStrings()` and use the object it returns (`s.settings.title`). Utils that build text take it as their first argument (`formatDate(s, date)`, `getPackSummary(s, status)`). Code outside components (services, contexts) calls `getStrings()` when it runs. A component never calls `getStrings()` while rendering: the React Compiler memoizes what a component computes from its inputs, so only a value from a hook re-renders when the language changes.
+- **Formats.** Each dictionary has a `locale` (`es-MX`, `en-US`) that `formatCurrency`, `formatNumber`, `formatDate` and `formatTime` use. Prices stay in MXN.
+- **Choosing the language.** The preference (`'system'`, `'es'` or `'en'`, key `zooapp_pref_language`, default `'system'`) is read once by the root layout (`useLanguageSetup`), which keeps the splash up until it's applied, so the first screen is already in the right language. `'system'` takes the first Spanish or English language in the phone's list (expo-localization) and falls back to English; the root layout re-applies it when the phone's languages change. Configuración → Idioma (`useLanguage`) switches the whole app at once and saves the choice.
+- **Server content.** Species, cards, duel questions, credits and the API's messages arrive in Spanish. Every request sends `Accept-Language` with the app's language, so the server can answer in English once it supports it.
+- **Lint.** `i18next/no-literal-string` (eslint-plugin-i18next) rejects literal text in JSX and in the props that show text (`title`, `label`, `message`, `accessibilityLabel`…) under `src/app` and `src/components`. Brand names (ZooApp, ZooDeck, Sahuatoba), numbers and punctuation are allowed.
+
 ## Maps
 
 The zoo map uses MapLibre (`@maplibre/maplibre-react-native`). Screens: `src/app/map.tsx` (visitor map) and `src/app/deck/map.tsx` (ZooDeck map with duel locations). Layers and markers are in `src/components/map/`, camera logic in `useMapCamera`, data in `services/map.ts` + `useMapData` / `useZooDeckMap`, location in `useUserLocation`.
@@ -241,7 +252,7 @@ The zoo map uses MapLibre (`@maplibre/maplibre-react-native`). Screens: `src/app
 
 ## Native configuration and builds
 
-Native code is generated by `npx expo prebuild` from `app.json` and its config plugins (expo-router, splash screen, ViroReact, camera, secure store, date picker, MapLibre, image, web browser, sharing). Treat `android/` and `ios/` as generated output.
+Native code is generated by `npx expo prebuild` from `app.json` and its config plugins (expo-router, splash screen, ViroReact, camera, secure store, date picker, MapLibre, image, web browser, sharing, localization). Treat `android/` and `ios/` as generated output.
 
 **App ID.** The package name (Android) and bundle identifier (iOS) are `digital.zooappdurango.app`, the reverse of the app's domain `zooappdurango.digital`. Google Play never lets it change after the first upload. Changing it needs `npx expo prebuild --clean`, and the phone installs it as a separate app, so a build with another ID keeps its own login and downloads.
 
@@ -256,6 +267,6 @@ A native rebuild (`npx expo run:android`) is needed after adding or upgrading a 
 ## Tooling
 
 - **TypeScript** strict, `@/` alias for `src/`.
-- **ESLint** (`eslint-config-expo` + project rules): bans `StyleSheet.create`, hex colors outside the palette, and `swr` imports outside hooks.
+- **ESLint** (`eslint-config-expo` + project rules): bans `StyleSheet.create`, hex colors outside the palette, `swr` imports outside hooks, and literal text in JSX (it comes from `src/i18n/`).
 - **Prettier** with `prettier-plugin-tailwindcss`: tabs, single quotes, no semicolons, sorted classes.
 - **React Compiler** is enabled (`experiments.reactCompiler`), so manual `useMemo`/`useCallback` are rarely needed for performance.
