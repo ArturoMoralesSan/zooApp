@@ -1,21 +1,18 @@
+import type { Strings } from '@/i18n'
 import type { Attempts, Rarity } from '@/types/cards'
 import { formatEventDate, formatEventTime } from '@/utils/format'
 
-// Feminine: they describe a "tarjeta".
-const rarityLabels: Record<Rarity, string> = {
-	comun: 'Común',
-	rara: 'Rara',
-	epica: 'Épica',
-	edicion_especial: 'Especial',
-}
-
-export function rarityLabel(rarity: Rarity): string {
-	return rarityLabels[rarity] ?? rarity
+export function rarityLabel(s: Strings, rarity: Rarity): string {
+	return s.cards.rarity[rarity] ?? rarity
 }
 
 // "Rara · Mamíferos", or just the rarity when the card has no category.
-export function cardSubtitle(rarity: Rarity, category: string | null): string {
-	return [rarityLabel(rarity), category].filter(Boolean).join(' · ')
+export function cardSubtitle(
+	s: Strings,
+	rarity: Rarity,
+	category: string | null,
+): string {
+	return [rarityLabel(s, rarity), category].filter(Boolean).join(' · ')
 }
 
 // A lock that already ended counts as available: the server has reset the
@@ -25,6 +22,9 @@ export function isLocked(attempts: Attempts, now = new Date()): boolean {
 }
 
 // "5 de noviembre, 12:30 p.m." in the device's time zone.
-export function formatUnlockTime(lockedUntil: string): string {
-	return `${formatEventDate(lockedUntil)}, ${formatEventTime(lockedUntil)}`
+export function formatUnlockTime(s: Strings, lockedUntil: string): string {
+	return s.cards.unlockTime(
+		formatEventDate(s, lockedUntil),
+		formatEventTime(s, lockedUntil),
+	)
 }

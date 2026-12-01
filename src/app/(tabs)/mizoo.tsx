@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { RefreshControl, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
+import { useStrings } from '@/hooks/useStrings'
 import { CollectionProgressCard } from '@/components/mizoo/CollectionProgressCard'
 import { EarnPointsCard } from '@/components/mizoo/EarnPointsCard'
 import { LevelCard } from '@/components/mizoo/LevelCard'
@@ -35,13 +36,14 @@ const CAROUSEL_LIMIT = 8
 
 // Shares the carousel's query, so it has no loading state of its own.
 function SpeciesOfTheDaySection({ species }: { species: Species[] }) {
+	const s = useStrings()
 	const pick = speciesOfTheDay(species)
 
 	if (!pick) return null
 
 	return (
 		<View className='mt-6'>
-			<SectionTitle title='Especie del día' />
+			<SectionTitle title={s.mizoo.speciesOfTheDay} />
 
 			<SpeciesOfTheDayCard
 				species={pick}
@@ -52,6 +54,7 @@ function SpeciesOfTheDaySection({ species }: { species: Species[] }) {
 }
 
 export default function MiZoo() {
+	const s = useStrings()
 	const { scrolled, onScroll } = useScrolled()
 	const insets = useSafeAreaInsets()
 
@@ -86,13 +89,15 @@ export default function MiZoo() {
 	const gamification = profile.data?.gamification
 	const points = gamification?.points ?? user?.points ?? 0
 	const level =
-		gamification?.current_level?.name || user?.level?.name || 'Bronce'
+		gamification?.current_level?.name ||
+		user?.level?.name ||
+		s.common.defaultLevel
 	const { progress, pointsToNextLevel, nextLevel } = levelProgress(gamification)
 
 	return (
 		<ScreenBackground>
 			{/* ENCABEZADO FIJO */}
-			<TabHeader scrolled={scrolled} title='MiZoo' />
+			<TabHeader scrolled={scrolled} title={s.explore.tabs.mizoo} />
 
 			<ScrollView
 				onScroll={onScroll}
@@ -138,10 +143,10 @@ export default function MiZoo() {
 				{/* TU COLECCIÓN: ZooDeck progress, the way to earn points */}
 				<View className='mt-6'>
 					<SectionTitle
-						title='Tu colección'
+						title={s.mizoo.yourCollection}
 						trailing={
 							<TextLink
-								label='Ver todas'
+								label={s.mizoo.seeAll}
 								onPress={() => router.push('/deck')}
 							/>
 						}
@@ -149,13 +154,13 @@ export default function MiZoo() {
 
 					<QueryView
 						query={cards}
-						loadingMessage='Cargando tu colección…'
-						errorTitle='No pudimos cargar tu colección'
+						loadingMessage={s.mizoo.loadingCollection}
+						errorTitle={s.mizoo.collectionError}
 						isEmpty={(list) => list.length === 0}
 						empty={{
 							icon: Cards01Icon,
-							title: 'Aún no hay tarjetas',
-							message: 'Pronto podrás capturar a los animales del zoológico.',
+							title: s.mizoo.noCardsTitle,
+							message: s.mizoo.noCardsMessage,
 						}}
 					>
 						{(list) => (
@@ -172,15 +177,15 @@ export default function MiZoo() {
 				{/* ESPECIES: replaces A-06's card collection */}
 				<View className='mt-6'>
 					<SectionTitle
-						title='Especies'
+						title={s.mizoo.species}
 						subtitle={
 							speciesQuery.data
-								? `${speciesQuery.data.length} especies en el zoológico`
+								? s.mizoo.speciesCount(speciesQuery.data.length)
 								: undefined
 						}
 						trailing={
 							<TextLink
-								label='Ver todas'
+								label={s.mizoo.seeAll}
 								onPress={() => router.push('/species')}
 							/>
 						}
@@ -188,14 +193,14 @@ export default function MiZoo() {
 
 					<QueryView
 						query={speciesQuery}
-						loadingMessage='Cargando especies…'
+						loadingMessage={s.mizoo.loadingSpecies}
 						loadingLayout='tiles'
-						errorTitle='No pudimos cargar las especies'
+						errorTitle={s.mizoo.speciesError}
 						isEmpty={(species) => species.length === 0}
 						empty={{
 							icon: UserGroupIcon,
-							title: 'No hay especies',
-							message: 'Pronto conocerás a los habitantes del zoológico.',
+							title: s.mizoo.noSpeciesTitle,
+							message: s.mizoo.noSpeciesMessage,
 						}}
 					>
 						{(species) => (
@@ -231,7 +236,7 @@ export default function MiZoo() {
 
 				{/* CÓMO GANAR PUNTOS */}
 				<View className='mt-6'>
-					<SectionTitle title='Cómo ganar puntos' />
+					<SectionTitle title={s.mizoo.howToEarn} />
 
 					<EarnPointsCard
 						onOpenSeason={

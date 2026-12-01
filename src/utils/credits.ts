@@ -4,6 +4,7 @@ import type {
 	CreditLicense,
 	CreditsSection,
 } from '@/types/credits'
+import type { Strings } from '@/i18n'
 
 export type AssetGroup = {
 	asset: CreditAsset
@@ -81,24 +82,24 @@ export function groupByLicense(
 
 // What a licence allows, in plain words. Only a summary: the official text
 // is the licence's URL.
-export function licenseSummary(license: CreditLicense): string {
+export function licenseSummary(s: Strings, license: CreditLicense): string {
 	const name = license.short_name
 
 	if (name.startsWith('CC0') || /dominio público/i.test(license.name)) {
-		return 'Dominio público: cualquiera puede usar la obra sin pedir permiso ni citar a su autor.'
+		return s.about.summaries.publicDomain
 	}
 	if (name.startsWith('CC BY-SA')) {
-		return 'Se puede usar y modificar citando al autor. Lo que se haga a partir de ella se comparte con la misma licencia.'
+		return s.about.summaries.ccBySa
 	}
 	if (name.startsWith('CC BY')) {
-		return 'Se puede usar y modificar, también con fines comerciales, citando al autor.'
+		return s.about.summaries.ccBy
 	}
 	if (name.startsWith('IA')) {
-		return 'Imagen generada con inteligencia artificial, usada según los términos de la herramienta.'
+		return s.about.summaries.ai
 	}
 	if (/propia|encargo/i.test(license.name)) {
-		return 'Obra hecha para ZooApp por su equipo o por encargo.'
+		return s.about.summaries.own
 	}
 
-	return 'Licencia de la plataforma de origen: permite usar la obra en la app sin obligación de citar al autor.'
+	return s.about.summaries.platform
 }

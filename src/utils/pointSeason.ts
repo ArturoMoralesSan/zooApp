@@ -51,6 +51,8 @@ import {
 } from '@hugeicons/core-free-icons'
 import type { IconSvgElement } from '@hugeicons/react-native'
 
+import { formatNumber } from '@/utils/format'
+import type { Strings } from '@/i18n'
 import colors from '@/theme/colors'
 import type { SeasonColor } from '@/types/points'
 
@@ -160,30 +162,32 @@ export function pointChange(basePoints: number, points: number): PointChange {
 }
 
 // "150 pts", or "Sin puntos" for a rule the season turns off.
-export function formatSeasonPoints(points: number): string {
-	return points === 0 ? 'Sin puntos' : `${points.toLocaleString('es-MX')} pts`
+export function formatSeasonPoints(s: Strings, points: number): string {
+	return points === 0
+		? s.points.noPoints
+		: s.points.pts(formatNumber(s, points))
 }
 
 // What the season changed in an action's points.
-export type PointsSubject = 'carta' | 'compra' | 'donación'
+export type PointsSubject = keyof Strings['points']['subjects']
 
 // Why an action gave what it gave ("Esta compra da 20 puntos en lugar de
 // 10."), or null when the season didn't change it: same points, or a base
 // of null (rule off, donation under the minimum: not the season's doing).
 export function seasonPointsText(
+	s: Strings,
 	subject: PointsSubject,
 	awarded: number,
 	basePoints: number | null,
 ): string | null {
 	if (basePoints === null || basePoints === awarded) return null
 
-	const base = basePoints.toLocaleString('es-MX')
+	const base = formatNumber(s, basePoints)
+	const name = s.points.subjects[subject]
 
-	if (awarded === 0) {
-		return `Esta temporada, esta ${subject} no da puntos. Normalmente da ${base}.`
-	}
+	if (awarded === 0) return s.points.seasonNoPoints(name, base)
 
-	return `Esta ${subject} da ${awarded.toLocaleString('es-MX')} puntos en lugar de ${base}.`
+	return s.points.seasonChanged(name, formatNumber(s, awarded), base)
 }
 
 // Ends zoo-written text with a period for screen readers, unless it already

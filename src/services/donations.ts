@@ -1,3 +1,4 @@
+import { getStrings } from '@/i18n'
 import type {
 	CreateDonationResponse,
 	Donation,
@@ -45,9 +46,7 @@ export async function createDonation(body: {
 	const donation = response?.data?.donation ?? response?.donation
 
 	if (!donation) {
-		throw new Error(
-			response?.message ?? 'No fue posible registrar la donación.',
-		)
+		throw new Error(response?.message ?? getStrings().donations.registerFailed)
 	}
 
 	return { donation, points: response?.data?.points ?? null }

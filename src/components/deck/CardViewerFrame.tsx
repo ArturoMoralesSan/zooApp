@@ -9,6 +9,7 @@ import {
 	SUBJECT_DISTANCE,
 	type ViewerMode,
 } from '@/components/deck/CardViewerScene'
+import { useStrings } from '@/hooks/useStrings'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import colors from '@/theme/colors'
@@ -75,6 +76,7 @@ export function CardViewerFrame({
 	overlayBottom,
 	onBusyChange,
 }: CardViewerFrameProps) {
+	const s = useStrings()
 	// Status per model URL, so switching cards starts from "loading".
 	const [status, setStatus] = useState<{ url: string; value: ModelStatus }>()
 	// Remounts the viewer to retry a failed model.
@@ -208,9 +210,7 @@ export function CardViewerFrame({
 				setSize({ width, height })
 			}}
 			accessibilityHint={
-				mode === 'model'
-					? 'Arrastra para girarlo, toca para animarlo'
-					: 'Arrastra para girar la tarjeta'
+				mode === 'model' ? s.deck.modelGesture : s.deck.cardHint
 			}
 			style={{ flex: 1 }}
 		>
@@ -239,7 +239,7 @@ export function CardViewerFrame({
 				<ViewerOverlay layout={layout}>
 					<Icon icon={CubeIcon} size={32} color={colors.apagado} />
 					<Text className='text-body mt-2 text-center text-tinta-2'>
-						Esta tarjeta aún no tiene modelo 3D.
+						{s.ar.noModel}
 					</Text>
 				</ViewerOverlay>
 			)}
@@ -249,17 +249,19 @@ export function CardViewerFrame({
 				modelStatus === 'loading' && (
 					<ViewerOverlay layout={layout}>
 						<ActivityIndicator size='large' color={colors.esmeralda} />
-						<Text className='text-meta mt-2'>Cargando a {card.name}…</Text>
+						<Text className='text-meta mt-2'>
+							{s.ar.loadingAnimal(card.name)}
+						</Text>
 					</ViewerOverlay>
 				)}
 
 			{showModelState && modelUrl && modelStatus === 'error' && (
 				<ViewerOverlay layout={layout} interactive>
 					<Text className='text-body mb-3 text-center text-tinta-2'>
-						No pudimos cargar a {card.name}.
+						{s.deck.loadFailed(card.name)}
 					</Text>
 					<Button
-						title='Reintentar'
+						title={s.deck.retry}
 						size='sm'
 						fullWidth={false}
 						onPress={() => {

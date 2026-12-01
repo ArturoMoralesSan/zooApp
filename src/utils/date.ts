@@ -1,3 +1,5 @@
+import type { Strings } from '@/i18n'
+
 export function formatDateForApp(date: string | null | undefined): string {
 	if (!date) return ''
 
@@ -57,17 +59,21 @@ export function formatDateForDisplay(date: Date): string {
 }
 
 // "hace 5 min", for timestamps in milliseconds.
-export function formatTimeAgo(timestamp: number, now = Date.now()): string {
+export function formatTimeAgo(
+	s: Strings,
+	timestamp: number,
+	now = Date.now(),
+): string {
 	const minutes = Math.floor((now - timestamp) / 60000)
 
-	if (minutes < 1) return 'justo ahora'
-	if (minutes < 60) return `hace ${minutes} min`
+	if (minutes < 1) return s.common.justNow
+	if (minutes < 60) return s.common.minutesAgo(minutes)
 
 	const hours = Math.floor(minutes / 60)
 
-	if (hours < 24) return `hace ${hours} h`
+	if (hours < 24) return s.common.hoursAgo(hours)
 
 	const days = Math.floor(hours / 24)
 
-	return `hace ${days} ${days === 1 ? 'día' : 'días'}`
+	return s.common.daysAgo(days)
 }

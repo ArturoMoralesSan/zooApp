@@ -1,3 +1,4 @@
+import { useStrings } from '@/hooks/useStrings'
 import { Badge } from '@/components/ui/Badge'
 import BackButton from '@/components/ui/BackButton'
 import { Text, View } from 'react-native'
@@ -12,6 +13,7 @@ type MapHeaderCardProps = {
 // Absolute children ignore the SafeAreaView's padding, so the top inset is
 // added here.
 export function MapHeaderCard({ isUserInsideZoo, onBack }: MapHeaderCardProps) {
+	const s = useStrings()
 	const insets = useSafeAreaInsets()
 
 	return (
@@ -23,15 +25,13 @@ export function MapHeaderCard({ isUserInsideZoo, onBack }: MapHeaderCardProps) {
 
 			<View className='flex-1 flex-row items-center justify-between rounded-2xl border-1.5 border-card-border bg-blanco px-4 py-3'>
 				<View className='flex-1 pr-2.5'>
-					<Text className='text-h3 text-tinta'>Mapa del zoológico</Text>
+					<Text className='text-h3 text-tinta'>{s.map.title}</Text>
 
-					<Text className='text-meta mt-1'>
-						Explora zonas, caminos y especies
-					</Text>
+					<Text className='text-meta mt-1'>{s.map.subtitle}</Text>
 				</View>
 
 				<Badge
-					label={isUserInsideZoo ? 'Dentro' : 'Fuera'}
+					label={isUserInsideZoo ? s.map.inside : s.map.outside}
 					tone={isUserInsideZoo ? 'success' : 'neutral'}
 					dot
 				/>

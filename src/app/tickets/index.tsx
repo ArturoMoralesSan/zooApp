@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router'
 import { useState } from 'react'
 import { ScrollView, Text, View } from 'react-native'
 
+import { useStrings } from '@/hooks/useStrings'
 import FixedFooter from '@/components/FixedFooter'
 import { ScreenHeader } from '@/components/ui/TabHeader'
 import { usePaymentStatus } from '@/hooks/usePaymentStatus'
@@ -28,6 +29,7 @@ type SelectedTicket = {
 const MAX_QUANTITY = 20
 
 export default function TicketsScreen() {
+	const s = useStrings()
 	const { scrolled, pastTitle, onScroll, onTitleLayout } = useScrolled()
 	const footerSpace = useFixedFooterSpace()
 	const scrollBottomSpace = useScrollBottomSpace(24)
@@ -35,7 +37,7 @@ export default function TicketsScreen() {
 	// Without online payments the screen only lists prices: no quantities and
 	// no footer.
 	const { ticketsEnabled } = usePaymentStatus()
-	const title = ticketsEnabled ? 'Comprar boletos' : 'Precios de boletos'
+	const title = ticketsEnabled ? s.tickets.buyTitle : s.tickets.pricesTitle
 
 	const ticketTypesQuery = useTicketTypes()
 	const ticketTypes = ticketTypesQuery.data ?? []
@@ -109,9 +111,7 @@ export default function TicketsScreen() {
 				<ScreenHeader
 					title={title}
 					subtitle={
-						ticketsEnabled
-							? 'Selecciona los boletos que necesitas.'
-							: 'Consulta los precios de entrada al zoológico.'
+						ticketsEnabled ? s.tickets.buySubtitle : s.tickets.pricesSubtitle
 					}
 					onLayout={onTitleLayout}
 				/>
@@ -119,21 +119,21 @@ export default function TicketsScreen() {
 				{!ticketsEnabled && (
 					<Notice
 						tone='warning'
-						title='Compra en taquilla'
-						message='Por ahora los boletos se compran en la taquilla del zoológico. Pronto podrás comprarlos en la app.'
+						title={s.tickets.boxOfficeTitle}
+						message={s.tickets.boxOfficeMessage}
 						className='mb-4'
 					/>
 				)}
 
 				<QueryView
 					query={ticketTypesQuery}
-					loadingMessage='Cargando boletos…'
-					errorTitle='No pudimos cargar los boletos'
+					loadingMessage={s.tickets.loadingTypes}
+					errorTitle={s.tickets.typesError}
 					isEmpty={(types) => types.length === 0}
 					empty={{
 						icon: Ticket01Icon,
-						title: 'No hay boletos disponibles',
-						message: 'Por el momento no hay tipos de boleto para mostrar.',
+						title: s.tickets.noTypesTitle,
+						message: s.tickets.noTypesMessage,
 					}}
 				>
 					{(types) =>
@@ -164,10 +164,12 @@ export default function TicketsScreen() {
 									{/* PRECIO Y CANTIDAD */}
 									<View className='w-full flex-row items-center justify-between'>
 										<View className='min-w-0 flex-1 justify-center pr-2'>
-											<Text className='text-overline text-tinta-2'>Precio</Text>
+											<Text className='text-overline text-tinta-2'>
+												{s.tickets.price}
+											</Text>
 
 											<Text className='mt-0.5 font-display-x text-[20px] text-bosque'>
-												{formatCurrency(price)}
+												{formatCurrency(s, price)}
 											</Text>
 										</View>
 
@@ -176,7 +178,7 @@ export default function TicketsScreen() {
 												value={quantity}
 												onChange={(value) => changeQuantity(ticket.id, value)}
 												max={MAX_QUANTITY}
-												itemLabel={`boleto de ${ticket.name}`}
+												itemLabel={s.tickets.stepperItem(ticket.name)}
 											/>
 										)}
 									</View>
@@ -190,14 +192,10 @@ export default function TicketsScreen() {
 			{/* FOOTER FIJO */}
 			{ticketsEnabled && (
 				<FixedFooter
-					label='Total a pagar'
-					description={`${selectedQuantity} ${
-						selectedQuantity === 1
-							? 'boleto seleccionado'
-							: 'boletos seleccionados'
-					}`}
-					amount={formatCurrency(total)}
-					buttonTitle='Continuar'
+					label={s.tickets.totalToPay}
+					description={s.tickets.selectedCount(selectedQuantity)}
+					amount={formatCurrency(s, total)}
+					buttonTitle={s.tickets.continue}
 					onButtonPress={continuePurchase}
 					disabled={selectedTickets.length === 0}
 				/>

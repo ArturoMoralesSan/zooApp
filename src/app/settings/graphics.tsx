@@ -3,6 +3,7 @@ import * as Device from 'expo-device'
 import { useState } from 'react'
 import { ScrollView, Text, View } from 'react-native'
 
+import { useStrings } from '@/hooks/useStrings'
 import { GraphicsLoadFooter } from '@/components/settings/GraphicsLoadFooter'
 import { SettingOptionCard } from '@/components/settings/SettingOptionCard'
 import { ScreenBackground } from '@/components/ui/ScreenBackground'
@@ -14,7 +15,7 @@ import { useGraphicsQuality } from '@/hooks/useGraphicsQuality'
 import { useScrolled } from '@/hooks/useScrolled'
 import type { GraphicsEffects } from '@/types/settings'
 import {
-	GRAPHICS_OPTIONS,
+	graphicsOptions,
 	graphicsLoad,
 	resolveGraphics,
 } from '@/utils/settings'
@@ -28,6 +29,7 @@ const DEVICE = {
 // touching a switch makes it Personalizada, which keeps the user's mix.
 // Saved per device; AR and the 360° view read it when they open.
 export default function GraphicsSettingsScreen() {
+	const s = useStrings()
 	const { scrolled, pastTitle, onScroll, onTitleLayout } = useScrolled()
 	// Until the pinned footer is measured, room for its usual height.
 	const [footerHeight, setFooterHeight] = useState(160)
@@ -44,7 +46,7 @@ export default function GraphicsSettingsScreen() {
 		<ScreenBackground>
 			<TopBar
 				onBack={() => router.back()}
-				title='Calidad gráfica'
+				title={s.settings.graphics}
 				showTitle={pastTitle}
 				scrolled={scrolled}
 			/>
@@ -57,8 +59,8 @@ export default function GraphicsSettingsScreen() {
 				contentContainerStyle={{ paddingBottom: footerHeight + 24 }}
 			>
 				<ScreenHeader
-					title='Calidad gráfica'
-					subtitle='Cómo se ven los animales en AR y en la vista 360°. Baja la calidad si tu teléfono va lento o se calienta.'
+					title={s.settings.graphics}
+					subtitle={s.settings.graphicsSubtitle}
 					className='mb-6'
 					onLayout={onTitleLayout}
 				/>
@@ -66,7 +68,7 @@ export default function GraphicsSettingsScreen() {
 				{effects && (
 					<>
 						<View accessibilityRole='radiogroup' className='gap-3'>
-							{GRAPHICS_OPTIONS.map((option) => (
+							{graphicsOptions(s).map((option) => (
 								<SettingOptionCard
 									key={option.value}
 									option={option}
@@ -77,43 +79,43 @@ export default function GraphicsSettingsScreen() {
 						</View>
 
 						{/* AR */}
-						<SectionTitle title='Realidad aumentada' className='mb-3 mt-6' />
+						<SectionTitle title={s.settings.ar} className='mb-3 mt-6' />
 						<View className='gap-3'>
 							<Toggle
-								label='Luz natural'
-								description='Luz de sol que da volumen al animal. Apagada se ve plano.'
+								label={s.settings.daylight}
+								description={s.settings.daylightDescription}
 								value={effects.arDaylight}
 								onValueChange={set('arDaylight')}
 							/>
 							<Toggle
-								label='Sombra en el suelo'
-								description='El animal proyecta su sombra sobre el piso real.'
+								label={s.settings.floorShadow}
+								description={s.settings.arShadowDescription}
 								value={effects.arLiveShadow}
 								onValueChange={set('arLiveShadow')}
 							/>
 							<Toggle
-								label='Sombra bajo las patas'
-								description='Una sombra suave que lo apoya en el suelo. Casi no gasta.'
+								label={s.settings.blob}
+								description={s.settings.blobDescription}
 								value={effects.arBlob}
 								onValueChange={set('arBlob')}
 							/>
 						</View>
 
 						{/* 360° */}
-						<SectionTitle title='Vista 360°' className='mb-3 mt-6' />
+						<SectionTitle title={s.settings.view360} className='mb-3 mt-6' />
 						<View className='gap-3'>
 							<Toggle
-								label='Escenario de la sabana'
-								description='Plantas, rocas y cielo. Apagado, el animal aparece sobre un suelo simple y carga más rápido.'
+								label={s.settings.scenario}
+								description={s.settings.scenarioDescription}
 								value={effects.view360Scenario}
 								onValueChange={set('view360Scenario')}
 							/>
 							<Toggle
-								label='Sombra en el suelo'
+								label={s.settings.floorShadow}
 								description={
 									effects.view360Scenario
-										? 'La sombra del animal en tiempo real.'
-										: 'Necesita el escenario de la sabana.'
+										? s.settings.shadow360Description
+										: s.settings.shadow360NeedsScenario
 								}
 								value={effects.view360LiveShadow}
 								onValueChange={set('view360LiveShadow')}
@@ -121,10 +123,7 @@ export default function GraphicsSettingsScreen() {
 							/>
 						</View>
 
-						<Text className='text-meta mt-5'>
-							Los cambios se aplican la próxima vez que abras la cámara AR o la
-							vista 360°. El selfie no cambia.
-						</Text>
+						<Text className='text-meta mt-5'>{s.settings.graphicsNote}</Text>
 					</>
 				)}
 			</ScrollView>

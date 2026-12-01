@@ -11,6 +11,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { BackHandler, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
+import { useStrings } from '@/hooks/useStrings'
 import { CardCarousel } from '@/components/deck/CardCarousel'
 import { CardStats } from '@/components/deck/CardStats'
 import { CardViewerFrame } from '@/components/deck/CardViewerFrame'
@@ -37,6 +38,7 @@ import { DEBUG_CARD, ZOODECK_QUIZ_DEBUG } from '@/utils/zoodeckDebug'
 // A-26 (card) and A-27 (model): one screen with a view switch and a
 // carousel of the user's other cards.
 export default function CardViewScreen() {
+	const s = useStrings()
 	// `mode` brings back the view the user had before opening AR.
 	const { id, mode: initialMode } = useLocalSearchParams<{
 		id: string
@@ -141,13 +143,13 @@ export default function CardViewScreen() {
 		<ScreenBackground tone='niebla'>
 			<QueryView
 				query={cardsQuery}
-				loadingMessage='Cargando tu tarjeta…'
-				errorTitle='No pudimos cargar tu tarjeta'
+				loadingMessage={s.deck.loadingCard}
+				errorTitle={s.deck.cardError}
 				isEmpty={() => !card}
 				empty={{
 					icon: Cards01Icon,
-					title: 'No encontramos esta tarjeta',
-					message: 'Gana su duelo para verla en tu deck.',
+					title: s.deck.notFoundTitle,
+					message: s.deck.notFoundMessage,
 				}}
 				className='mx-5 mt-20'
 			>
@@ -210,7 +212,7 @@ export default function CardViewScreen() {
 											<View>
 												<Badge
 													tone='success'
-													label={rarityLabel(card.rarity)}
+													label={rarityLabel(s, card.rarity)}
 												/>
 											</View>
 										</View>
@@ -231,9 +233,7 @@ export default function CardViewScreen() {
 									>
 										<Icon icon={Move01Icon} size={16} color={colors.tinta2} />
 										<Text className='text-meta'>
-											{mode === 'model'
-												? 'Arrastra para girar · toca para animar'
-												: 'Arrastra para girar la tarjeta'}
+											{mode === 'model' ? s.deck.modelHint : s.deck.cardHint}
 										</Text>
 									</View>
 
@@ -244,7 +244,7 @@ export default function CardViewScreen() {
 									>
 										<RoundAction
 											icon={opens360 ? Rotate360Icon : VrGlassesIcon}
-											label={opens360 ? 'Ver en 360°' : 'Ver en AR'}
+											label={opens360 ? s.ar.view360 : s.ar.viewInAr}
 											// Replace, not push: this screen's 3D view must be
 											// released before the AR one starts (see useViroHandoff).
 											onPress={() =>
@@ -260,11 +260,11 @@ export default function CardViewScreen() {
 										/>
 										<RoundAction
 											icon={CameraSmile01Icon}
-											label='Selfie'
+											label={s.ar.selfie}
 											unavailable={selfieUnavailable}
 											accessibilityHint={
 												selfieUnavailable
-													? 'No disponible: tu teléfono no es compatible con AR.'
+													? s.deck.selfieUnavailableHint
 													: undefined
 											}
 											// Replace, like AR: one Viro view at a time.
@@ -287,8 +287,7 @@ export default function CardViewScreen() {
 											onChange={changeCard}
 										/>
 										<Text className='text-meta mt-3 text-center'>
-											Desliza para ver tus otras tarjetas · {index + 1} de{' '}
-											{owned.length}
+											{s.deck.swipeHint(index + 1, owned.length)}
 										</Text>
 									</View>
 								</View>
@@ -301,16 +300,16 @@ export default function CardViewScreen() {
 			<Toast
 				visible={hintVisible}
 				icon={Touch01Icon}
-				title='Toca el modelo'
-				message={`Toca a ${card?.name ?? 'el animal'} para verlo en movimiento y vuelve a tocarlo para pausarlo.`}
+				title={s.deck.tapModelTitle}
+				message={s.deck.tapModelMessage(card?.name ?? null)}
 				onHide={hideHint}
 			/>
 
 			<Toast
 				visible={selfieNotice}
 				icon={CameraSmile01Icon}
-				title='Selfie no disponible'
-				message='La selfie usa realidad aumentada (AR) y tu teléfono no es compatible. Puedes ver al animal en la vista 360°.'
+				title={s.deck.selfieUnavailableTitle}
+				message={s.deck.selfieUnavailableMessage}
 				onHide={hideSelfieNotice}
 			/>
 		</ScreenBackground>

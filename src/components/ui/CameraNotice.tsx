@@ -4,6 +4,7 @@ import { Pressable, Text, View } from 'react-native'
 
 import { FocusRing, useFocusRing } from '@/components/ui/FocusRing'
 import { Icon } from '@/components/ui/Icon'
+import { useStrings } from '@/hooks/useStrings'
 import colors from '@/theme/colors'
 
 type CameraNoticeProps = {
@@ -25,6 +26,7 @@ export function CameraNotice({
 	onDismiss,
 }: CameraNoticeProps) {
 	const { focused, focusProps } = useFocusRing()
+	const s = useStrings()
 
 	const content = (
 		<>
@@ -54,7 +56,7 @@ export function CameraNotice({
 			onPress={onDismiss}
 			accessibilityRole='button'
 			accessibilityLabel={message}
-			accessibilityHint='Toca para ocultar este aviso.'
+			accessibilityHint={s.common.cameraNoticeHint}
 			className={panel}
 			{...focusProps}
 		>

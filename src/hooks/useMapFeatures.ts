@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 
+import { useStrings } from '@/hooks/useStrings'
 import colors from '@/theme/colors'
 import type { ImageCorners, SelectableItem, Zone } from '@/types/map'
 import {
@@ -15,6 +16,7 @@ import {
 
 // GeoJSON and selectable items derived from the zones the map renders.
 export function useMapFeatures(zones: Zone[]) {
+	const s = useStrings()
 	const zonesGeoJson = useMemo(() => {
 		const features = zones
 			.map((zone) => {
@@ -133,7 +135,7 @@ export function useMapFeatures(zones: Zone[]) {
 
 				items.push({
 					id: `marker-${marker.id}`,
-					name: String(marker.name ?? 'Punto'),
+					name: String(marker.name ?? s.map.point),
 					type: 'marker',
 					description: marker.description,
 					coordinate: [longitude, latitude],
@@ -167,7 +169,7 @@ export function useMapFeatures(zones: Zone[]) {
 					name:
 						speciesLocation.name ||
 						speciesLocation.species?.common_name ||
-						'Especie',
+						s.map.species,
 					type: 'species',
 					description:
 						speciesLocation.description ?? speciesLocation.species?.description,
@@ -181,7 +183,7 @@ export function useMapFeatures(zones: Zone[]) {
 		})
 
 		return items
-	}, [zones])
+	}, [zones, s])
 
 	return { zonesGeoJson, mapImages, pathsGeoJson, selectableItems }
 }

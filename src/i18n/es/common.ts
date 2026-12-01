@@ -1,0 +1,47 @@
+// Texts shared by the design-system components, the API layer and the
+// formatters.
+export const common = {
+	back: 'Regresar',
+	close: 'Cerrar',
+	retry: 'Reintentar',
+	loading: 'Cargando…',
+	comingSoon: 'Próximamente',
+	errorOffline: 'Revisa tu conexión e inténtalo de nuevo.',
+	errorServer:
+		'Algo salió mal de nuestro lado. Inténtalo de nuevo en unos minutos.',
+	offlineTitle: 'Sin conexión',
+	offlineMessage: 'Mostraremos la información guardada en tu teléfono.',
+	toastTitles: {
+		success: 'Listo',
+		error: 'No se pudo completar',
+		warning: 'Atención',
+	},
+	toastHint: 'Toca para cerrar el aviso',
+	cameraNoticeHint: 'Toca para ocultar este aviso.',
+	showPassword: 'Mostrar contraseña',
+	hidePassword: 'Ocultar contraseña',
+	showPasswordShort: 'Ver',
+	hidePasswordShort: 'Ocultar',
+	clearSearch: 'Limpiar búsqueda',
+	stepperRemove: (item: string) => `Restar ${item}`,
+	stepperAdd: (item: string) => `Agregar ${item}`,
+	stepperValue: (value: number, item: string) => `${value} ${item}`,
+	defaultLevel: 'Bronce',
+	levelLabel: (level: string) => `Nivel ${level}`,
+	pointsShort: (points: string) => `${points} pts`,
+	pointsLong: (points: string) => `${points} puntos`,
+	dateUnavailable: 'Fecha no disponible',
+	justNow: 'justo ahora',
+	minutesAgo: (minutes: number) => `hace ${minutes} min`,
+	hoursAgo: (hours: number) => `hace ${hours} h`,
+	daysAgo: (days: number) => `hace ${days} ${days === 1 ? 'día' : 'días'}`,
+	apiBadResponse: (status: number) =>
+		`El servidor no respondió como esperábamos (${status}). Inténtalo más tarde.`,
+	apiInvalidData: 'Revisa los datos ingresados.',
+	apiError: (status: number) => `Error de API (${status})`,
+	noSession: 'No hay una sesión activa.',
+	legalOffline: {
+		privacy: 'Conéctate a internet para consultar el aviso de privacidad.',
+		terms: 'Conéctate a internet para consultar los términos y condiciones.',
+	},
+}

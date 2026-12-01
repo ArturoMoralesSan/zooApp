@@ -3,6 +3,7 @@ import { router } from 'expo-router'
 import { useMemo, useState } from 'react'
 import { ScrollView, Text, View } from 'react-native'
 
+import { useStrings } from '@/hooks/useStrings'
 import { SpeciesCard } from '@/components/species/SpeciesCard'
 import { QueryView } from '@/components/ui/QueryView'
 import { ScreenHeader } from '@/components/ui/TabHeader'
@@ -21,6 +22,7 @@ const FILTERS = ['Todas', 'Mamíferos', 'Aves', 'Reptiles'] as const
 type Filter = (typeof FILTERS)[number]
 
 export default function SpeciesScreen() {
+	const s = useStrings()
 	const { scrolled, pastTitle, onScroll, onTitleLayout } = useScrolled()
 	const speciesQuery = useSpecies()
 	const species = useMemo(() => speciesQuery.data ?? [], [speciesQuery.data])
@@ -55,7 +57,7 @@ export default function SpeciesScreen() {
 			{/* BARRA SUPERIOR FIJA */}
 			<TopBar
 				onBack={() => router.back()}
-				title='Especies'
+				title={s.species.title}
 				showTitle={pastTitle}
 				scrolled={scrolled}
 			/>
@@ -67,18 +69,18 @@ export default function SpeciesScreen() {
 				contentContainerClassName='grow px-5 pb-[120px] pt-2'
 			>
 				<ScreenHeader
-					title='Especies'
-					subtitle='Conoce a los habitantes del zoológico.'
+					title={s.species.title}
+					subtitle={s.species.subtitle}
 					onLayout={onTitleLayout}
 				/>
 
 				{/* Buscador */}
 				<SearchField
-					label='Buscar especie'
+					label={s.species.search}
 					className='mb-1'
 					value={search}
 					onChangeText={setSearch}
-					placeholder='Buscar especie...'
+					placeholder={s.species.searchPlaceholder}
 				/>
 
 				{/* Filtros */}
@@ -91,7 +93,7 @@ export default function SpeciesScreen() {
 					{FILTERS.map((item) => (
 						<Chip
 							key={item}
-							label={item}
+							label={s.species.filters[item]}
 							selected={filter === item}
 							onPress={() => setFilter(item)}
 							className='mr-2'
@@ -103,33 +105,31 @@ export default function SpeciesScreen() {
 				{speciesQuery.data && (
 					<View className='mt-4 h-10 flex-row items-center justify-between'>
 						<Text className='text-meta text-tinta'>
-							{filteredSpecies.length}{' '}
-							{filteredSpecies.length === 1 ? 'especie' : 'especies'}
+							{s.species.count(filteredSpecies.length)}
 						</Text>
 
 						{search.trim() !== '' && (
-							<TextLink label='Limpiar' onPress={() => setSearch('')} />
+							<TextLink label={s.species.clear} onPress={() => setSearch('')} />
 						)}
 					</View>
 				)}
 
 				<QueryView
 					query={speciesQuery}
-					loadingMessage='Cargando especies…'
-					errorTitle='No pudimos cargar las especies'
+					loadingMessage={s.species.loading}
+					errorTitle={s.species.loadError}
 					isEmpty={() => filteredSpecies.length === 0}
 					empty={
 						species.length === 0
 							? {
 									icon: UserGroupIcon,
-									title: 'Aún no hay especies',
-									message:
-										'Pronto podrás conocer a los habitantes del zoológico.',
+									title: s.species.emptyTitle,
+									message: s.species.emptyMessage,
 								}
 							: {
 									icon: UserGroupIcon,
-									title: 'No encontramos especies',
-									message: 'Intenta con otro nombre o cambia el filtro.',
+									title: s.species.noResultsTitle,
+									message: s.species.noResultsMessage,
 								}
 					}
 					className='mt-4'

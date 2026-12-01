@@ -1,3 +1,4 @@
+import { useStrings } from '@/hooks/useStrings'
 import zooLogo from '@/assets/images/zoo-logo.svg'
 import { Image } from 'expo-image'
 import type { Ref } from 'react'
@@ -25,6 +26,7 @@ const LOGO_ASPECT = 13.42 / 9.09
 // zoo and its logo, so every saved or shared photo carries them. Captured
 // as the final image (services/photo.ts).
 export function PhotoFrame({ uri, name, area, onReady, ref }: PhotoFrameProps) {
+	const s = useStrings()
 	return (
 		// Rounded and bordered on screen only: the capture is the inner view,
 		// a plain white rectangle (a JPEG has no transparent corners).
@@ -44,7 +46,7 @@ export function PhotoFrame({ uri, name, area, onReady, ref }: PhotoFrameProps) {
 						source={{ uri }}
 						contentFit='cover'
 						onLoad={onReady}
-						accessibilityLabel={`Foto con ${name}`}
+						accessibilityLabel={s.ar.photoWith(name)}
 						style={{ width: '100%', height: '100%' }}
 					/>
 				</View>
@@ -52,10 +54,10 @@ export function PhotoFrame({ uri, name, area, onReady, ref }: PhotoFrameProps) {
 				<View className='mt-3 flex-row items-center gap-3'>
 					<View className='min-w-0 flex-1'>
 						<Text className='text-h3 text-bosque' numberOfLines={1}>
-							Con {name}
+							{s.ar.withName(name)}
 						</Text>
 						<Text className='text-meta' numberOfLines={1}>
-							{area ? `Zoológico Sahuatoba · ${area}` : 'Zoológico Sahuatoba'}
+							{area ? s.ar.zooArea(area) : s.ar.zoo}
 						</Text>
 					</View>
 
@@ -63,7 +65,7 @@ export function PhotoFrame({ uri, name, area, onReady, ref }: PhotoFrameProps) {
 						source={zooLogo}
 						contentFit='contain'
 						tintColor={colors.bosque}
-						accessibilityLabel='Logo del Zoológico Sahuatoba'
+						accessibilityLabel={s.ar.zooLogo}
 						style={{ height: 32, aspectRatio: LOGO_ASPECT }}
 					/>
 				</View>

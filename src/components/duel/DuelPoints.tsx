@@ -1,6 +1,8 @@
 import { Coins02Icon, Crown02Icon } from '@hugeicons/core-free-icons'
 import { Animated, Text, View } from 'react-native'
 
+import { formatNumber } from '@/utils/format'
+import { useStrings } from '@/hooks/useStrings'
 import { SeasonPointsNotice } from '@/components/points/SeasonPointsNotice'
 import { Badge } from '@/components/ui/Badge'
 import { usePointsReveal } from '@/hooks/usePointsReveal'
@@ -10,20 +12,20 @@ type DuelPointsProps = {
 	points: PointsAward
 }
 
-const formatPoints = (value: number) => value.toLocaleString('es-MX')
-
 // A-22: points from the server for the won card. Counts up, then shows the
 // new level, below the card so it never covers it.
 export function DuelPoints({ points }: DuelPointsProps) {
+	const s = useStrings()
 	const { awarded, total, level, level_up } = points
 	const season = points.season ?? null
 	const levelName = level_up ? level?.name : undefined
 	const { shown, counted, levelOpacity } = usePointsReveal(awarded, levelName)
+	const formatPoints = (value: number) => formatNumber(s, value)
 
 	const summary = [
-		awarded > 0 ? `Ganaste ${formatPoints(awarded)} puntos.` : null,
-		`Total: ${formatPoints(total)} puntos.`,
-		levelName ? `Subiste a nivel ${levelName}.` : null,
+		awarded > 0 ? s.points.youEarned(formatPoints(awarded)) : null,
+		s.points.totalSentence(formatPoints(total)),
+		levelName ? s.points.levelUpSentence(levelName) : null,
 	]
 		.filter(Boolean)
 		.join(' ')
@@ -43,7 +45,7 @@ export function DuelPoints({ points }: DuelPointsProps) {
 				)}
 
 				<Text className='text-meta text-center text-tinta-2'>
-					Total: {formatPoints(total)} puntos
+					{s.points.total(formatPoints(total))}
 				</Text>
 
 				{levelName && counted && (
@@ -51,7 +53,7 @@ export function DuelPoints({ points }: DuelPointsProps) {
 						<Badge
 							tone='success'
 							icon={Crown02Icon}
-							label={`¡Subiste a nivel ${levelName}!`}
+							label={s.points.levelUp(levelName)}
 						/>
 					</Animated.View>
 				)}
@@ -60,7 +62,7 @@ export function DuelPoints({ points }: DuelPointsProps) {
 			{/* Its own element, read after the points. Shown even at 0 points:
 			    it explains why none were given. */}
 			{season && (
-				<SeasonPointsNotice season={season} awarded={awarded} subject='carta' />
+				<SeasonPointsNotice season={season} awarded={awarded} subject='card' />
 			)}
 		</View>
 	)

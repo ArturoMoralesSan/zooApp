@@ -2,6 +2,9 @@ import type { IconSvgElement } from '@hugeicons/react-native'
 
 export type AppLanguage = 'es' | 'en'
 
+// 'system' (default): the phone's language when it's Spanish or English.
+export type LanguagePreference = 'system' | AppLanguage
+
 export type ThemeMode = 'system' | 'light' | 'dark'
 
 // 'plane' (default): the user picks the surface; 'auto' (experimental): the
@@ -40,6 +43,5 @@ export type SettingOption<T extends string> = {
 
 export type StorageCategory = {
 	key: 'cards' | 'photos' | 'offline' | 'cache'
-	label: string
 	bytes: number
 }

@@ -1,3 +1,4 @@
+import { useStrings } from '@/hooks/useStrings'
 import { useDonations } from '@/hooks/useDonations'
 import { useScrollBottomSpace } from '@/theme/layout'
 import { useSessionRedirect } from '@/hooks/useSessionRedirect'
@@ -21,6 +22,7 @@ import { TopBar } from '@/components/ui/TopBar'
 const NO_DONATIONS: Donation[] = []
 
 export default function DonationHistoryScreen() {
+	const s = useStrings()
 	const { scrolled, pastTitle, onScroll, onTitleLayout } = useScrolled()
 	const bottomSpace = useScrollBottomSpace(40)
 	const router = useRouter()
@@ -60,7 +62,7 @@ export default function DonationHistoryScreen() {
 			{/* BARRA SUPERIOR FIJA */}
 			<TopBar
 				onBack={() => router.back()}
-				title='Mis donaciones'
+				title={s.donations.myDonations}
 				showTitle={pastTitle}
 				scrolled={scrolled}
 			/>
@@ -73,8 +75,8 @@ export default function DonationHistoryScreen() {
 				contentContainerClassName='px-5 pt-2'
 			>
 				<ScreenHeader
-					title='Mis donaciones'
-					subtitle='Consulta el historial de tus donaciones.'
+					title={s.donations.myDonations}
+					subtitle={s.donations.myDonationsSubtitle}
 					onLayout={onTitleLayout}
 				/>
 
@@ -89,15 +91,15 @@ export default function DonationHistoryScreen() {
 
 				<QueryView
 					query={donationsQuery}
-					loadingMessage='Cargando tus donaciones…'
-					errorTitle='No pudimos cargar tus donaciones'
+					loadingMessage={s.donations.loading}
+					errorTitle={s.donations.loadError}
 					isEmpty={(list) => list.length === 0}
 					empty={{
 						icon: HeartIcon,
-						title: 'No tienes donaciones',
-						message: 'Cuando realices una donación aparecerá aquí.',
+						title: s.donations.emptyTitle,
+						message: s.donations.emptyMessage,
 						action: {
-							title: 'Hacer una donación',
+							title: s.donations.donate,
 							icon: HeartAddIcon,
 							onPress: () => router.push('/donations'),
 						},
@@ -106,7 +108,7 @@ export default function DonationHistoryScreen() {
 					{/* Historial */}
 					{() => (
 						<View className='w-full'>
-							<SectionTitle title='Historial' />
+							<SectionTitle title={s.donations.history} />
 
 							{sortedDonations.map((donation) => (
 								<DonationCard key={donation.id} donation={donation} />

@@ -1,3 +1,4 @@
+import { useStrings } from '@/hooks/useStrings'
 import { IconButton } from '@/components/ui/IconButton'
 import {
 	Add01Icon,
@@ -22,25 +23,26 @@ export function MapControls({
 	onZoomOut,
 	className = 'top-[38%]',
 }: MapControlsProps) {
+	const s = useStrings()
 	return (
 		<View className={`absolute right-5 gap-2 ${className}`}>
 			<IconButton
 				icon={GpsSignal01Icon}
 				variant='outline'
 				onPress={onLocate}
-				accessibilityLabel='Centrar en mi ubicación'
+				accessibilityLabel={s.map.centerOnMe}
 			/>
 			<IconButton
 				icon={Add01Icon}
 				variant='outline'
 				onPress={onZoomIn}
-				accessibilityLabel='Acercar'
+				accessibilityLabel={s.map.zoomIn}
 			/>
 			<IconButton
 				icon={MinusSignIcon}
 				variant='outline'
 				onPress={onZoomOut}
-				accessibilityLabel='Alejar'
+				accessibilityLabel={s.map.zoomOut}
 			/>
 		</View>
 	)

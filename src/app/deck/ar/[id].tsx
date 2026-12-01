@@ -9,6 +9,7 @@ import {
 } from '@hugeicons/core-free-icons'
 import { ViroARSceneNavigator } from '@reactvision/react-viro'
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
+import { useStrings } from '@/hooks/useStrings'
 import { ScreenStatusBar } from '@/components/ui/ScreenStatusBar'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ActivityIndicator, BackHandler, View } from 'react-native'
@@ -29,10 +30,7 @@ import { CardStats } from '@/components/deck/CardStats'
 import BackButton from '@/components/ui/BackButton'
 import { CameraNotice } from '@/components/ui/CameraNotice'
 import Toast from '@/components/ui/Toast'
-import {
-	type ArAvailability,
-	useArAvailability,
-} from '@/hooks/useArAvailability'
+import { useArAvailability } from '@/hooks/useArAvailability'
 import { useAnimalView } from '@/hooks/useAnimalView'
 import { useArPlacement } from '@/hooks/useArPlacement'
 import { useCardAsset } from '@/hooks/useCardAsset'
@@ -55,10 +53,6 @@ type View360Status = 'loading' | 'loaded' | 'error'
 
 // Why the 360° view opened on its own, before its instructions. A denied
 // camera gets a toast instead: it can happen again on every switch.
-const REASONS: Partial<Record<ArAvailability, string>> = {
-	unsupported: 'Tu teléfono no es compatible con AR. ',
-}
-
 // AR view of an owned card's animal (A-28 → A-29): find a surface and place
 // it at life size, automatically or with a tap (the "Colocación del animal"
 // setting), and reset to place it again, take a photo (A-31 →
@@ -67,6 +61,7 @@ const REASONS: Partial<Record<ArAvailability, string>> = {
 // Vista 360° (and saves it). Without ARCore, or with the camera denied, the
 // animal shows in the 360° view.
 export default function CardArScreen() {
+	const s = useStrings()
 	// `mode` is the card view's mode, restored when going back.
 	const { id, mode } = useLocalSearchParams<{ id: string; mode?: string }>()
 	const insets = useSafeAreaInsets()
@@ -386,9 +381,7 @@ export default function CardArScreen() {
 					{switching ? (
 						<CameraNotice
 							message={
-								switchingTo === '360'
-									? 'Abriendo la Vista 360°…'
-									: 'Abriendo la cámara…'
+								switchingTo === '360' ? s.ar.opening360 : s.ar.openingCamera
 							}
 							className='mt-4'
 						>
@@ -396,9 +389,7 @@ export default function CardArScreen() {
 						</CameraNotice>
 					) : exiting ? (
 						<CameraNotice
-							message={
-								view === '360' ? 'Cerrando la vista…' : 'Cerrando la cámara…'
-							}
+							message={view === '360' ? s.ar.closingView : s.ar.closingCamera}
 							className='mt-4'
 						>
 							<ActivityIndicator color={colors.lima} />
@@ -410,9 +401,7 @@ export default function CardArScreen() {
 					  graphics === null ? (
 						<CameraNotice
 							message={
-								model.downloading
-									? 'Descargando el animal…'
-									: `Cargando a ${name}…`
+								model.downloading ? s.ar.downloading : s.ar.loadingAnimal(name)
 							}
 							className='mt-4'
 						>
@@ -421,20 +410,20 @@ export default function CardArScreen() {
 					) : !modelUrl ? (
 						<CameraNotice
 							icon={CubeIcon}
-							message='Esta tarjeta aún no tiene modelo 3D.'
+							message={s.ar.noModel}
 							className='mt-4'
 						/>
 					) : view === '360' ? (
 						// Viewer360's own cover shows the loading.
 						view360 === 'loading' ? null : view360 === 'error' ? (
 							<CameraNotice
-								message={`No pudimos cargar a ${name}. Vuelve e inténtalo de nuevo.`}
+								message={s.ar.loadFailedBack(name)}
 								className='mt-4'
 							/>
 						) : show360Hint ? (
 							<CameraNotice
 								icon={Rotate360Icon}
-								message={`${REASONS[availability] ?? ''}Vista 360°: mueve el teléfono para mirar alrededor y arrastra para girar a ${name}.`}
+								message={`${availability === 'unsupported' ? s.ar.unsupportedPrefix : ''}${s.ar.hint360(name)}`}
 								className='mt-4'
 								onDismiss={() => setShow360Hint(false)}
 							/>
@@ -447,31 +436,27 @@ export default function CardArScreen() {
 					) : phase === 'searching' ? (
 						<CameraNotice
 							icon={Target02Icon}
-							message={
-								planeFound
-									? `Apunta al suelo donde quieras a ${name}.`
-									: 'Mueve el teléfono despacio para encontrar el suelo.'
-							}
+							message={planeFound ? s.ar.aimFloor(name) : s.ar.findFloor}
 							className='mt-4'
 						/>
 					) : phase === 'placing' ? (
 						<CameraNotice
 							icon={Touch01Icon}
-							message={`Toca la parte del plano donde quieras colocar a ${name}.`}
+							message={s.ar.tapPlanePart(name)}
 							className='mt-4'
 						/>
 					) : phase === 'loading' ? (
-						<CameraNotice message={`Cargando a ${name}…`} className='mt-4'>
+						<CameraNotice message={s.ar.loadingAnimal(name)} className='mt-4'>
 							<ActivityIndicator color={colors.lima} />
 						</CameraNotice>
 					) : phase === 'error' ? (
 						<CameraNotice
-							message={`No pudimos cargar a ${name}. Toca reiniciar para intentarlo de nuevo.`}
+							message={s.ar.loadFailedRestart(name)}
 							className='mt-4'
 						/>
 					) : (
 						<CameraNotice
-							message={`Toca reiniciar para colocar a ${name} en otro lugar.`}
+							message={s.ar.placeElsewhere(name)}
 							className='mt-4'
 						/>
 					)}
@@ -490,7 +475,7 @@ export default function CardArScreen() {
 							<View className='items-center'>
 								<RoundCameraButton
 									icon={CenterFocusIcon}
-									label='Centrar vista'
+									label={s.ar.recenter}
 									onPress={() => viewer360Ref.current?.recenter()}
 									tone='white'
 								/>
@@ -503,14 +488,14 @@ export default function CardArScreen() {
 								<ArCameraControls
 									left={{
 										icon: Refresh01Icon,
-										label: 'Colocar de nuevo',
+										label: s.ar.placeAgain,
 										onPress: placeAgain,
 										tone: 'white',
 									}}
 									onShutter={() => void takePhoto()}
 									right={{
 										icon: CameraSmile01Icon,
-										label: 'Selfie',
+										label: s.ar.selfie,
 										onPress: openSelfie,
 										tone: 'lima',
 									}}
@@ -542,16 +527,16 @@ export default function CardArScreen() {
 			<Toast
 				visible={shotFailed}
 				type='error'
-				title='No se pudo tomar la foto'
-				message='Inténtalo de nuevo. Si sigue fallando, vuelve a abrir la cámara.'
+				title={s.ar.photoFailedTitle}
+				message={s.ar.photoFailedMessage}
 				onHide={() => setShotFailed(false)}
 			/>
 
 			<Toast
 				visible={cameraDenied}
 				type='warning'
-				title='Sin permiso de cámara'
-				message={`Para ver a ${name} en AR, permite la cámara. Si no te lo pregunta, actívala en los ajustes de Android.`}
+				title={s.ar.cameraDeniedTitle}
+				message={s.ar.cameraDeniedMessage(name)}
 				onHide={() => setCameraDenied(false)}
 			/>
 		</View>

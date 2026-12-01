@@ -2,6 +2,7 @@ import { UserGroupIcon } from '@hugeicons/core-free-icons'
 import { Image } from 'expo-image'
 import { Text, View } from 'react-native'
 
+import { useStrings } from '@/hooks/useStrings'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import colors from '@/theme/colors'
@@ -19,11 +20,12 @@ export function SpeciesOfTheDayCard({
 	species,
 	onPress,
 }: SpeciesOfTheDayCardProps) {
+	const s = useStrings()
 	return (
 		<Card
 			padding='none'
 			onPress={onPress}
-			accessibilityLabel={`Especie del día: ${species.common_name}`}
+			accessibilityLabel={s.mizoo.speciesOfTheDayLabel(species.common_name)}
 		>
 			{species.image ? (
 				<Image

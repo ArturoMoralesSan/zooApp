@@ -18,6 +18,7 @@ import type {
 	PackStatus,
 	SyncResult,
 } from '@/services/packSync'
+import type { Strings } from '@/i18n'
 import colors from '@/theme/colors'
 import type { PackKind } from '@/types/pack'
 
@@ -34,16 +35,13 @@ export type PackSummary = {
 	highlighted: boolean
 }
 
-const plural = (count: number, one: string, many: string) =>
-	`${count} ${count === 1 ? one : many}`
-
 // One line for the offline pack's state, shared by the ZooDeck card and the
 // detail screen. The icon and the text carry the state, never color alone.
-export function getPackSummary(status: PackStatus): PackSummary {
+export function getPackSummary(s: Strings, status: PackStatus): PackSummary {
 	if (status.activity === 'downloading') {
 		return {
 			kind: 'downloading',
-			text: `Descargando… ${Math.round(status.progress * 100)} %`,
+			text: s.pack.downloadingPercent(Math.round(status.progress * 100)),
 			icon: CloudDownloadIcon,
 			highlighted: false,
 		}
@@ -52,7 +50,7 @@ export function getPackSummary(status: PackStatus): PackSummary {
 	if (status.activity === 'noSpace') {
 		return {
 			kind: 'noSpace',
-			text: 'No hay espacio suficiente',
+			text: s.pack.noSpace,
 			icon: HardDriveIcon,
 			highlighted: true,
 		}
@@ -62,9 +60,7 @@ export function getPackSummary(status: PackStatus): PackSummary {
 		return {
 			kind: 'unknown',
 			text:
-				status.activity === 'checking'
-					? 'Revisando el paquete…'
-					: 'Conéctate para ver el paquete',
+				status.activity === 'checking' ? s.pack.checking : s.pack.connectToSee,
 			icon: WifiOff01Icon,
 			highlighted: false,
 		}
@@ -73,7 +69,7 @@ export function getPackSummary(status: PackStatus): PackSummary {
 	if (status.totalCount > 0 && status.doneCount === 0) {
 		return {
 			kind: 'empty',
-			text: `Descarga tus tarjetas en Wi-Fi · ${formatBytes(status.totalBytes)}`,
+			text: s.pack.downloadOnWifi(formatBytes(status.totalBytes)),
 			icon: Download04Icon,
 			highlighted: true,
 		}
@@ -82,7 +78,7 @@ export function getPackSummary(status: PackStatus): PackSummary {
 	if (status.pendingCount === 0) {
 		return {
 			kind: 'ready',
-			text: 'Listo para tu visita',
+			text: s.pack.ready,
 			icon: CheckmarkCircle02Icon,
 			highlighted: false,
 		}
@@ -93,7 +89,7 @@ export function getPackSummary(status: PackStatus): PackSummary {
 	if (status.failedCount === status.pendingCount) {
 		return {
 			kind: 'pending',
-			text: `${plural(status.failedCount, 'archivo', 'archivos')} con error · se reintentará`,
+			text: s.pack.filesFailed(status.failedCount),
 			icon: Alert02Icon,
 			highlighted: true,
 		}
@@ -103,20 +99,17 @@ export function getPackSummary(status: PackStatus): PackSummary {
 		kind: 'pending',
 		text:
 			status.updateCount > 0
-				? `${plural(status.updateCount, 'actualización', 'actualizaciones')} · ${size}`
-				: `Faltan ${plural(status.pendingCount, 'archivo', 'archivos')} · ${size}`,
+				? `${s.pack.updates(status.updateCount)} · ${size}`
+				: `${s.pack.missingFiles(status.pendingCount)} · ${size}`,
 		icon: status.updateCount > 0 ? Refresh01Icon : Download04Icon,
 		highlighted: true,
 	}
 }
 
-export const fileKinds: Record<
-	PackKind,
-	{ label: string; icon: IconSvgElement }
-> = {
-	model: { label: 'Modelo 3D', icon: CubeIcon },
-	card_image: { label: 'Tarjeta', icon: Cards01Icon },
-	thumbnail: { label: 'Miniatura', icon: Image01Icon },
+export const fileKindIcons: Record<PackKind, IconSvgElement> = {
+	model: CubeIcon,
+	card_image: Cards01Icon,
+	thumbnail: Image01Icon,
 }
 
 export type PackStateInfo = {
@@ -129,6 +122,7 @@ export type PackStateInfo = {
 
 // A file's state as icon, label and color (text says it, not color alone).
 export function fileStateInfo(
+	s: Strings,
 	file: PackFileStatus,
 	active: boolean,
 ): PackStateInfo {
@@ -136,42 +130,42 @@ export function fileStateInfo(
 		case 'done':
 			return {
 				icon: CheckmarkCircle02Icon,
-				label: 'Descargado',
+				label: s.pack.downloaded,
 				color: colors.esmeralda,
 				text: 'text-esmeralda',
 			}
 		case 'downloading':
 			return {
 				icon: CloudDownloadIcon,
-				label: `Descargando ${Math.round(file.progress * 100)} %`,
+				label: s.pack.downloadingFile(Math.round(file.progress * 100)),
 				color: colors.esmeralda,
 				text: 'text-esmeralda',
 			}
 		case 'update':
 			return {
 				icon: Refresh01Icon,
-				label: 'Actualización disponible',
+				label: s.pack.updateAvailable,
 				color: colors.avisoText,
 				text: 'text-aviso-text',
 			}
 		case 'error':
 			return {
 				icon: Alert02Icon,
-				label: 'Error · se reintentará',
+				label: s.pack.errorRetry,
 				color: colors.error,
 				text: 'text-error',
 			}
 		case 'noSpace':
 			return {
 				icon: HardDriveIcon,
-				label: 'Sin espacio',
+				label: s.pack.noSpaceShort,
 				color: colors.error,
 				text: 'text-error',
 			}
 		default:
 			return {
 				icon: Clock01Icon,
-				label: active ? 'En cola' : 'Pendiente',
+				label: active ? s.pack.queued : s.pack.pending,
 				color: colors.apagado,
 				text: 'text-apagado',
 			}
@@ -180,6 +174,7 @@ export function fileStateInfo(
 
 // A card's overall state from its files: what needs attention first.
 export function cardPackState(
+	s: Strings,
 	files: PackFileStatus[],
 	active: boolean,
 ): PackStateInfo {
@@ -192,31 +187,31 @@ export function cardPackState(
 		const done = find('done').length
 
 		return {
-			...fileStateInfo(downloading, active),
-			label: `Descargando ${done + 1} de ${files.length}`,
+			...fileStateInfo(s, downloading, active),
+			label: s.pack.downloadingOf(done + 1, files.length),
 		}
 	}
 
 	for (const state of ['error', 'noSpace'] as const) {
 		const file = find(state)[0]
 
-		if (file) return fileStateInfo(file, active)
+		if (file) return fileStateInfo(s, file, active)
 	}
 
 	const updates = find('update').length
 
 	if (updates > 0) {
 		return {
-			...fileStateInfo(find('update')[0], active),
-			label: plural(updates, 'actualización', 'actualizaciones'),
+			...fileStateInfo(s, find('update')[0], active),
+			label: s.pack.updates(updates),
 		}
 	}
 
 	const queued = find('queued')[0]
 
-	if (queued) return fileStateInfo(queued, active)
+	if (queued) return fileStateInfo(s, queued, active)
 
-	return { ...fileStateInfo(files[0], active), label: 'Listo' }
+	return { ...fileStateInfo(s, files[0], active), label: s.pack.readyShort }
 }
 
 // Problems first, then pending, then ready, so nothing needs hunting.
@@ -240,48 +235,51 @@ export type SyncFeedback = {
 // What to tell the user after they tap "Descargar" or "Buscar
 // actualizaciones"; null when there's nothing to say (paused) or when the
 // offline banner says it.
-export function syncFeedback(result: SyncResult): SyncFeedback | null {
+export function syncFeedback(
+	s: Strings,
+	result: SyncResult,
+): SyncFeedback | null {
 	switch (result.kind) {
 		case 'checkFailed':
 			return {
 				type: 'warning',
-				title: 'No pudimos revisar el paquete',
-				message: 'El servidor no responde. Inténtalo de nuevo en un momento.',
+				title: s.pack.checkFailedTitle,
+				message: s.pack.checkFailedMessage,
 			}
 		case 'upToDate':
 			return {
 				type: 'success',
-				title: 'Todo está al día',
-				message: 'No hay actualizaciones nuevas.',
+				title: s.pack.upToDateTitle,
+				message: s.pack.noUpdates,
 			}
 		case 'waiting':
 			return {
 				type: 'warning',
-				title: 'Esperando al Wi-Fi',
-				message: 'Las descargas empiezan al conectarte a Wi-Fi.',
+				title: s.pack.waitingTitle,
+				message: s.pack.waitingMessage,
 			}
 		case 'noSpace':
 			return {
 				type: 'error',
-				title: 'No hay espacio suficiente',
-				message: 'Libera espacio en tu teléfono e inténtalo de nuevo.',
+				title: s.pack.noSpace,
+				message: s.pack.noSpaceMessage,
 			}
 		case 'downloaded':
 			if (result.failed > 0) {
 				return {
 					type: 'warning',
-					title: 'Faltaron algunos archivos',
-					message: `${plural(result.failed, 'archivo no se descargó', 'archivos no se descargaron')}. Se reintentará automáticamente.`,
+					title: s.pack.someMissingTitle,
+					message: s.pack.someMissingMessage(result.failed),
 				}
 			}
 
 			return {
 				type: 'success',
-				title: 'Paquete listo',
+				title: s.pack.readyTitle,
 				message:
 					result.count > 0
-						? `Se ${result.count === 1 ? 'descargó' : 'descargaron'} ${plural(result.count, 'archivo', 'archivos')}.`
-						: 'No hay actualizaciones nuevas.',
+						? s.pack.downloadedCount(result.count)
+						: s.pack.noUpdates,
 			}
 		default:
 			return null

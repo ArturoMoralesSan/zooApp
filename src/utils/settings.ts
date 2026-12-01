@@ -14,116 +14,67 @@ import {
 	VrGlassesIcon,
 } from '@hugeicons/core-free-icons'
 
+import type { Strings } from '@/i18n'
 import type {
 	AnimalView,
-	AppLanguage,
 	ArPlacement,
 	GraphicsEffects,
 	GraphicsQuality,
+	LanguagePreference,
 	SettingOption,
 	StorageCategory,
 	ThemeMode,
 } from '@/types/settings'
 
-export const LANGUAGE_OPTIONS: SettingOption<AppLanguage>[] = [
-	{
-		value: 'es',
-		label: 'Español',
-		description: 'Idioma de la aplicación.',
-		icon: LanguageSquareIcon,
-	},
-	{
-		value: 'en',
-		label: 'English',
-		description: 'App language.',
-		icon: Globe02Icon,
-	},
-]
+// Option lists take the current Strings, so their texts follow the language.
+export function languageOptions(
+	s: Strings,
+): SettingOption<LanguagePreference>[] {
+	return [
+		{ value: 'system', icon: SmartPhone01Icon, ...s.settings.languages.system },
+		{ value: 'es', icon: LanguageSquareIcon, ...s.settings.languages.es },
+		{ value: 'en', icon: Globe02Icon, ...s.settings.languages.en },
+	]
+}
 
-export const THEME_OPTIONS: SettingOption<ThemeMode>[] = [
-	{
-		value: 'system',
-		label: 'Como el teléfono',
-		description: 'Cambia entre claro y oscuro con tu teléfono.',
-		icon: SmartPhone01Icon,
-	},
-	{
-		value: 'light',
-		label: 'Claro',
-		description: 'Fondo claro siempre.',
-		icon: Sun03Icon,
-	},
-	{
-		value: 'dark',
-		label: 'Oscuro',
-		description: 'Fondo oscuro, más cómodo de noche.',
-		icon: Moon02Icon,
-	},
-]
+export function themeOptions(s: Strings): SettingOption<ThemeMode>[] {
+	return [
+		{ value: 'system', icon: SmartPhone01Icon, ...s.settings.themes.system },
+		{ value: 'light', icon: Sun03Icon, ...s.settings.themes.light },
+		{ value: 'dark', icon: Moon02Icon, ...s.settings.themes.dark },
+	]
+}
 
 // Plane first: it's the default. Auto is still experimental.
-export const AR_PLACEMENT_OPTIONS: SettingOption<ArPlacement>[] = [
-	{
-		value: 'plane',
-		label: 'En una superficie',
-		description:
-			'Elige tú dónde ponerlo: toca una de las superficies que marca la cámara.',
-		icon: Touch01Icon,
-	},
-	{
-		value: 'auto',
-		label: 'Automática',
-		description:
-			'El animal aparece en el primer suelo que encuentre la cámara.',
-		icon: MagicWand01Icon,
-		badge: 'Experimental',
-	},
-]
+export function arPlacementOptions(s: Strings): SettingOption<ArPlacement>[] {
+	return [
+		{ value: 'plane', icon: Touch01Icon, ...s.settings.placements.plane },
+		{
+			value: 'auto',
+			icon: MagicWand01Icon,
+			badge: s.settings.experimental,
+			...s.settings.placements.auto,
+		},
+	]
+}
 
-export const ANIMAL_VIEW_OPTIONS: SettingOption<AnimalView>[] = [
-	{
-		value: 'ar',
-		label: 'Realidad aumentada (AR)',
-		description: 'El animal aparece en la cámara, junto a ti.',
-		icon: VrGlassesIcon,
-	},
-	{
-		value: '360',
-		label: 'Vista 360°',
-		description:
-			'El animal aparece en una sabana virtual. No necesita cámara ni espacio libre.',
-		icon: Rotate360Icon,
-	},
-]
+export function animalViewOptions(s: Strings): SettingOption<AnimalView>[] {
+	return [
+		{ value: 'ar', icon: VrGlassesIcon, ...s.settings.animalViews.ar },
+		{ value: '360', icon: Rotate360Icon, ...s.settings.animalViews['360'] },
+	]
+}
 
-export const GRAPHICS_OPTIONS: SettingOption<GraphicsQuality>[] = [
-	{
-		value: 'auto',
-		label: 'Automática',
-		description: 'Se ajusta a tu teléfono.',
-		icon: DashboardSpeed01Icon,
-	},
-	{
-		value: 'high',
-		label: 'Alta',
-		description:
-			'Sombras en tiempo real y la sabana completa en la vista 360°.',
-		icon: SparklesIcon,
-	},
-	{
-		value: 'saver',
-		label: 'Ahorro',
-		description:
-			'Sin sombras en tiempo real y un suelo simple: carga más rápido y gasta menos batería.',
-		icon: Leaf01Icon,
-	},
-	{
-		value: 'custom',
-		label: 'Personalizada',
-		description: 'Elige tú cada efecto, abajo.',
-		icon: SlidersHorizontalIcon,
-	},
-]
+export function graphicsOptions(s: Strings): SettingOption<GraphicsQuality>[] {
+	const levels = s.settings.graphicsLevels
+
+	return [
+		{ value: 'auto', icon: DashboardSpeed01Icon, ...levels.auto },
+		{ value: 'high', icon: SparklesIcon, ...levels.high },
+		{ value: 'saver', icon: Leaf01Icon, ...levels.saver },
+		{ value: 'custom', icon: SlidersHorizontalIcon, ...levels.custom },
+	]
+}
 
 export const GRAPHICS_PRESETS: Record<'high' | 'saver', GraphicsEffects> = {
 	high: {
@@ -200,10 +151,10 @@ export function optionLabel<T extends string>(
 
 // Placeholder sizes for the settings draft, until storage is measured.
 export const DRAFT_STORAGE: StorageCategory[] = [
-	{ key: 'cards', label: 'Paquete ZooDeck', bytes: 124_000_000 },
-	{ key: 'photos', label: 'Fotos y selfies', bytes: 15_600_000 },
-	{ key: 'offline', label: 'Especies y mapa', bytes: 0 },
-	{ key: 'cache', label: 'Archivos temporales', bytes: 48_300_000 },
+	{ key: 'cards', bytes: 124_000_000 },
+	{ key: 'photos', bytes: 15_600_000 },
+	{ key: 'offline', bytes: 0 },
+	{ key: 'cache', bytes: 48_300_000 },
 ]
 
 export const DRAFT_FREE_BYTES = 12_400_000_000

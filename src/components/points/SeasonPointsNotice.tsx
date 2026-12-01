@@ -1,5 +1,6 @@
 import { Text, View } from 'react-native'
 
+import { useStrings } from '@/hooks/useStrings'
 import { Icon } from '@/components/ui/Icon'
 import type { PointsAwardSeason } from '@/types/points'
 import {
@@ -27,14 +28,15 @@ export function SeasonPointsNotice({
 	subject,
 	className = '',
 }: SeasonPointsNoticeProps) {
+	const s = useStrings()
 	const tones = seasonTones(season.color)
-	const change = seasonPointsText(subject, awarded, season.base_points)
+	const change = seasonPointsText(s, subject, awarded, season.base_points)
 
 	return (
 		<View
 			accessible
 			accessibilityLabel={[
-				`Temporada de puntos: ${asSentence(season.title)}`,
+				s.points.seasonLabel(asSentence(season.title)),
 				change,
 				season.message && asSentence(season.message),
 			]
@@ -62,7 +64,7 @@ export function SeasonPointsNotice({
 				{/* Overline + title, as in the banner: the zoo's title may
 				    already start with "Temporada". */}
 				<Text className='text-overline' style={{ color: tones.text }}>
-					Temporada de puntos
+					{s.points.season}
 				</Text>
 				<Text
 					className='font-sans-bold text-[14px]'

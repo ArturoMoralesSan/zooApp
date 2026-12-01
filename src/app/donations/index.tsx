@@ -1,3 +1,4 @@
+import { useStrings } from '@/hooks/useStrings'
 import { KeyboardScrollView } from '@/components/ui/KeyboardScrollView'
 import { IconBox } from '@/components/ui/IconBox'
 import { Card } from '@/components/ui/Card'
@@ -28,6 +29,7 @@ import { TopBar } from '@/components/ui/TopBar'
 const DONATION_AMOUNTS = [10, 20, 50, 100, 200]
 
 export default function DonationsIndexScreen() {
+	const s = useStrings()
 	const { scrolled, pastTitle, onScroll, onTitleLayout } = useScrolled()
 	const footerSpace = useFixedFooterSpace()
 	const [selectedAmount, setSelectedAmount] = useState<number | null>(null)
@@ -85,7 +87,7 @@ export default function DonationsIndexScreen() {
 			{/* BARRA SUPERIOR FIJA */}
 			<TopBar
 				onBack={() => router.back()}
-				title='Apoya al zoológico'
+				title={s.donations.supportTitle}
 				showTitle={pastTitle}
 				scrolled={scrolled}
 			/>
@@ -97,16 +99,16 @@ export default function DonationsIndexScreen() {
 				contentContainerStyle={{ paddingBottom: footerSpace }}
 			>
 				<ScreenHeader
-					title='Apoya al zoológico'
-					subtitle='Tu donación ayuda a conservar y proteger nuestra fauna.'
+					title={s.donations.supportTitle}
+					subtitle={s.donations.supportSubtitle}
 					onLayout={onTitleLayout}
 				/>
 
 				{!donationsEnabled && (
 					<Notice
 						tone='warning'
-						title='Donaciones no disponibles'
-						message='Por ahora no es posible donar desde la app. Pronto estará disponible.'
+						title={s.donations.unavailableTitle}
+						message={s.donations.unavailableMessage}
 						className='mb-4'
 					/>
 				)}
@@ -119,10 +121,11 @@ export default function DonationsIndexScreen() {
 					</View>
 
 					<View className='pr-16'>
-						<Text className='text-h3 text-blanco'>Haz la diferencia</Text>
+						<Text className='text-h3 text-blanco'>
+							{s.donations.makeDifference}
+						</Text>
 						<Text className='text-body mt-1 text-hoja'>
-							Cada aportación contribuye al cuidado de los animales y a la
-							conservación del zoológico.
+							{s.donations.makeDifferenceMessage}
 						</Text>
 					</View>
 				</Card>
@@ -130,15 +133,15 @@ export default function DonationsIndexScreen() {
 				{/* SELECCIÓN DE MONTO */}
 				<View className='mt-6'>
 					<SectionTitle
-						title='Selecciona un monto'
-						subtitle='Elige cuánto deseas aportar al cuidado de nuestros animales.'
+						title={s.donations.chooseAmount}
+						subtitle={s.donations.chooseAmountSubtitle}
 					/>
 
 					<View className='flex-row flex-wrap gap-2'>
 						{DONATION_AMOUNTS.map((value) => (
 							<OptionButton
 								key={value}
-								label={formatCurrency(value)}
+								label={formatCurrency(s, value)}
 								selected={selectedAmount === value && !isCustomSelected}
 								onPress={() => selectAmount(value)}
 								className='grow basis-[30%]'
@@ -146,8 +149,8 @@ export default function DonationsIndexScreen() {
 						))}
 
 						<OptionButton
-							label='Otra'
-							accessibilityLabel='Otra cantidad'
+							label={s.donations.other}
+							accessibilityLabel={s.donations.otherAmount}
 							dashed
 							selected={isCustomSelected}
 							onPress={selectCustomAmount}
@@ -159,40 +162,42 @@ export default function DonationsIndexScreen() {
 				{/* DONACIÓN PERSONALIZADA */}
 				{isCustomSelected && (
 					<TextField
-						label='Otra cantidad'
+						label={s.donations.otherAmount}
 						icon={Dollar01Icon}
 						value={customAmount}
 						onChangeText={handleCustomAmount}
-						placeholder='Escribe el monto'
+						placeholder={s.donations.amountPlaceholder}
 						keyboardType='decimal-pad'
 						returnKeyType='done'
 						error={
 							customAmount.trim() !== '' && !hasAmount
-								? 'Ingresa una cantidad válida de al menos $10.00.'
+								? s.donations.invalidAmount
 								: undefined
 						}
 					/>
 				)}
 
 				{isCustomSelected && (customAmount.trim() === '' || hasAmount) && (
-					<Text className='text-meta mt-1.5'>Donación mínima: $10.00 MXN</Text>
+					<Text className='text-meta mt-1.5'>{s.donations.minimum}</Text>
 				)}
 
 				{/* MÉTODO DE PAGO */}
 				<View className='mb-5 mt-6'>
-					<SectionTitle title='Método de pago' />
+					<SectionTitle title={s.donations.paymentMethod} />
 
 					<OptionButton
 						selected
 						onPress={() => {}}
-						accessibilityLabel='Tarjeta'
+						accessibilityLabel={s.donations.card}
 					>
 						<View className='flex-row items-center gap-3'>
 							<IconBox icon={CreditCardIcon} />
 
 							<View className='flex-1'>
-								<Text className='text-h3 text-tinta'>Tarjeta</Text>
-								<Text className='text-meta mt-1'>Pago seguro con tarjeta</Text>
+								<Text className='text-h3 text-tinta'>{s.donations.card}</Text>
+								<Text className='text-meta mt-1'>
+									{s.donations.cardDescription}
+								</Text>
 							</View>
 
 							{/* Radio: ring plus dot, so the choice doesn't rely on color. */}
@@ -206,14 +211,12 @@ export default function DonationsIndexScreen() {
 
 			{/* FOOTER FIJO */}
 			<FixedFooter
-				label='Donación'
+				label={s.donations.donation}
 				description={
-					hasAmount
-						? 'Monto seleccionado'
-						: 'Selecciona un monto para continuar'
+					hasAmount ? s.donations.amountSelected : s.donations.chooseToContinue
 				}
-				amount={formatCurrency(amount)}
-				buttonTitle='Continuar'
+				amount={formatCurrency(s, amount)}
+				buttonTitle={s.donations.continue}
 				onButtonPress={continueDonation}
 				disabled={!hasAmount || !donationsEnabled}
 			/>

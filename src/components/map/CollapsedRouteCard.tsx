@@ -1,5 +1,6 @@
 import { Pressable, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useStrings } from '@/hooks/useStrings'
 import { SelectedItemThumb } from '@/components/map/SelectedItemThumb'
 import { Icon } from '@/components/ui/Icon'
 import colors from '@/theme/colors'
@@ -20,6 +21,7 @@ export function CollapsedRouteCard({
 	route,
 	onExpand,
 }: CollapsedRouteCardProps) {
+	const s = useStrings()
 	const insets = useSafeAreaInsets()
 
 	return (
@@ -30,7 +32,7 @@ export function CollapsedRouteCard({
 			<Pressable
 				onPress={onExpand}
 				accessibilityRole='button'
-				accessibilityLabel={`${selectedItem.name}, mostrar ruta`}
+				accessibilityLabel={s.map.showRoute(selectedItem.name)}
 				className='min-h-[72px] flex-row items-center gap-3 rounded-3xl border-1.5 border-card-border bg-blanco px-4 py-3 active:bg-niebla'
 			>
 				<SelectedItemThumb selectedItem={selectedItem} size={40} />
@@ -42,8 +44,11 @@ export function CollapsedRouteCard({
 
 					<Text className='text-meta mt-0.5' numberOfLines={1}>
 						{route
-							? `${formatDistance(route.distance)} · ${formatMinutes(route.distance / 80)} caminando`
-							: 'Ruta por caminos'}
+							? s.map.walking(
+									formatDistance(route.distance),
+									formatMinutes(route.distance / 80),
+								)
+							: s.map.routeByPaths}
 					</Text>
 				</View>
 

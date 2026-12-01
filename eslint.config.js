@@ -2,6 +2,7 @@
 const { defineConfig } = require('eslint/config')
 const expoConfig = require('eslint-config-expo/flat')
 const eslintPluginPrettierRecommended = require('eslint-plugin-prettier/recommended')
+const i18next = require('eslint-plugin-i18next')
 
 const PALETTE_MESSAGE =
 	'Use a palette token from src/theme/colors.js (a class like text-tinta, or colors.tinta) instead of a hardcoded color.'
@@ -35,6 +36,53 @@ module.exports = defineConfig([
 						"CallExpression[callee.object.name='StyleSheet'][callee.property.name='create']",
 					message:
 						'Use NativeWind className instead of StyleSheet.create (keep inline style only for animated or prop-driven values).',
+				},
+			],
+		},
+	},
+	{
+		// Every user-facing text comes from src/i18n (useStrings()), so the app
+		// works in each language: no literal text in JSX or in the props that
+		// show text.
+		files: ['src/app/**/*.tsx', 'src/components/**/*.tsx'],
+		plugins: { i18next },
+		rules: {
+			'i18next/no-literal-string': [
+				'error',
+				{
+					mode: 'jsx-only',
+					'jsx-attributes': {
+						include: [
+							'title',
+							'subtitle',
+							'label',
+							'description',
+							'message',
+							'placeholder',
+							'prompt',
+							'buttonTitle',
+							'loadingMessage',
+							'errorTitle',
+							'showLabel',
+							'hideLabel',
+							'clearLabel',
+							'accessibilityLabel',
+							'accessibilityHint',
+						],
+					},
+					words: {
+						exclude: [
+							// The plugin's defaults: numbers, punctuation, constants, emoji.
+							'[0-9!-/:-@[-`{-~]+',
+							'[A-Z_-]+',
+							/^\p{Emoji}+$/u,
+							// Separators and names, the same in every language.
+							'[•·×]',
+							'ZooApp',
+							'ZooDeck',
+							'Sahuatoba',
+						],
+					},
 				},
 			],
 		},

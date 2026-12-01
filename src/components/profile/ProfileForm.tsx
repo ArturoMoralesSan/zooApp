@@ -1,3 +1,4 @@
+import { useStrings } from '@/hooks/useStrings'
 import Toast, { type ToastType } from '@/components/ui/Toast'
 import type { FormErrors } from '@/types/profile'
 import { PersonalDataSection } from '@/components/profile/PersonalDataSection'
@@ -41,12 +42,10 @@ type ProfileFormProps = {
 	initialUser: User
 }
 
-const OFFLINE_SAVE =
-	'No guardamos los cambios. Conéctate a internet e inténtalo de nuevo.'
-
 // Keyed by user id in ProfileScreen, so the form state starts from the
 // loaded profile without copying it in an effect.
 export function ProfileForm({ initialUser }: ProfileFormProps) {
+	const s = useStrings()
 	const bottomSpace = useScrollBottomSpace(0)
 	const { refreshProfile } = useDataRefresh()
 
@@ -113,21 +112,21 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
 		const newErrors: FormErrors = {}
 
 		if (!name.trim()) {
-			newErrors.name = 'El nombre es obligatorio.'
+			newErrors.name = s.profile.nameRequired
 		}
 
 		if (!email.trim()) {
-			newErrors.email = 'El correo es obligatorio.'
+			newErrors.email = s.profile.emailRequired
 		}
 
 		if (Object.keys(newErrors).length > 0) {
 			setErrors(newErrors)
-			showToast('Revisa los campos marcados.', 'warning')
+			showToast(s.profile.checkFields, 'warning')
 			return
 		}
 
 		if (await checkOffline()) {
-			notifyOffline(OFFLINE_SAVE)
+			notifyOffline(s.profile.offlineSave)
 			return
 		}
 
@@ -156,11 +155,7 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
 
 			void refreshProfile(response.user)
 
-			showToast(
-				'Tu perfil se actualizó correctamente.',
-				'success',
-				'Cambios guardados',
-			)
+			showToast(s.profile.savedMessage, 'success', s.profile.savedTitle)
 		} catch (error) {
 			if (error instanceof ApiValidationError) {
 				const validationErrors: FormErrors = {}
@@ -181,21 +176,19 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
 				})
 
 				setErrors(validationErrors)
-				showToast(error.message || 'Revisa los datos ingresados.', 'warning')
+				showToast(error.message || s.common.apiInvalidData, 'warning')
 				return
 			}
 
 			if (isNetworkError(error)) {
-				notifyOffline(OFFLINE_SAVE)
+				notifyOffline(s.profile.offlineSave)
 				return
 			}
 
 			showToast(
-				error instanceof Error
-					? error.message
-					: 'Inténtalo de nuevo en unos minutos.',
+				error instanceof Error ? error.message : s.profile.tryAgainLater,
 				'error',
-				'No se pudieron guardar los cambios',
+				s.profile.saveFailed,
 			)
 		} finally {
 			setSaving(false)
@@ -207,7 +200,7 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
 	// returned it: unsaved edits in the form stay unsaved.
 	const handleConsentChange = async (key: ConsentKey, value: boolean) => {
 		if (await checkOffline()) {
-			notifyOffline(OFFLINE_SAVE)
+			notifyOffline(s.profile.offlineSave)
 			return
 		}
 
@@ -241,16 +234,14 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
 			setConsents((current) => ({ ...current, [key]: previous }))
 
 			if (isNetworkError(error)) {
-				notifyOffline(OFFLINE_SAVE)
+				notifyOffline(s.profile.offlineSave)
 				return
 			}
 
 			showToast(
-				error instanceof Error
-					? error.message
-					: 'Inténtalo de nuevo en unos minutos.',
+				error instanceof Error ? error.message : s.profile.tryAgainLater,
 				'error',
-				'No se guardó tu preferencia',
+				s.profile.consentFailed,
 			)
 		} finally {
 			setSavingConsent(null)
@@ -259,7 +250,7 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
 
 	const uploadAvatar = async (asset: ImagePicker.ImagePickerAsset) => {
 		if (await checkOffline()) {
-			notifyOffline(OFFLINE_SAVE)
+			notifyOffline(s.profile.offlineSave)
 			return
 		}
 
@@ -271,7 +262,7 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
 			const file = new FileSystem.File(asset.uri)
 
 			if (!file.exists) {
-				throw new Error('No fue posible acceder a la imagen seleccionada.')
+				throw new Error(s.profile.imageUnavailable)
 			}
 
 			const avatarResponse = await updateAvatar(file as unknown as Blob)
@@ -279,22 +270,20 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
 			void refreshProfile(avatarResponse.user)
 
 			showToast(
-				avatarResponse.message || 'Foto de perfil actualizada correctamente.',
+				avatarResponse.message || s.profile.photoUpdatedMessage,
 				'success',
-				'Foto actualizada',
+				s.profile.photoUpdatedTitle,
 			)
 		} catch (error) {
 			if (isNetworkError(error)) {
-				notifyOffline(OFFLINE_SAVE)
+				notifyOffline(s.profile.offlineSave)
 				return
 			}
 
 			showToast(
-				error instanceof Error
-					? error.message
-					: 'Inténtalo de nuevo en unos minutos.',
+				error instanceof Error ? error.message : s.profile.tryAgainLater,
 				'error',
-				'No se pudo actualizar la foto',
+				s.profile.photoFailed,
 			)
 		} finally {
 			setUploadingAvatar(false)
@@ -306,7 +295,7 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
 			const permission = await ImagePicker.requestMediaLibraryPermissionsAsync()
 
 			if (!permission.granted) {
-				showToast('Necesitamos permiso para seleccionar una foto.', 'warning')
+				showToast(s.profile.photoPermission, 'warning')
 				return
 			}
 
@@ -322,24 +311,18 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
 
 			const asset = result.assets[0]
 
-			Alert.alert(
-				'Actualizar foto',
-				'¿Quieres usar esta imagen como foto de perfil?',
-				[
-					{ text: 'Cancelar', style: 'cancel' },
-					{
-						text: 'Aceptar',
-						onPress: () => {
-							void uploadAvatar(asset)
-						},
+			Alert.alert(s.profile.updatePhoto, s.profile.updatePhotoConfirm, [
+				{ text: s.profile.cancel, style: 'cancel' },
+				{
+					text: s.profile.accept,
+					onPress: () => {
+						void uploadAvatar(asset)
 					},
-				],
-			)
+				},
+			])
 		} catch (error) {
 			showToast(
-				error instanceof Error
-					? error.message
-					: 'No fue posible seleccionar la imagen.',
+				error instanceof Error ? error.message : s.profile.pickFailed,
 				'error',
 			)
 		}
@@ -349,7 +332,9 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
 	const points = user?.gamification?.points ?? user?.points ?? 0
 
 	const currentLevel =
-		user?.gamification?.current_level?.name || user?.level?.name || 'Sin nivel'
+		user?.gamification?.current_level?.name ||
+		user?.level?.name ||
+		s.profile.noLevel
 
 	const progress = Math.min(100, Math.max(0, user?.gamification?.progress ?? 0))
 	const pointsToNextLevel = user?.gamification?.points_to_next_level ?? 0
@@ -419,7 +404,7 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
 			<TopBar
 				overlay
 				onBack={() => router.back()}
-				title={user?.name ?? 'Perfil'}
+				title={user?.name ?? s.profile.title}
 				showTitle={pastCover}
 				scrolled={pastCover}
 			/>

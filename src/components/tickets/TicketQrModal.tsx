@@ -1,3 +1,4 @@
+import { useStrings } from '@/hooks/useStrings'
 import { BottomSheet } from '@/components/ui/BottomSheet'
 import { Button } from '@/components/ui/Button'
 import { Chip } from '@/components/ui/Chip'
@@ -21,22 +22,26 @@ export function TicketQrModal({
 	selectedPurchase,
 	onClose,
 }: TicketQrModalProps) {
+	const s = useStrings()
 	const total = selectedPurchase?.tickets.length ?? 0
 
 	return (
 		<BottomSheet visible={selectedPurchase !== null} onClose={onClose}>
 			<View className='flex-row items-start gap-3'>
 				<View className='min-w-0 flex-1'>
-					<Text className='text-h1'>Tus entradas</Text>
+					<Text className='text-h1'>{s.tickets.yourEntries}</Text>
 					<Text className='text-subtitle mt-2'>
-						Compra #{selectedPurchase?.orderId} · {selectedPurchase?.folio}
+						{s.tickets.purchaseNumber(
+							selectedPurchase?.orderId ?? '',
+							selectedPurchase?.folio ?? '',
+						)}
 					</Text>
 				</View>
 
 				<IconButton
 					icon={Cancel01Icon}
 					onPress={onClose}
-					accessibilityLabel='Cerrar'
+					accessibilityLabel={s.common.close}
 				/>
 			</View>
 
@@ -46,7 +51,11 @@ export function TicketQrModal({
 						<View className='mb-3'>
 							<Chip
 								selected
-								label={`Boleto ${index + 1} de ${total} · ${ticket.ticket_type?.name ?? 'Entrada'}`}
+								label={s.tickets.qrChip(
+									index + 1,
+									total,
+									ticket.ticket_type?.name ?? s.tickets.defaultType,
+								)}
 							/>
 						</View>
 
@@ -64,7 +73,7 @@ export function TicketQrModal({
 								<View className='h-[210px] w-[210px] items-center justify-center px-4'>
 									<Icon icon={QrCodeIcon} size={24} color={colors.error} />
 									<Text className='mt-2.5 text-center font-sans-bold text-[13px] text-error'>
-										Este boleto no tiene QR disponible.
+										{s.tickets.noQr}
 									</Text>
 								</View>
 							)}
@@ -73,10 +82,10 @@ export function TicketQrModal({
 				))}
 
 				<Text className='text-meta text-center'>
-					Presenta este código en el acceso del zoológico.
+					{s.tickets.showAtEntrance}
 				</Text>
 
-				<Button title='Cerrar' onPress={onClose} className='mt-5' />
+				<Button title={s.common.close} onPress={onClose} className='mt-5' />
 			</ScrollView>
 		</BottomSheet>
 	)

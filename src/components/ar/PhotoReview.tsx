@@ -2,6 +2,7 @@ import { Refresh01Icon, Tick02Icon } from '@hugeicons/core-free-icons'
 import { useRef, useState } from 'react'
 import { Text, View } from 'react-native'
 
+import { useStrings } from '@/hooks/useStrings'
 import { PhotoFrame } from '@/components/ar/PhotoFrame'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
@@ -28,6 +29,7 @@ export function PhotoReview({
 	onUse,
 	onError,
 }: PhotoReviewProps) {
+	const s = useStrings()
 	const frameRef = useRef<View>(null)
 	// Loaded for this uri: the frame can't be captured before.
 	const [readyFor, setReadyFor] = useState<string | null>(null)
@@ -59,13 +61,13 @@ export function PhotoReview({
 			)}
 
 			<Text className='text-h2 mt-5 text-center text-bosque'>
-				¿Te gusta tu foto?
+				{s.ar.likePhoto}
 			</Text>
 
 			<View className='mt-4 flex-row gap-3'>
 				<View style={{ flex: 1 }}>
 					<Button
-						title='Repetir'
+						title={s.ar.retake}
 						variant='secondary'
 						icon={Refresh01Icon}
 						iconPosition='leading'
@@ -75,7 +77,7 @@ export function PhotoReview({
 				</View>
 				<View style={{ flex: 1 }}>
 					<Button
-						title='Usar foto'
+						title={s.ar.usePhoto}
 						icon={Tick02Icon}
 						iconPosition='leading'
 						onPress={() => void use()}

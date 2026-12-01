@@ -68,7 +68,7 @@ describe('PointsEarnedCard', () => {
 		await renderWithProviders(
 			<PointsEarnedCard
 				points={makePointsAward({ awarded: 20, total: 310 })}
-				subject='compra'
+				subject='purchase'
 			/>,
 		)
 
@@ -87,7 +87,7 @@ describe('PointsEarnedCard', () => {
 		serveProfile({ ...plata, points: 290, points_to_next_level: 210 })
 
 		await renderWithProviders(
-			<PointsEarnedCard points={makePointsAward()} subject='compra' />,
+			<PointsEarnedCard points={makePointsAward()} subject='purchase' />,
 		)
 
 		expect(
@@ -102,7 +102,7 @@ describe('PointsEarnedCard', () => {
 		await renderWithProviders(
 			<PointsEarnedCard
 				points={makePointsAward({ level_up: true })}
-				subject='compra'
+				subject='purchase'
 			/>,
 		)
 
@@ -115,7 +115,7 @@ describe('PointsEarnedCard', () => {
 		await renderWithProviders(
 			<PointsEarnedCard
 				points={makePointsAward({ awarded: 0 })}
-				subject='donación'
+				subject='donation'
 			/>,
 		)
 
@@ -129,7 +129,7 @@ describe('PointsEarnedCard', () => {
 		await renderWithProviders(
 			<PointsEarnedCard
 				points={makePointsAward({ awarded: 20, season: season() })}
-				subject='compra'
+				subject='purchase'
 			/>,
 		)
 
@@ -150,7 +150,7 @@ describe('PointsEarnedCard', () => {
 					awarded: 0,
 					season: season({ base_points: 5 }),
 				})}
-				subject='donación'
+				subject='donation'
 			/>,
 		)
 
@@ -172,7 +172,7 @@ describe('PointsEarnedCard', () => {
 					awarded: 0,
 					season: season({ base_points: null }),
 				})}
-				subject='donación'
+				subject='donation'
 			/>,
 		)
 

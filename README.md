@@ -2,7 +2,7 @@
 
 Visitor app for **Zoológico Sahuatoba** (Durango, Mexico). It helps visitors plan and enjoy their visit, buy tickets, donate, learn about the species, and play **ZooDeck**, a collectible-card game with QR duels and an augmented-reality view of each animal.
 
-ZooApp is an Android app built with Expo development builds. Its interface is in Spanish.
+ZooApp is an Android app built with Expo development builds. Its interface is in Spanish and English.
 
 ## Documentation
 
@@ -26,6 +26,7 @@ ZooApp is an Android app built with Expo development builds. Its interface is in
 - **Duels**: scan a QR code at an enclosure and answer a quiz to win that animal's card.
 - **MiZoo**: the visitor's level and points, ZooDeck progress, the zoo's species, a species of the day and how to earn points.
 - **Point seasons**: when the zoo runs a points season, a banner on Explore, MiZoo and ZooDeck announces it, and a screen lists which actions give more or fewer points.
+- **Languages**: the app is in Spanish and English. By default it follows the phone (Spanish or English; any other language gets English), and Configuración → Idioma picks one. Content from the zoo's server (species, cards, duel questions, server messages) stays in Spanish.
 - **Panel / Profile**: the visitor's account, personal QR code, and ticket and donation history.
 - **Legal**: sign-up asks the visitor to declare their age (13 or older, or with a guardian's authorization) and offers the privacy notice's optional uses of their data (promotions, usage statistics), off by default. The privacy notice and the terms, hosted on the landing site, open in an in-app browser from sign-up, Perfil and Acerca de.
 - **Privacy in Perfil**: two switches change the optional consents at any time, and **Perfil → Eliminar cuenta** deletes the account for good after the password is confirmed, then clears the session and everything of the account kept on the phone, and login confirms it with a toast. The public page `/eliminar-cuenta` on the backend points to that same label.
@@ -43,6 +44,7 @@ ZooApp is an Android app built with Expo development builds. Its interface is in
 | Photos     | react-native-view-shot, expo-media-library, expo-sharing           |
 | Storage    | expo-secure-store (session token), expo-file-system (offline pack) |
 | Icons      | Hugeicons                                                          |
+| Languages  | Typed dictionaries in `src/i18n/`, expo-localization               |
 
 ## Prerequisites
 
@@ -193,7 +195,8 @@ eas submit -p android --latest
 ## Roadmap
 
 - **Payment provider integration**: connect ticket purchases and donations to a payment gateway.
-- **Settings**: on the screen (Panel → Configuración) the animal view (AR or 360°), the AR placement and the graphics quality are saved and used; the other choices are a visual draft: language, dark mode and storage (a summary that links to each download, such as the ZooDeck pack).
+- **Settings**: on the screen (Panel → Configuración) the language, the animal view (AR or 360°), the AR placement and the graphics quality are saved and used; the other choices are a visual draft: dark mode and storage (a summary that links to each download, such as the ZooDeck pack).
+- **Server content in English**: species, cards, duel questions, credits and API messages come from the server in Spanish. The app already sends `Accept-Language` (`es` or `en`); the backend needs translated fields and a way to enter them in the admin panel, and the app must then refresh its cached data when the language changes. The privacy notice, the terms and the Play Store listing are also Spanish only.
 - **AR lighting from the room**: match the animal's light to ARCore's estimate. Viro runs ARCore in HDR mode and doesn't pass the estimate to JS, so it needs a change in Viro's native code.
 - **Duel timer**: a time limit per question, starting once the animal is placed in AR (or the 360° view has loaded), so looking for a surface never counts.
 - **Help**: complete the Panel's help section.
