@@ -1,3 +1,4 @@
+import { getLanguage, getStrings } from '@/i18n'
 import type {
 	AvatarResponse,
 	ProfileResponse,
@@ -44,6 +45,7 @@ export async function updateAvatar(file: Blob): Promise<AvatarResponse> {
 			method: 'POST',
 			headers: {
 				Accept: 'application/json',
+				'Accept-Language': getLanguage(),
 				...(token ? { Authorization: `Bearer ${token}` } : {}),
 			},
 			body: formData,
@@ -65,9 +67,7 @@ export async function updateAvatar(file: Blob): Promise<AvatarResponse> {
 	try {
 		data = JSON.parse(responseText)
 	} catch {
-		throw new Error(
-			`Respuesta inválida del servidor. Código HTTP: ${response.status}`,
-		)
+		throw new Error(getStrings().profile.invalidResponse(response.status))
 	}
 
 	if (!response.ok) {
@@ -77,7 +77,7 @@ export async function updateAvatar(file: Blob): Promise<AvatarResponse> {
 		}
 
 		if (response.status === 401) {
-			throw new Error('La sesión ya no es válida. Inicia sesión nuevamente.')
+			throw new Error(getStrings().profile.sessionExpired)
 		}
 
 		if (errorData.errors) {
@@ -86,8 +86,7 @@ export async function updateAvatar(file: Blob): Promise<AvatarResponse> {
 		}
 
 		throw new Error(
-			errorData.message ||
-				`No fue posible actualizar la foto. Código HTTP: ${response.status}`,
+			errorData.message || getStrings().profile.avatarFailed(response.status),
 		)
 	}
 

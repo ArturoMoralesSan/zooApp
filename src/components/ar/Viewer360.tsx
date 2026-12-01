@@ -21,6 +21,7 @@ import {
 	Viewer360Scene,
 	type Viewer360SceneProps,
 } from '@/components/ar/Viewer360Scene'
+import { useStrings } from '@/hooks/useStrings'
 import { YAW_PER_PX } from '@/components/deck/CardViewerFrame'
 import colors from '@/theme/colors'
 import type { GraphicsEffects } from '@/types/settings'
@@ -73,6 +74,7 @@ export function Viewer360({
 	onCoverChange,
 	ref,
 }: Viewer360Props) {
+	const s = useStrings()
 	const navigation = useNavigation()
 	const [drag, setDrag] = useState<Drag>({ yaw: 0, from: null })
 	const [centerKey, setCenterKey] = useState(0)
@@ -234,7 +236,7 @@ export function Viewer360({
 					pointerEvents='none'
 					accessible
 					accessibilityRole='progressbar'
-					accessibilityLabel='Cargando la vista 360°'
+					accessibilityLabel={s.ar.loading360}
 					className='absolute inset-0 items-center justify-center bg-niebla'
 					style={{ opacity: coverOpacity }}
 				>

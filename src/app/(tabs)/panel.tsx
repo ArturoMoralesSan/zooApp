@@ -13,6 +13,7 @@ import { Alert, ScrollView, Text, View } from 'react-native'
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
+import { useStrings } from '@/hooks/useStrings'
 import { ListCard } from '@/components/ui/ListCard'
 import { SectionTitle } from '@/components/ui/SectionTitle'
 import { TabHeader } from '@/components/ui/TabHeader'
@@ -48,6 +49,7 @@ function getAvatarUrl(avatar?: string | null): string | null {
 }
 
 export default function Panel() {
+	const s = useStrings()
 	const { scrolled, onScroll } = useScrolled()
 	const insets = useSafeAreaInsets()
 
@@ -62,7 +64,7 @@ export default function Panel() {
 	} | null>(null)
 	const hideToast = useCallback(() => setToast(null), [])
 	const setComingSoon = (message: string) =>
-		setToast({ type: 'warning', title: 'Próximamente', message })
+		setToast({ type: 'warning', title: s.common.comingSoon, message })
 
 	const { data: profile, error: profileError } = useProfile()
 	// On a failed load the panel falls back to its generic texts, as before.
@@ -74,15 +76,15 @@ export default function Panel() {
 
 	const handleShowQr = () => {
 		if (!user?.qr_token && (isOffline || isNetworkError(profileError))) {
-			notifyOffline('Conéctate a internet para ver tu código QR.')
+			notifyOffline(s.explore.qrOffline)
 			return
 		}
 
 		if (!user?.qr_token) {
 			setToast({
 				type: 'error',
-				title: 'Código QR',
-				message: 'No fue posible obtener tu código QR.',
+				title: s.explore.qrTitle,
+				message: s.explore.qrFailed,
 			})
 			return
 		}
@@ -91,13 +93,13 @@ export default function Panel() {
 	}
 
 	const handleLogout = () => {
-		Alert.alert('Cerrar sesión', '¿Seguro que deseas cerrar sesión?', [
+		Alert.alert(s.explore.logout, s.explore.logoutConfirm, [
 			{
-				text: 'Cancelar',
+				text: s.explore.cancel,
 				style: 'cancel',
 			},
 			{
-				text: 'Cerrar sesión',
+				text: s.explore.logout,
 				style: 'destructive',
 				onPress: () => {
 					void performLogout()
@@ -123,7 +125,7 @@ export default function Panel() {
 	return (
 		<ScreenBackground>
 			{/* ENCABEZADO FIJO */}
-			<TabHeader scrolled={scrolled} title='Panel' />
+			<TabHeader scrolled={scrolled} title={s.explore.tabs.panel} />
 
 			<ScrollView
 				onScroll={onScroll}
@@ -142,15 +144,15 @@ export default function Panel() {
 						className='mb-3'
 						avatarUrl={avatarUrl}
 						avatarInitials={getInitials(user?.name)}
-						title={user?.name ?? 'Mi cuenta'}
-						description={user?.email ?? 'Consulta tus datos personales'}
+						title={user?.name ?? s.explore.myAccount}
+						description={user?.email ?? s.explore.seeProfileData}
 						onPress={() => router.push('/profile')}
 						showChevron
 					>
 						{/* One-off: A-07's "Ver perfil" link under the email, aligned
 						    with the text (16 padding + 56 avatar + 12 gap). */}
 						<Text className='-mt-3 pl-[68px] font-sans-bold text-[14px] text-esmeralda underline'>
-							Ver perfil
+							{s.explore.seeProfile}
 						</Text>
 					</ListCard>
 				</View>
@@ -158,13 +160,13 @@ export default function Panel() {
 				{/* MI CUENTA */}
 
 				<View className='mt-6'>
-					<SectionTitle title='Mi cuenta' />
+					<SectionTitle title={s.explore.myAccount} />
 
 					<ListCard
 						className='mb-3'
 						icon={QrCodeIcon}
-						title='Mi código QR'
-						description='Consulta tu código personal'
+						title={s.explore.myQr}
+						description={s.explore.myQrDescription}
 						onPress={handleShowQr}
 					/>
 				</View>
@@ -172,21 +174,21 @@ export default function Panel() {
 				{/* MI ACTIVIDAD */}
 
 				<View className='mt-6'>
-					<SectionTitle title='Mi actividad' />
+					<SectionTitle title={s.explore.myActivity} />
 
 					<ListCard
 						className='mb-3'
 						icon={Ticket01Icon}
-						title='Mis entradas'
-						description='Consulta tus entradas al zoológico'
+						title={s.tickets.myTickets}
+						description={s.explore.myTicketsDescription}
 						onPress={() => router.push('/tickets/my-tickets')}
 					/>
 
 					<ListCard
 						className='mb-3'
 						icon={HeartIcon}
-						title='Mis donaciones'
-						description='Consulta tus donaciones'
+						title={s.donations.myDonations}
+						description={s.explore.myDonationsDescription}
 						onPress={() => router.push('/donations/history')}
 					/>
 				</View>
@@ -194,30 +196,30 @@ export default function Panel() {
 				{/* AYUDA */}
 
 				<View className='mt-6'>
-					<SectionTitle title='Ayuda' />
+					<SectionTitle title={s.explore.help} />
 
 					<ListCard
 						className='mb-3'
 						icon={Settings01Icon}
-						title='Configuración'
-						description='Preferencias de la aplicación'
+						title={s.explore.settings}
+						description={s.explore.settingsDescription}
 						onPress={() => router.push('/settings')}
 					/>
 
 					<ListCard
 						className='mb-3'
 						icon={InformationCircleIcon}
-						title='Acerca de ZooApp'
-						description='Equipo, créditos y licencias'
+						title={s.explore.about}
+						description={s.explore.aboutDescription}
 						onPress={() => router.push('/about')}
 					/>
 
 					<ListCard
 						className='mb-3'
 						icon={HelpCircleIcon}
-						title='Ayuda'
-						description='Preguntas frecuentes y soporte'
-						onPress={() => setComingSoon('Ayuda estará disponible pronto.')}
+						title={s.explore.help}
+						description={s.explore.helpDescription}
+						onPress={() => setComingSoon(s.explore.helpSoon)}
 					/>
 				</View>
 

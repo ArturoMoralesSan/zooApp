@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { View } from 'react-native'
 
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { useStrings } from '@/hooks/useStrings'
 import type { SelectableItem, Zone } from '@/types/map'
 import { CollapsedRouteCard } from '@/components/map/CollapsedRouteCard'
 import { DestinationMarker } from '@/components/map/DestinationMarker'
@@ -28,6 +29,7 @@ import { normalizeZoneGeometry, pointInGeometry } from '@/utils/map'
 const NO_ZONES: Zone[] = []
 
 export default function MapScreen() {
+	const s = useStrings()
 	const mapData = useMapData()
 
 	const zones = mapData.data ?? NO_ZONES
@@ -99,8 +101,8 @@ export default function MapScreen() {
 	return (
 		<QueryView
 			query={mapData}
-			loadingMessage='Cargando mapa…'
-			errorTitle='No pudimos cargar el mapa'
+			loadingMessage={s.map.loading}
+			errorTitle={s.map.loadError}
 			wrapper={(state) => (
 				<SafeAreaView className='flex-1 bg-screen px-5 pt-2'>
 					<BackButton onPress={() => router.back()} position='relative' />

@@ -3,6 +3,7 @@ import { router } from 'expo-router'
 import { useMemo, useState } from 'react'
 import { SectionList, View } from 'react-native'
 
+import { useStrings } from '@/hooks/useStrings'
 import { CreditAssetCard } from '@/components/about/CreditAssetCard'
 import { Chip } from '@/components/ui/Chip'
 import { Icon } from '@/components/ui/Icon'
@@ -11,11 +12,7 @@ import { ScreenBackground } from '@/components/ui/ScreenBackground'
 import { SectionTitle } from '@/components/ui/SectionTitle'
 import { ScreenHeader } from '@/components/ui/TabHeader'
 import { TopBar } from '@/components/ui/TopBar'
-import {
-	HIDDEN_CARD_NAME,
-	useCreditCardName,
-	useCredits,
-} from '@/hooks/useCredits'
+import { useCreditCardName, useCredits } from '@/hooks/useCredits'
 import { useScrolled } from '@/hooks/useScrolled'
 import colors from '@/theme/colors'
 import { useScrollBottomSpace } from '@/theme/layout'
@@ -24,10 +21,10 @@ import { groupByAsset, type AssetGroup } from '@/utils/credits'
 
 type Filter = 'all' | 'images' | 'models'
 
-const FILTERS: { key: Filter; label: string; assets: CreditAsset[] }[] = [
-	{ key: 'all', label: 'Todo', assets: ['artwork', 'thumbnail', 'model'] },
-	{ key: 'images', label: 'Imágenes', assets: ['artwork', 'thumbnail'] },
-	{ key: 'models', label: 'Modelos 3D', assets: ['model'] },
+const FILTERS: { key: Filter; assets: CreditAsset[] }[] = [
+	{ key: 'all', assets: ['artwork', 'thumbnail', 'model'] },
+	{ key: 'images', assets: ['artwork', 'thumbnail'] },
+	{ key: 'models', assets: ['model'] },
 ]
 
 type Section = {
@@ -41,6 +38,7 @@ type Section = {
 // Who made each card's images and 3D model: one section per card, one
 // block per asset. Cards not won yet keep their name hidden.
 export default function CreditsScreen() {
+	const s = useStrings()
 	const { scrolled, pastTitle, onScroll, onTitleLayout } = useScrolled()
 	const bottomSpace = useScrollBottomSpace(32)
 	const credits = useCredits()
@@ -56,36 +54,36 @@ export default function CreditsScreen() {
 					const shown = section.credits.filter((credit) =>
 						assets.includes(credit.asset),
 					)
-					const title = cardName(section)
+					const name = cardName(section)
 
 					return {
 						key: String(section.card.id),
-						title,
-						hidden: title === HIDDEN_CARD_NAME,
+						title: name ?? s.pack.hiddenCard,
+						hidden: name === null,
 						count: shown.length,
 						data: groupByAsset(shown),
 					}
 				})
 				.filter((section) => section.data.length > 0)
-	}, [filter, cardName])
+	}, [filter, cardName, s])
 
 	return (
 		<ScreenBackground>
 			<TopBar
 				onBack={() => router.back()}
-				title='Créditos del contenido'
+				title={s.about.contentCredits}
 				showTitle={pastTitle}
 				scrolled={scrolled}
 			/>
 
 			<QueryView
 				query={credits}
-				loadingMessage='Cargando créditos…'
-				errorTitle='No pudimos cargar los créditos'
+				loadingMessage={s.about.loadingCredits}
+				errorTitle={s.about.creditsError}
 				isEmpty={(data) => data.length === 0}
 				empty={{
 					icon: Album02Icon,
-					title: 'Aún no hay créditos que mostrar',
+					title: s.about.noCredits,
 				}}
 				className='mx-5 mt-4'
 			>
@@ -102,8 +100,8 @@ export default function CreditsScreen() {
 						ListHeaderComponent={
 							<View className='mb-2'>
 								<ScreenHeader
-									title='Créditos del contenido'
-									subtitle='Quién hizo las imágenes y los modelos 3D de las tarjetas, y con qué licencia.'
+									title={s.about.contentCredits}
+									subtitle={s.about.creditsSubtitle}
 									className='mb-4'
 									onLayout={onTitleLayout}
 								/>
@@ -114,7 +112,7 @@ export default function CreditsScreen() {
 									{FILTERS.map((item) => (
 										<Chip
 											key={item.key}
-											label={item.label}
+											label={s.about.filters[item.key]}
 											selected={filter === item.key}
 											onPress={() => setFilter(item.key)}
 										/>
@@ -127,10 +125,8 @@ export default function CreditsScreen() {
 								title={section.title}
 								subtitle={
 									section.hidden
-										? 'Gánala en un duelo para ver su nombre.'
-										: section.count === 1
-											? '1 crédito'
-											: `${section.count} créditos`
+										? s.about.winToSee
+										: s.about.creditCount(section.count)
 								}
 								trailing={
 									section.hidden ? (

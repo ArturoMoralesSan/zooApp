@@ -1,6 +1,7 @@
 import { ArrowDown02Icon, ArrowUp02Icon } from '@hugeicons/core-free-icons'
 import { Text, View } from 'react-native'
 
+import { useStrings } from '@/hooks/useStrings'
 import { Badge } from '@/components/ui/Badge'
 import { formatSeasonPoints, pointChange } from '@/utils/pointSeason'
 
@@ -11,8 +12,8 @@ type SeasonChangeRowProps = {
 }
 
 const changes = {
-	up: { label: 'Sube', tone: 'success', icon: ArrowUp02Icon },
-	down: { label: 'Baja', tone: 'pending', icon: ArrowDown02Icon },
+	up: { key: 'up', tone: 'success', icon: ArrowUp02Icon },
+	down: { key: 'down', tone: 'pending', icon: ArrowDown02Icon },
 } as const
 
 // One rule the season changes: usual points struck through, season points,
@@ -22,15 +23,16 @@ export function SeasonChangeRow({
 	basePoints,
 	points,
 }: SeasonChangeRowProps) {
+	const s = useStrings()
 	const change = pointChange(basePoints, points)
 	const badge = change === 'same' ? null : changes[change]
-	const base = formatSeasonPoints(basePoints)
-	const now = formatSeasonPoints(points)
+	const base = formatSeasonPoints(s, basePoints)
+	const now = formatSeasonPoints(s, points)
 
 	return (
 		<View
 			accessible
-			accessibilityLabel={`${label}: ${now}, normalmente ${base}`}
+			accessibilityLabel={s.points.changeLabel(label, now, base)}
 			className='flex-row items-center gap-3'
 		>
 			<View style={{ flex: 1, minWidth: 0 }}>
@@ -42,7 +44,11 @@ export function SeasonChangeRow({
 			</View>
 
 			{badge && (
-				<Badge label={badge.label} tone={badge.tone} icon={badge.icon} />
+				<Badge
+					label={s.points[badge.key]}
+					tone={badge.tone}
+					icon={badge.icon}
+				/>
 			)}
 		</View>
 	)

@@ -1,12 +1,13 @@
+import type { Strings } from '@/i18n'
 export type TeamMember = {
 	name: string
-	role: string
+	role: keyof Strings['about']['roles']
 }
 
 // Placeholder team for the About draft, until the real names are given.
 export const TEAM: TeamMember[] = [
-	{ name: 'Nombre Apellido', role: 'Desarrollo de la app' },
-	{ name: 'Nombre Apellido', role: 'Desarrollo del servidor y panel' },
-	{ name: 'Nombre Apellido', role: 'Diseño' },
-	{ name: 'Nombre Apellido', role: 'Modelos 3D y realidad aumentada' },
+	{ name: 'Nombre Apellido', role: 'app' },
+	{ name: 'Nombre Apellido', role: 'server' },
+	{ name: 'Nombre Apellido', role: 'design' },
+	{ name: 'Nombre Apellido', role: 'ar' },
 ]

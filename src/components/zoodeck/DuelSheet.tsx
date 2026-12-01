@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { Text, View, type LayoutChangeEvent } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
+import { useStrings } from '@/hooks/useStrings'
 import { Button } from '@/components/ui/Button'
 
 type DuelSheetProps = {
@@ -24,6 +25,7 @@ export function DuelSheet({
 	onScan,
 	onLayout,
 }: DuelSheetProps) {
+	const s = useStrings()
 	const insets = useSafeAreaInsets()
 
 	return (
@@ -34,10 +36,10 @@ export function DuelSheet({
 		>
 			<View className='mb-4 h-1 w-10 self-center rounded-full bg-card-border' />
 
-			<Text className='text-h2 text-tinta'>Reta a los animales</Text>
+			<Text className='text-h2 text-tinta'>{s.duel.challengeTitle}</Text>
 
 			<Text className='text-body mt-1 text-tinta-2'>
-				Encuentra su recinto, escanea el QR de la placa y gana su tarjeta.
+				{s.duel.challengeMessage}
 			</Text>
 
 			<View className='mt-4 gap-3'>{children}</View>
@@ -45,7 +47,7 @@ export function DuelSheet({
 			<View className='mt-4 flex-row gap-3'>
 				<View className='flex-1'>
 					<Button
-						title='Mi Deck'
+						title={s.duel.myDeck}
 						variant='secondary'
 						icon={Cards01Icon}
 						iconPosition='leading'
@@ -55,7 +57,7 @@ export function DuelSheet({
 
 				<View className='flex-1'>
 					<Button
-						title='Escanear QR'
+						title={s.duel.scanQr}
 						icon={QrCodeScanIcon}
 						iconPosition='leading'
 						onPress={onScan}

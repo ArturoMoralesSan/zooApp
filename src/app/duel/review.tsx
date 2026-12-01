@@ -2,6 +2,7 @@ import { Cards01Icon } from '@hugeicons/core-free-icons'
 import { router } from 'expo-router'
 import { ScrollView, Text, View } from 'react-native'
 
+import { useStrings } from '@/hooks/useStrings'
 import { DuelAnswer, type DuelAnswerState } from '@/components/duel/DuelAnswer'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
@@ -15,7 +16,20 @@ import { useScrollBottomSpace } from '@/theme/layout'
 
 // Final review after the lock: the correct option of each question of the
 // last attempt, joined with the questions and the user's picks in memory.
+// The correct answer, and the user's pick when it was wrong.
+function answerState(
+	answerId: number,
+	correctId: number | undefined,
+	picked: number | undefined,
+): DuelAnswerState {
+	if (answerId === correctId) return 'correct'
+	if (picked === answerId) return 'incorrect'
+
+	return 'idle'
+}
+
 export default function DuelReviewScreen() {
+	const s = useStrings()
 	const { scrolled, pastTitle, onScroll, onTitleLayout } = useScrolled()
 	const bottomSpace = useScrollBottomSpace(40)
 	const { duel, answers, result } = useDuel()
@@ -27,7 +41,7 @@ export default function DuelReviewScreen() {
 		<ScreenBackground>
 			<TopBar
 				onBack={leave}
-				title='Respuestas'
+				title={s.duel.answers}
 				showTitle={pastTitle}
 				scrolled={scrolled}
 			/>
@@ -40,12 +54,8 @@ export default function DuelReviewScreen() {
 				contentContainerStyle={{ paddingBottom: bottomSpace }}
 			>
 				<ScreenHeader
-					title='Respuestas'
-					subtitle={
-						duel
-							? `Las respuestas correctas de tu último intento con ${duel.card.name}.`
-							: undefined
-					}
+					title={s.duel.answers}
+					subtitle={duel ? s.duel.answersSubtitle(duel.card.name) : undefined}
 					className='mb-6'
 					onLayout={onTitleLayout}
 				/>
@@ -53,8 +63,8 @@ export default function DuelReviewScreen() {
 				{!duel || !review ? (
 					<EmptyState
 						icon={Cards01Icon}
-						title='No hay respuestas para mostrar'
-						message='Escanea el QR del recinto para volver a jugar.'
+						title={s.duel.noAnswersTitle}
+						message={s.duel.noAnswersMessage}
 					/>
 				) : (
 					<View className='gap-4'>
@@ -63,17 +73,13 @@ export default function DuelReviewScreen() {
 								(item) => item.question_id === question.id,
 							)?.correct_answer_id
 
-							const stateOf = (answerId: number): DuelAnswerState => {
-								if (answerId === correctId) return 'correct'
-								if (answers[question.id] === answerId) return 'incorrect'
-
-								return 'idle'
-							}
+							const stateOf = (answerId: number) =>
+								answerState(answerId, correctId, answers[question.id])
 
 							return (
 								<Card key={question.id}>
 									<Text className='text-overline text-esmeralda'>
-										Pregunta {i + 1} de {duel.questions.length}
+										{s.duel.questionNumber(i + 1, duel.questions.length)}
 									</Text>
 									<Text
 										className='text-h3 mb-3 mt-1 text-tinta'
@@ -97,7 +103,7 @@ export default function DuelReviewScreen() {
 					</View>
 				)}
 
-				<Button title='Volver a ZooDeck' onPress={leave} className='mt-8' />
+				<Button title={s.duel.backToZooDeck} onPress={leave} className='mt-8' />
 			</ScrollView>
 		</ScreenBackground>
 	)

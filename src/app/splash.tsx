@@ -9,6 +9,7 @@ import {
 } from 'react-native'
 
 import { useAuth } from '@/contexts/AuthContext'
+import { useStrings } from '@/hooks/useStrings'
 import colors from '@/theme/colors'
 import { ScreenStatusBar } from '@/components/ui/ScreenStatusBar'
 
@@ -16,6 +17,7 @@ const MIN_SPLASH_TIME = 5000
 
 export default function SplashScreen() {
 	const { loading, isAuthenticated } = useAuth()
+	const s = useStrings()
 	const [splashFinished, setSplashFinished] = useState(false)
 
 	useEffect(() => {
@@ -45,13 +47,13 @@ export default function SplashScreen() {
 				<Image
 					source={require('../../assets/images/zooapp-logo.png')}
 					resizeMode='contain'
-					accessibilityLabel='Logo de ZooApp'
+					accessibilityLabel={s.auth.logo}
 					className='mb-2.5 h-[180px] w-[230px]'
 				/>
 
 				<ActivityIndicator size='large' color={colors.lima} className='mt-8' />
 
-				<Text className='text-meta mt-3 text-blanco'>Cargando…</Text>
+				<Text className='text-meta mt-3 text-blanco'>{s.common.loading}</Text>
 			</View>
 		</ImageBackground>
 	)

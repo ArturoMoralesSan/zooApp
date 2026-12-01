@@ -2,6 +2,7 @@ import { ArrowRight01Icon, UserGroupIcon } from '@hugeicons/core-free-icons'
 import { Image } from 'expo-image'
 import { Text, View } from 'react-native'
 
+import { useStrings } from '@/hooks/useStrings'
 import { Card } from '@/components/ui/Card'
 import { Chip } from '@/components/ui/Chip'
 import { Icon } from '@/components/ui/Icon'
@@ -18,11 +19,12 @@ type SpeciesCardProps = {
 // A-10 catalog card: photo (or a Hoja placeholder), name with the
 // scientific name, category chip, description and "Ver información".
 export function SpeciesCard({ species, onPress, className }: SpeciesCardProps) {
+	const s = useStrings()
 	return (
 		<Card
 			padding='none'
 			onPress={onPress}
-			accessibilityLabel={`${species.common_name}, ver información`}
+			accessibilityLabel={s.species.seeInfoLabel(species.common_name)}
 			className={className}
 		>
 			{species.image ? (
@@ -74,7 +76,7 @@ export function SpeciesCard({ species, onPress, className }: SpeciesCardProps) {
 				)}
 
 				<Text className='mt-3 font-sans-bold text-[14px] text-esmeralda underline'>
-					Ver información
+					{s.species.seeInfo}
 				</Text>
 			</View>
 		</Card>

@@ -17,6 +17,7 @@ import {
 } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
+import { useStrings } from '@/hooks/useStrings'
 import { ListCard } from '@/components/ui/ListCard'
 import { QueryView } from '@/components/ui/QueryView'
 import { SectionTitle } from '@/components/ui/SectionTitle'
@@ -41,6 +42,7 @@ const EVENT_CARD_WIDTH = 312
 const CAROUSEL_GAP = 12
 
 export default function Explorar() {
+	const s = useStrings()
 	const { scrolled, onScroll } = useScrolled()
 	const insets = useSafeAreaInsets()
 
@@ -86,7 +88,7 @@ export default function Explorar() {
 	return (
 		<SafeAreaView className='flex-1 bg-blanco' edges={['top']}>
 			{/* ENCABEZADO FIJO */}
-			<TabHeader scrolled={scrolled} title='Explorar' />
+			<TabHeader scrolled={scrolled} title={s.explore.tabs.index} />
 
 			<ScrollView
 				onScroll={onScroll}
@@ -113,18 +115,18 @@ export default function Explorar() {
 
 				{/* EVENTOS DESTACADOS */}
 				<View>
-					<SectionTitle title='Eventos destacados' />
+					<SectionTitle title={s.explore.featuredEvents} />
 
 					<QueryView
 						query={explore}
-						loadingMessage='Cargando eventos…'
+						loadingMessage={s.explore.loadingEvents}
 						loadingLayout='tiles'
-						errorTitle='No pudimos cargar los eventos'
+						errorTitle={s.explore.eventsError}
 						isEmpty={(explore) => explore.featured_events.length === 0}
 						empty={{
 							icon: Calendar03Icon,
-							title: 'No hay eventos destacados',
-							message: 'Pronto tendremos nuevas actividades para ti.',
+							title: s.explore.noEventsTitle,
+							message: s.explore.noEventsMessage,
 						}}
 					>
 						{() => (
@@ -146,11 +148,7 @@ export default function Explorar() {
 											key={event.id}
 											event={event}
 											isLast={index === events.length - 1}
-											onPress={() =>
-												setComingSoon(
-													'El detalle de los eventos estará disponible pronto.',
-												)
-											}
+											onPress={() => setComingSoon(s.explore.eventDetailSoon)}
 										/>
 									))}
 								</ScrollView>
@@ -169,7 +167,7 @@ export default function Explorar() {
 				{/* ACCIONES: the first load shows skeletons in their place (A-43) */}
 				{!firstLoad && (
 					<View className='mt-6'>
-						<SectionTitle title='¿Qué quieres hacer?' />
+						<SectionTitle title={s.explore.whatToDo} />
 
 						{/* A-05: tall Entradas tile at the left, Mapa and Especies stacked
 						    at the right */}
@@ -179,14 +177,14 @@ export default function Explorar() {
 									className='grow'
 									icon={Ticket01Icon}
 									title={
-										ticketsEnabled ? 'Comprar boletos' : 'Precios de boletos'
+										ticketsEnabled ? s.tickets.buyTitle : s.tickets.pricesTitle
 									}
 									layout='tile'
 									watermark={Ticket01Icon}
 									description={
 										ticketsEnabled
-											? 'Compra tus entradas en la app y llega directo a disfrutar.'
-											: 'Consulta los precios y compra tus entradas en taquilla.'
+											? s.explore.buyTicketsDescription
+											: s.explore.ticketPricesDescription
 									}
 									onPress={() => router.push('/tickets')}
 									showChevron={false}
@@ -197,8 +195,8 @@ export default function Explorar() {
 								<ListCard
 									icon={Location01Icon}
 									layout='tile'
-									title='Mapa interactivo'
-									description='Zonas, caminos y rutas'
+									title={s.explore.map}
+									description={s.explore.mapDescription}
 									onPress={() => router.push('/map')}
 									showChevron={false}
 								/>
@@ -206,8 +204,8 @@ export default function Explorar() {
 								<ListCard
 									icon={UserGroupIcon}
 									layout='tile'
-									title='Conoce las especies'
-									description='Descubre las especies del zoológico.'
+									title={s.explore.species}
+									description={s.explore.speciesDescription}
 									onPress={() => router.push('/species')}
 									showChevron={false}
 								/>
@@ -218,13 +216,13 @@ export default function Explorar() {
 						<ListCard
 							className='mb-3'
 							tone='dark'
-							title='Apoya al zoológico'
-							description='Tu donación ayuda a cuidar y proteger a nuestros animales.'
+							title={s.explore.donate}
+							description={s.explore.donateDescription}
 							icon={HeartIcon}
 							onPress={() =>
 								donationsEnabled
 									? router.push('/donations')
-									: setComingSoon('Pronto podrás donar desde la app.')
+									: setComingSoon(s.explore.donateSoon)
 							}
 							showChevron
 						/>
@@ -235,7 +233,7 @@ export default function Explorar() {
 			<Toast
 				visible={comingSoon !== null}
 				type='warning'
-				title='Próximamente'
+				title={s.common.comingSoon}
 				message={comingSoon ?? ''}
 				onHide={hideComingSoon}
 			/>

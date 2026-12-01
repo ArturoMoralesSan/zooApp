@@ -1,3 +1,4 @@
+import { useStrings } from '@/hooks/useStrings'
 import { ProfileForm } from '@/components/profile/ProfileForm'
 import BackButton from '@/components/ui/BackButton'
 import { QueryView } from '@/components/ui/QueryView'
@@ -8,6 +9,7 @@ import { View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 export default function ProfileScreen() {
+	const s = useStrings()
 	const profile = useProfile()
 	const insets = useSafeAreaInsets()
 
@@ -16,8 +18,8 @@ export default function ProfileScreen() {
 	return (
 		<QueryView
 			query={profile}
-			loadingMessage='Cargando perfil…'
-			errorTitle='No pudimos cargar tu perfil'
+			loadingMessage={s.profile.loading}
+			errorTitle={s.profile.loadError}
 			// The states fill the screen; the form brings its own back button.
 			wrapper={(state) => (
 				<View className='flex-1 bg-blanco'>

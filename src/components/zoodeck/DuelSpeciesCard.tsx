@@ -1,5 +1,6 @@
 import { Text, View } from 'react-native'
 
+import { useStrings } from '@/hooks/useStrings'
 import { SelectedItemThumb } from '@/components/map/SelectedItemThumb'
 import { Badge } from '@/components/ui/Badge'
 import type { SelectableItem, ZooDeckCard } from '@/types/map'
@@ -23,11 +24,12 @@ export function DuelSpeciesCard({
 	zoneName,
 	distance,
 }: DuelSpeciesCardProps) {
-	const status = duelStatus(card)
+	const s = useStrings()
+	const status = duelStatus(s, card)
 	const meta = [
 		zoneName,
-		distance !== null ? `a ${formatDistance(distance)}` : null,
-		rarityLabel(card.rarity),
+		distance !== null ? s.duel.distanceAway(formatDistance(distance)) : null,
+		rarityLabel(s, card.rarity),
 	]
 		.filter(Boolean)
 		.join(' · ')

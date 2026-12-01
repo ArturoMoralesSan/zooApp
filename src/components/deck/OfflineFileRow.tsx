@@ -1,11 +1,12 @@
 import { Text, View } from 'react-native'
 
+import { useStrings } from '@/hooks/useStrings'
 import { Icon } from '@/components/ui/Icon'
 import { ProgressBar } from '@/components/ui/ProgressBar'
 import type { PackFileStatus } from '@/services/packSync'
 import colors from '@/theme/colors'
 import { formatBytes } from '@/utils/format'
-import { fileKinds, fileStateInfo } from '@/utils/offlinePack'
+import { fileKindIcons, fileStateInfo } from '@/utils/offlinePack'
 
 type OfflineFileRowProps = {
 	file: PackFileStatus
@@ -15,21 +16,22 @@ type OfflineFileRowProps = {
 
 // One file of the pack: what it is, its size and its own state.
 export function OfflineFileRow({ file, active }: OfflineFileRowProps) {
-	const kind = fileKinds[file.kind]
-	const state = fileStateInfo(file, active)
+	const s = useStrings()
+	const kindLabel = s.pack.kinds[file.kind]
+	const state = fileStateInfo(s, file, active)
 
 	return (
 		<View
 			accessible
-			accessibilityLabel={`${kind.label}, ${formatBytes(file.bytes)}, ${state.label}`}
+			accessibilityLabel={`${kindLabel}, ${formatBytes(file.bytes)}, ${state.label}`}
 			className='py-3'
 		>
 			<View className='flex-row items-center gap-3'>
-				<Icon icon={kind.icon} size={20} color={colors.tinta2} />
+				<Icon icon={fileKindIcons[file.kind]} size={20} color={colors.tinta2} />
 
 				<View style={{ flex: 1, minWidth: 0 }}>
 					<Text className='font-sans-semibold text-[14px] text-tinta'>
-						{kind.label}
+						{kindLabel}
 					</Text>
 					<Text className='text-meta'>{formatBytes(file.bytes)}</Text>
 				</View>

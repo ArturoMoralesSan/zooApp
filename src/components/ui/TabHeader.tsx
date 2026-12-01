@@ -4,6 +4,8 @@ import { type LayoutChangeEvent, Text, View } from 'react-native'
 
 import { Chip } from '@/components/ui/Chip'
 import { useAuth } from '@/contexts/AuthContext'
+import { useStrings } from '@/hooks/useStrings'
+import { formatNumber } from '@/utils/format'
 
 type ScreenHeaderProps = {
 	title: string
@@ -51,9 +53,10 @@ type TabHeaderProps = Pick<ScreenHeaderProps, 'title' | 'subtitle'> & {
 // Header of the tab screens: H1 plus the user's level and points pills.
 export function TabHeader({ title, subtitle, scrolled }: TabHeaderProps) {
 	const { user } = useAuth()
+	const s = useStrings()
 
-	const points = (user?.points ?? 0).toLocaleString('es-MX')
-	const level = user?.level?.name ?? 'Bronce'
+	const points = formatNumber(s, user?.points ?? 0)
+	const level = user?.level?.name ?? s.common.defaultLevel
 
 	return (
 		// Pinned on tabs: it's short and keeps level and points in view.
@@ -70,13 +73,13 @@ export function TabHeader({ title, subtitle, scrolled }: TabHeaderProps) {
 							look='soft'
 							icon={Crown02Icon}
 							label={level}
-							accessibilityLabel={`Nivel ${level}`}
+							accessibilityLabel={s.common.levelLabel(level)}
 						/>
 						<Chip
 							look='soft'
 							icon={Coins02Icon}
-							label={`${points} pts`}
-							accessibilityLabel={`${points} puntos`}
+							label={s.common.pointsShort(points)}
+							accessibilityLabel={s.common.pointsLong(points)}
 						/>
 					</View>
 				}

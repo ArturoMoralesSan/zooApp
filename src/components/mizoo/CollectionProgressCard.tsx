@@ -1,6 +1,7 @@
 import { Cards01Icon, SwordsIcon } from '@hugeicons/core-free-icons'
 import { Text, View } from 'react-native'
 
+import { useStrings } from '@/hooks/useStrings'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { ProgressBar } from '@/components/ui/ProgressBar'
@@ -22,30 +23,29 @@ export function CollectionProgressCard({
 	onCapture,
 	onOpenCollection,
 }: CollectionProgressCardProps) {
+	const s = useStrings()
 	const complete = total > 0 && owned >= total
 
 	return (
 		<Card>
-			<View accessible accessibilityLabel={`${owned} de ${total} tarjetas`}>
+			<View accessible accessibilityLabel={s.mizoo.ownedOfTotal(owned, total)}>
 				<View className='flex-row items-end justify-between gap-3'>
-					<Text className='text-overline'>Tarjetas capturadas</Text>
+					<Text className='text-overline'>{s.mizoo.captured}</Text>
 					<Text className='font-display-x text-[20px] text-tinta'>
-						{owned} de {total}
+						{s.mizoo.ownedShort(owned, total)}
 					</Text>
 				</View>
 
 				<ProgressBar progress={total ? owned / total : 0} className='mt-3' />
 
 				<Text className='text-meta mt-2'>
-					{complete
-						? '¡Completaste tu colección!'
-						: 'Gana duelos en el zoológico para capturar más.'}
+					{complete ? s.mizoo.complete : s.mizoo.captureMore}
 				</Text>
 			</View>
 
 			{complete ? (
 				<Button
-					title='Ver mi colección'
+					title={s.mizoo.seeCollection}
 					variant='secondary'
 					icon={Cards01Icon}
 					fullWidth
@@ -54,7 +54,7 @@ export function CollectionProgressCard({
 				/>
 			) : (
 				<Button
-					title='Captura tu próxima tarjeta'
+					title={s.mizoo.captureNext}
 					icon={SwordsIcon}
 					fullWidth
 					onPress={onCapture}

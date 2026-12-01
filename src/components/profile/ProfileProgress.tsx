@@ -1,3 +1,4 @@
+import { useStrings } from '@/hooks/useStrings'
 import { type User } from '@/services/auth'
 import { Badge } from '@/components/ui/Badge'
 import { Card } from '@/components/ui/Card'
@@ -25,6 +26,7 @@ export function ProfileProgress({
 	pointsToNextLevel,
 	nextLevel,
 }: ProfileProgressProps) {
+	const s = useStrings()
 	return (
 		<Animated.View
 			className='relative z-10 overflow-hidden rounded-t-3xl bg-blanco'
@@ -33,8 +35,8 @@ export function ProfileProgress({
 			<View className='bg-blanco'>
 				<View className='px-5 pb-7 pt-6'>
 					<SectionTitle
-						title='Tu progreso'
-						subtitle='Sigue acumulando puntos en ZooApp.'
+						title={s.profile.progress}
+						subtitle={s.profile.progressSubtitle}
 						className=''
 					/>
 
@@ -43,17 +45,21 @@ export function ProfileProgress({
 							layout='overline'
 							tone='brand'
 							value={points}
-							label='Puntos'
+							label={s.profile.points}
 						/>
 
-						<StatCard layout='overline' value={currentLevel} label='Nivel' />
+						<StatCard
+							layout='overline'
+							value={currentLevel}
+							label={s.profile.level}
+						/>
 					</View>
 
 					{user?.gamification?.next_level && (
 						<Card className='mt-3'>
 							<View className='flex-row items-center justify-between'>
 								<Text className='flex-1 font-sans-semibold text-[14px] text-tinta'>
-									Progreso al siguiente nivel
+									{s.points.progressToNext}
 								</Text>
 
 								<Badge label={`${progress}%`} tone='success' />
@@ -61,20 +67,20 @@ export function ProfileProgress({
 
 							<ProgressBar
 								progress={progress / 100}
-								accessibilityLabel='Progreso al siguiente nivel'
+								accessibilityLabel={s.points.progressToNext}
 								className='mt-3'
 							/>
 
 							<Text className='text-body mt-3 text-tinta'>
-								Te faltan{' '}
+								{s.points.toNext.before}
 								<Text className='font-sans-bold text-tinta'>
 									{pointsToNextLevel}
-								</Text>{' '}
-								puntos para{' '}
+								</Text>
+								{s.points.toNext.middle}
 								<Text className='font-sans-semibold text-tinta'>
 									{nextLevel}
 								</Text>
-								.
+								{s.points.toNext.after}.
 							</Text>
 						</Card>
 					)}

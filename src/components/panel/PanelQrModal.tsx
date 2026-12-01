@@ -1,3 +1,4 @@
+import { useStrings } from '@/hooks/useStrings'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { IconBox } from '@/components/ui/IconBox'
@@ -16,6 +17,7 @@ type PanelQrModalProps = {
 }
 
 export function PanelQrModal({ visible, user, onClose }: PanelQrModalProps) {
+	const s = useStrings()
 	return (
 		<Modal visible={visible} onClose={onClose}>
 			{/* ENCABEZADO */}
@@ -24,11 +26,11 @@ export function PanelQrModal({ visible, user, onClose }: PanelQrModalProps) {
 				<IconBox icon={QrCodeIcon} size='lg' />
 
 				<Text className='text-h2 mt-3 text-center text-tinta'>
-					Mi código QR
+					{s.explore.myQr}
 				</Text>
 
 				<Text className='text-body mt-1 text-center text-tinta-2'>
-					Presenta este código en taquilla para identificar tu cuenta.
+					{s.explore.qrModalMessage}
 				</Text>
 			</View>
 
@@ -52,14 +54,12 @@ export function PanelQrModal({ visible, user, onClose }: PanelQrModalProps) {
 			{/* INFORMACIÓN */}
 
 			<Card className='mt-4'>
-				<Text className='text-h3 text-tinta'>Código personal</Text>
+				<Text className='text-h3 text-tinta'>{s.explore.personalCode}</Text>
 
-				<Text className='text-meta mt-1'>
-					Este código está asociado a tu cuenta de ZooApp.
-				</Text>
+				<Text className='text-meta mt-1'>{s.explore.personalCodeMessage}</Text>
 			</Card>
 
-			<Button title='Cerrar' onPress={onClose} className='mt-6' />
+			<Button title={s.common.close} onPress={onClose} className='mt-6' />
 		</Modal>
 	)
 }

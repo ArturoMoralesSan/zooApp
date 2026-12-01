@@ -5,6 +5,7 @@ import {
 } from '@hugeicons/core-free-icons'
 import { Text, View } from 'react-native'
 
+import { useStrings } from '@/hooks/useStrings'
 import { Chip } from '@/components/ui/Chip'
 import { Icon } from '@/components/ui/Icon'
 import colors from '@/theme/colors'
@@ -19,9 +20,9 @@ type CardStatsProps = {
 }
 
 const STATS = [
-	{ key: 'astucia', label: 'Astucia', icon: Brain02Icon },
-	{ key: 'rapidez', label: 'Rapidez', icon: FlashIcon },
-	{ key: 'fuerza', label: 'Fuerza', icon: BodyPartMuscleIcon },
+	{ key: 'astucia', icon: Brain02Icon },
+	{ key: 'rapidez', icon: FlashIcon },
+	{ key: 'fuerza', icon: BodyPartMuscleIcon },
 ] as const
 
 // Astucia, rapidez and fuerza; the icon always goes with the number.
@@ -30,10 +31,11 @@ export function CardStats({
 	variant = 'inline',
 	className = '',
 }: CardStatsProps) {
+	const s = useStrings()
 	const value = (key: keyof Stats) => stats?.[key] ?? 0
-	const label = STATS.map((stat) => `${stat.label} ${value(stat.key)}`).join(
-		', ',
-	)
+	const label = STATS.map(
+		(stat) => `${s.deck.stats[stat.key]} ${value(stat.key)}`,
+	).join(', ')
 
 	return (
 		<View

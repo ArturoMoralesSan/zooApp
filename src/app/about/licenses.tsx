@@ -3,6 +3,7 @@ import { router } from 'expo-router'
 import { useState } from 'react'
 import { ScrollView, Text, View } from 'react-native'
 
+import { useStrings } from '@/hooks/useStrings'
 import { LicenseSheet } from '@/components/about/LicenseSheet'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { ListCard } from '@/components/ui/ListCard'
@@ -21,6 +22,7 @@ type Tab = 'content' | 'software'
 // The licences behind the app: the content's (from the same credits
 // response, grouped by licence) and, later, the open-source software's.
 export default function LicensesScreen() {
+	const s = useStrings()
 	const { scrolled, pastTitle, onScroll, onTitleLayout } = useScrolled()
 	const bottomSpace = useScrollBottomSpace(32)
 	const credits = useCredits()
@@ -32,7 +34,7 @@ export default function LicensesScreen() {
 		<ScreenBackground>
 			<TopBar
 				onBack={() => router.back()}
-				title='Licencias'
+				title={s.about.licenses}
 				showTitle={pastTitle}
 				scrolled={scrolled}
 			/>
@@ -45,16 +47,16 @@ export default function LicensesScreen() {
 				contentContainerStyle={{ paddingBottom: bottomSpace }}
 			>
 				<ScreenHeader
-					title='Licencias'
-					subtitle='Las condiciones con las que ZooApp usa el trabajo de otras personas.'
+					title={s.about.licenses}
+					subtitle={s.about.licensesSubtitle}
 					className='mb-4'
 					onLayout={onTitleLayout}
 				/>
 
 				<SegmentedTabs
 					tabs={[
-						{ key: 'content', label: 'Contenido' },
-						{ key: 'software', label: 'Software' },
+						{ key: 'content', label: s.about.content },
+						{ key: 'software', label: s.about.software },
 					]}
 					value={tab}
 					onChange={setTab}
@@ -64,30 +66,29 @@ export default function LicensesScreen() {
 				{tab === 'content' ? (
 					<QueryView
 						query={credits}
-						loadingMessage='Cargando licencias…'
-						errorTitle='No pudimos cargar las licencias'
+						loadingMessage={s.about.loadingLicenses}
+						errorTitle={s.about.licensesError}
 						isEmpty={(data) => data.length === 0}
 						empty={{
 							icon: LicenseIcon,
-							title: 'Aún no hay licencias que mostrar',
+							title: s.about.noLicenses,
 						}}
 					>
 						{(data) => (
 							<View className='gap-3'>
-								<Text className='text-meta'>
-									Toca una licencia para ver qué permite y qué obras la usan.
-								</Text>
+								<Text className='text-meta'>{s.about.tapLicense}</Text>
 
-								{groupByLicense(data, cardName).map((group) => (
+								{groupByLicense(
+									data,
+									(section) => cardName(section) ?? s.pack.hiddenCard,
+								).map((group) => (
 									<ListCard
 										key={group.key}
 										icon={LicenseIcon}
 										title={group.license.short_name}
-										description={`${group.license.name} · ${
-											group.uses.length === 1
-												? '1 obra'
-												: `${group.uses.length} obras`
-										}`}
+										description={`${group.license.name} · ${s.about.works(
+											group.uses.length,
+										)}`}
 										onPress={() => setOpen(group)}
 									/>
 								))}
@@ -97,8 +98,8 @@ export default function LicensesScreen() {
 				) : (
 					<EmptyState
 						icon={SourceCodeIcon}
-						title='Próximamente'
-						message='Aquí verás las licencias de las librerías de código abierto que usa la app.'
+						title={s.common.comingSoon}
+						message={s.about.softwareSoon}
 					/>
 				)}
 			</ScrollView>

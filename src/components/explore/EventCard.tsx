@@ -1,4 +1,5 @@
 import { ArrowRight01Icon } from '@hugeicons/core-free-icons'
+import { useStrings } from '@/hooks/useStrings'
 import { Badge } from '@/components/ui/Badge'
 import { Icon } from '@/components/ui/Icon'
 import { Image, Pressable, Text, View } from 'react-native'
@@ -14,6 +15,7 @@ type EventCardProps = {
 }
 
 export function EventCard({ event, isLast, onPress }: EventCardProps) {
+	const s = useStrings()
 	const imageUrl = getEventImageUrl(event.image)
 
 	return (
@@ -36,7 +38,7 @@ export function EventCard({ event, isLast, onPress }: EventCardProps) {
 						<View className='absolute bottom-0 left-0 right-0 h-[56%] bg-bosque' />
 
 						<Badge
-							label={(event.type || 'Educativo').toUpperCase()}
+							label={(event.type || s.explore.defaultEventType).toUpperCase()}
 							tone='success'
 							className='absolute left-3 top-3'
 						/>
@@ -61,19 +63,19 @@ export function EventCard({ event, isLast, onPress }: EventCardProps) {
 										className='font-sans-bold text-[13px] text-blanco'
 										numberOfLines={1}
 									>
-										{formatEventDate(event.start_at)}
+										{formatEventDate(s, event.start_at)}
 									</Text>
 
 									<Text className='mx-2 font-sans-x text-lima'>•</Text>
 
 									<Text className='font-sans-bold text-[13px] text-blanco'>
-										{formatEventTime(event.start_at)}
+										{formatEventTime(s, event.start_at)}
 									</Text>
 								</View>
 
 								<Pressable
 									accessibilityRole='button'
-									accessibilityLabel={`Ver evento ${event.name}`}
+									accessibilityLabel={s.explore.seeEvent(event.name)}
 									onPress={onPress}
 									className='h-10 w-10 items-center justify-center rounded-full bg-lima active:opacity-80'
 								>

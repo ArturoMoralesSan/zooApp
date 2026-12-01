@@ -11,6 +11,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ActivityIndicator, BackHandler, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
+import { useStrings } from '@/hooks/useStrings'
 import { ArCameraControls } from '@/components/ar/ArCameraControls'
 import { CameraGrid } from '@/components/ar/CameraGrid'
 import { CameraLabel } from '@/components/ar/CameraLabel'
@@ -48,6 +49,7 @@ const LIMITS = {
 // model, which the visitor drags, pinches and twists into place. Opened
 // from the card view or from AR (`from`), and goes back there.
 export default function SelfieScreen() {
+	const s = useStrings()
 	const { id, mode, from } = useLocalSearchParams<{
 		id: string
 		mode?: string
@@ -189,37 +191,29 @@ export default function SelfieScreen() {
 		availability === 'checking' || (canSelfie && model.loading) ? (
 			<CameraNotice
 				message={
-					model.downloading ? 'Descargando el animal…' : `Cargando a ${name}…`
+					model.downloading ? s.ar.downloading : s.ar.loadingAnimal(name)
 				}
 			>
 				<ActivityIndicator color={colors.lima} />
 			</CameraNotice>
 		) : availability === 'unsupported' ? (
-			<CameraNotice message='Tu teléfono no es compatible con la selfie en AR.' />
+			<CameraNotice message={s.ar.selfieUnsupported} />
 		) : availability === 'no-camera' ? (
-			<CameraNotice message='Sin permiso de cámara. Actívalo en los ajustes del teléfono para tomarte una selfie.' />
+			<CameraNotice message={s.ar.selfieNoCamera} />
 		) : !modelUrl ? (
-			<CameraNotice
-				icon={CubeIcon}
-				message='Esta tarjeta aún no tiene modelo 3D.'
-			/>
+			<CameraNotice icon={CubeIcon} message={s.ar.noModel} />
 		) : exiting ? (
-			<CameraNotice message='Cerrando la cámara…'>
+			<CameraNotice message={s.ar.closingCamera}>
 				<ActivityIndicator color={colors.lima} />
 			</CameraNotice>
 		) : status === 'loading' ? (
-			<CameraNotice message={`Cargando a ${name}…`}>
+			<CameraNotice message={s.ar.loadingAnimal(name)}>
 				<ActivityIndicator color={colors.lima} />
 			</CameraNotice>
 		) : status === 'error' ? (
-			<CameraNotice
-				message={`No pudimos cargar a ${name}. Vuelve e inténtalo de nuevo.`}
-			/>
+			<CameraNotice message={s.ar.loadFailedBack(name)} />
 		) : transform === START && !tapped ? (
-			<CameraNotice
-				icon={Touch01Icon}
-				message={`Arrastra a ${name} para moverlo, pellizca para cambiar su tamaño y gira con dos dedos. Tócalo para animarlo.`}
-			/>
+			<CameraNotice icon={Touch01Icon} message={s.ar.selfieHint(name)} />
 		) : null
 
 	return (
@@ -241,7 +235,7 @@ export default function SelfieScreen() {
 			{ready && (
 				<View
 					className='absolute inset-0'
-					accessibilityHint='Arrastra para mover al animal, pellizca para cambiar su tamaño y tócalo para animarlo'
+					accessibilityHint={s.ar.selfieGestures}
 					{...panHandlers}
 				/>
 			)}
@@ -267,7 +261,7 @@ export default function SelfieScreen() {
 						<View pointerEvents='none' className='absolute inset-x-12'>
 							<CameraLabel
 								icon={CameraSmile01Icon}
-								label={`Selfie con ${name}`}
+								label={s.ar.selfieWith(name)}
 							/>
 						</View>
 					</View>
@@ -281,14 +275,14 @@ export default function SelfieScreen() {
 					<ArCameraControls
 						left={{
 							icon: GridIcon,
-							label: grid ? 'Ocultar cuadrícula' : 'Mostrar cuadrícula',
+							label: grid ? s.ar.hideGrid : s.ar.showGrid,
 							onPress: () => setGrid((value) => !value),
 							tone: grid ? 'lima' : 'white',
 						}}
 						onShutter={() => void takePhoto()}
 						right={{
 							icon: Camera01Icon,
-							label: 'Ver en AR',
+							label: s.ar.viewInAr,
 							onPress: openAr,
 							tone: 'white',
 						}}
@@ -308,8 +302,8 @@ export default function SelfieScreen() {
 			<Toast
 				visible={failed}
 				type='error'
-				title='No se pudo tomar la foto'
-				message='Inténtalo de nuevo. Si sigue fallando, vuelve a abrir la cámara.'
+				title={s.ar.photoFailedTitle}
+				message={s.ar.photoFailedMessage}
 				onHide={() => setFailed(false)}
 			/>
 		</View>

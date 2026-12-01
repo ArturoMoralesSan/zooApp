@@ -1,5 +1,6 @@
 import { Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useStrings } from '@/hooks/useStrings'
 
 type LocationBadgeProps = {
 	locationAccuracy: number | null
@@ -7,6 +8,7 @@ type LocationBadgeProps = {
 
 // Sits 12px under MapHeaderCard.
 export function LocationBadge({ locationAccuracy }: LocationBadgeProps) {
+	const s = useStrings()
 	const insets = useSafeAreaInsets()
 
 	return (
@@ -19,12 +21,12 @@ export function LocationBadge({ locationAccuracy }: LocationBadgeProps) {
 
 			<View>
 				<Text className='font-sans-bold text-[12px] text-tinta'>
-					Tu ubicación
+					{s.map.yourLocation}
 				</Text>
 
 				{locationAccuracy !== null && (
 					<Text className='text-meta mt-px'>
-						Precisión ±{Math.round(locationAccuracy)}m
+						{s.map.accuracy(Math.round(locationAccuracy))}
 					</Text>
 				)}
 			</View>

@@ -2,6 +2,7 @@ import { Cancel01Icon } from '@hugeicons/core-free-icons'
 import { Fragment, useState } from 'react'
 import { Linking, ScrollView, Text, View } from 'react-native'
 
+import { useStrings } from '@/hooks/useStrings'
 import { BottomSheet } from '@/components/ui/BottomSheet'
 import { Divider } from '@/components/ui/Divider'
 import { IconButton } from '@/components/ui/IconButton'
@@ -15,6 +16,7 @@ type LicenseSheetProps = {
 
 // A licence in plain words, its official text and the works that use it.
 export function LicenseSheet({ group: next, onClose }: LicenseSheetProps) {
+	const s = useStrings()
 	// The last licence stays while the sheet slides out.
 	const [group, setGroup] = useState(next)
 	if (next && next !== group) setGroup(next)
@@ -34,26 +36,24 @@ export function LicenseSheet({ group: next, onClose }: LicenseSheetProps) {
 						<IconButton
 							icon={Cancel01Icon}
 							onPress={onClose}
-							accessibilityLabel='Cerrar'
+							accessibilityLabel={s.common.close}
 						/>
 					</View>
 
 					<ScrollView showsVerticalScrollIndicator={false} className='mt-4'>
 						<Text className='text-body text-tinta'>
-							{licenseSummary(group.license)}
+							{licenseSummary(s, group.license)}
 						</Text>
 
 						{url && (
 							<TextLink
-								label='Leer la licencia completa'
+								label={s.about.readLicense}
 								onPress={() => void Linking.openURL(url)}
 							/>
 						)}
 
 						<Text className='text-overline mb-2 mt-4'>
-							{group.uses.length === 1
-								? '1 obra con esta licencia'
-								: `${group.uses.length} obras con esta licencia`}
+							{s.about.worksWithLicense(group.uses.length)}
 						</Text>
 
 						{group.uses.map(({ credit, cardName }, index) => (

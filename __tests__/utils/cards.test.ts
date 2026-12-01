@@ -1,5 +1,7 @@
 import { describe, expect, test } from '@jest/globals'
 
+import { es as s } from '@/i18n/es'
+
 import type { Rarity } from '@/types/cards'
 import {
 	cardSubtitle,
@@ -18,12 +20,12 @@ describe('rarity', () => {
 		['epica', 'Épica'],
 		['edicion_especial', 'Especial'],
 	])('%s → %s', (rarity, label) => {
-		expect(rarityLabel(rarity)).toBe(label)
+		expect(rarityLabel(s, rarity)).toBe(label)
 	})
 
 	test('the subtitle adds the category when there is one', () => {
-		expect(cardSubtitle('rara', 'Mamíferos')).toBe('Rara · Mamíferos')
-		expect(cardSubtitle('rara', null)).toBe('Rara')
+		expect(cardSubtitle(s, 'rara', 'Mamíferos')).toBe('Rara · Mamíferos')
+		expect(cardSubtitle(s, 'rara', null)).toBe('Rara')
 	})
 })
 
@@ -48,7 +50,7 @@ describe('isLocked', () => {
 describe('formatUnlockTime', () => {
 	test("is the date and time in the zoo's time zone", () => {
 		// 18:30 UTC is 12:30 in Durango (UTC-6).
-		expect(normalizeSpaces(formatUnlockTime('2026-11-05T18:30:00Z'))).toBe(
+		expect(normalizeSpaces(formatUnlockTime(s, '2026-11-05T18:30:00Z'))).toBe(
 			'5 de noviembre, 12:30 p.m.',
 		)
 	})

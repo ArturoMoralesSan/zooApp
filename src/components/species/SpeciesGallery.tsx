@@ -1,3 +1,4 @@
+import { useStrings } from '@/hooks/useStrings'
 import { SectionTitle } from '@/components/ui/SectionTitle'
 import type { SpeciesDetail, SpeciesImage } from '@/types/species'
 import { focalPosition } from '@/utils/focalPosition'
@@ -17,9 +18,10 @@ export function SpeciesGallery({
 	species,
 	onOpenImage,
 }: SpeciesGalleryProps) {
+	const s = useStrings()
 	return (
 		<View className='mt-7'>
-			<SectionTitle title='Galería' className='' />
+			<SectionTitle title={s.species.gallery} className='' />
 
 			<ScrollView
 				horizontal
@@ -40,7 +42,7 @@ export function SpeciesGallery({
 							onPress={() => onOpenImage(image)}
 							className='h-full w-full active:opacity-[0.88]'
 							accessibilityRole='imagebutton'
-							accessibilityLabel={`Ver foto de ${species.common_name}`}
+							accessibilityLabel={s.species.seePhoto(species.common_name)}
 						>
 							<Image
 								source={{ uri: image.url }}

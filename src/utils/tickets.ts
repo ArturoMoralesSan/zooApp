@@ -1,9 +1,10 @@
+import type { Strings } from '@/i18n'
 import type { BadgeTone } from '@/components/ui/Badge'
 import type { Purchase, Ticket } from '@/types/tickets'
 
-export const getTicketStatus = (ticket?: Ticket) => {
+export const getTicketStatus = (s: Strings, ticket?: Ticket) => {
 	if (!ticket) {
-		return 'Sin estado'
+		return s.tickets.status.none
 	}
 
 	const status = String(ticket.status ?? '').toLowerCase()
@@ -11,27 +12,27 @@ export const getTicketStatus = (ticket?: Ticket) => {
 	switch (status) {
 		case 'active':
 		case 'activo':
-			return 'Activa'
+			return s.tickets.status.active
 		case 'used':
 		case 'usado':
-			return 'Usada'
+			return s.tickets.status.used
 		case 'expired':
 		case 'expirado':
-			return 'Expirada'
+			return s.tickets.status.expired
 		case 'cancelled':
 		case 'canceled':
 		case 'cancelado':
-			return 'Cancelada'
+			return s.tickets.status.cancelled
 		default:
-			return ticket.status ?? 'Sin estado'
+			return ticket.status ?? s.tickets.status.none
 	}
 }
 
-export const getTicketSummary = (purchase: Purchase) => {
+export const getTicketSummary = (s: Strings, purchase: Purchase) => {
 	const quantities = new Map<string, number>()
 
 	for (const ticket of purchase.tickets) {
-		const name = ticket.ticket_type?.name ?? 'Entrada'
+		const name = ticket.ticket_type?.name ?? s.tickets.defaultType
 
 		quantities.set(name, (quantities.get(name) ?? 0) + 1)
 	}

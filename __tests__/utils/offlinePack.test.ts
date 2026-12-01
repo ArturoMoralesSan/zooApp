@@ -1,5 +1,7 @@
 import { describe, expect, test } from '@jest/globals'
 
+import { es as s } from '@/i18n/es'
+
 import type {
 	PackFileState,
 	PackFileStatus,
@@ -106,7 +108,7 @@ describe('getPackSummary', () => {
 			true,
 		],
 	])('%s: "%s"', (kind, current, text, highlighted) => {
-		expect(getPackSummary(current)).toMatchObject({
+		expect(getPackSummary(s, current)).toMatchObject({
 			kind,
 			text,
 			highlighted,
@@ -121,18 +123,18 @@ describe('fileStateInfo', () => {
 		['error', 'Error · se reintentará', 'text-error'],
 		['noSpace', 'Sin espacio', 'text-error'],
 	])('%s → "%s"', (state, label, text) => {
-		expect(fileStateInfo(file(state), false)).toMatchObject({ label, text })
+		expect(fileStateInfo(s, file(state), false)).toMatchObject({ label, text })
 	})
 
 	test('a file in progress shows its percentage', () => {
 		expect(
-			fileStateInfo(file('downloading', { progress: 0.5 }), true).label,
+			fileStateInfo(s, file('downloading', { progress: 0.5 }), true).label,
 		).toBe('Descargando 50 %')
 	})
 
 	test('a queued file is "En cola" only while downloads run', () => {
-		expect(fileStateInfo(file('queued'), true).label).toBe('En cola')
-		expect(fileStateInfo(file('queued'), false).label).toBe('Pendiente')
+		expect(fileStateInfo(s, file('queued'), true).label).toBe('En cola')
+		expect(fileStateInfo(s, file('queued'), false).label).toBe('Pendiente')
 	})
 })
 
@@ -140,29 +142,29 @@ describe('cardPackState', () => {
 	test('a download in progress counts the files done', () => {
 		const files = [file('done'), file('downloading'), file('queued')]
 
-		expect(cardPackState(files, true).label).toBe('Descargando 2 de 3')
+		expect(cardPackState(s, files, true).label).toBe('Descargando 2 de 3')
 	})
 
 	test('problems come before updates and queued files', () => {
-		expect(cardPackState([file('update'), file('error')], true).label).toBe(
+		expect(cardPackState(s, [file('update'), file('error')], true).label).toBe(
 			'Error · se reintentará',
 		)
-		expect(cardPackState([file('queued'), file('noSpace')], true).label).toBe(
-			'Sin espacio',
-		)
+		expect(
+			cardPackState(s, [file('queued'), file('noSpace')], true).label,
+		).toBe('Sin espacio')
 	})
 
 	test('updates are counted', () => {
-		expect(cardPackState([file('update'), file('update')], true).label).toBe(
+		expect(cardPackState(s, [file('update'), file('update')], true).label).toBe(
 			'2 actualizaciones',
 		)
 	})
 
 	test('queued, then ready', () => {
-		expect(cardPackState([file('done'), file('queued')], false).label).toBe(
+		expect(cardPackState(s, [file('done'), file('queued')], false).label).toBe(
 			'Pendiente',
 		)
-		expect(cardPackState([file('done'), file('done')], false).label).toBe(
+		expect(cardPackState(s, [file('done'), file('done')], false).label).toBe(
 			'Listo',
 		)
 	})
@@ -192,18 +194,18 @@ describe('syncFeedback', () => {
 		],
 		[{ kind: 'downloaded', count: 2, failed: 0 }, 'success', 'Paquete listo'],
 	])('%j → %s "%s"', (result, type, title) => {
-		expect(syncFeedback(result)).toMatchObject({ type, title })
+		expect(syncFeedback(s, result)).toMatchObject({ type, title })
 	})
 
 	test('says how many files were downloaded', () => {
 		expect(
-			syncFeedback({ kind: 'downloaded', count: 1, failed: 0 })?.message,
+			syncFeedback(s, { kind: 'downloaded', count: 1, failed: 0 })?.message,
 		).toBe('Se descargó 1 archivo.')
 		expect(
-			syncFeedback({ kind: 'downloaded', count: 3, failed: 0 })?.message,
+			syncFeedback(s, { kind: 'downloaded', count: 3, failed: 0 })?.message,
 		).toBe('Se descargaron 3 archivos.')
 		expect(
-			syncFeedback({ kind: 'downloaded', count: 0, failed: 0 })?.message,
+			syncFeedback(s, { kind: 'downloaded', count: 0, failed: 0 })?.message,
 		).toBe('No hay actualizaciones nuevas.')
 	})
 
@@ -211,7 +213,7 @@ describe('syncFeedback', () => {
 	test.each<SyncResult>([{ kind: 'offline' }, { kind: 'stopped' }])(
 		'%j → nothing',
 		(result) => {
-			expect(syncFeedback(result)).toBeNull()
+			expect(syncFeedback(s, result)).toBeNull()
 		},
 	)
 })

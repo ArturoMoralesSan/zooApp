@@ -6,8 +6,6 @@ import type { CreditsSection } from '@/types/credits'
 import { useCards } from './useCards'
 import { useQuery } from './useQuery'
 
-export const HIDDEN_CARD_NAME = 'Tarjeta por descubrir'
-
 export function useCredits() {
 	return useQuery(creditsKeys.list, getCredits)
 }
@@ -15,6 +13,7 @@ export function useCredits() {
 // The credits list every active card, won or not. The collection keeps the
 // ones not won hidden, so their names are too (their credits still show:
 // the licences ask for them). Until the user's cards load, all are hidden.
+// The name, or null while the card is hidden.
 export function useCreditCardName() {
 	const cards = useCards()
 
@@ -30,7 +29,7 @@ export function useCreditCardName() {
 
 	return useCallback(
 		(section: CreditsSection) =>
-			won.has(section.card.id) ? section.card.name : HIDDEN_CARD_NAME,
+			won.has(section.card.id) ? section.card.name : null,
 		[won],
 	)
 }

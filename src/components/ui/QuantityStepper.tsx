@@ -1,5 +1,6 @@
 import { FocusRing, useFocusRing } from '@/components/ui/FocusRing'
 import { Icon } from '@/components/ui/Icon'
+import { useStrings } from '@/hooks/useStrings'
 import colors from '@/theme/colors'
 import { Add01Icon, MinusSignIcon } from '@hugeicons/core-free-icons'
 import type { IconSvgElement } from '@hugeicons/react-native'
@@ -72,6 +73,8 @@ export function QuantityStepper({
 	max = Number.POSITIVE_INFINITY,
 	itemLabel,
 }: QuantityStepperProps) {
+	const s = useStrings()
+
 	return (
 		<View className='shrink-0 flex-row items-center gap-2'>
 			<StepButton
@@ -79,12 +82,12 @@ export function QuantityStepper({
 				variant='outline'
 				disabled={value <= min}
 				onPress={() => onChange(value - 1)}
-				accessibilityLabel={`Restar ${itemLabel}`}
+				accessibilityLabel={s.common.stepperRemove(itemLabel)}
 			/>
 
 			<Text
 				className='min-w-8 text-center font-display text-[20px] text-tinta'
-				accessibilityLabel={`${value} ${itemLabel}`}
+				accessibilityLabel={s.common.stepperValue(value, itemLabel)}
 			>
 				{value}
 			</Text>
@@ -94,7 +97,7 @@ export function QuantityStepper({
 				variant='solid'
 				disabled={value >= max}
 				onPress={() => onChange(value + 1)}
-				accessibilityLabel={`Agregar ${itemLabel}`}
+				accessibilityLabel={s.common.stepperAdd(itemLabel)}
 			/>
 		</View>
 	)

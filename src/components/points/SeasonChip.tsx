@@ -1,6 +1,7 @@
 import { ArrowRight01Icon } from '@hugeicons/core-free-icons'
 import { Pressable, Text, View } from 'react-native'
 
+import { useStrings } from '@/hooks/useStrings'
 import { FocusRing, useFocusRing } from '@/components/ui/FocusRing'
 import { Icon } from '@/components/ui/Icon'
 import type { SeasonColor } from '@/types/points'
@@ -24,6 +25,7 @@ export function SeasonChip({
 	onPress,
 	className = '',
 }: SeasonChipProps) {
+	const s = useStrings()
 	const { focused, focusProps } = useFocusRing()
 	const tones = seasonTones(color)
 
@@ -34,7 +36,7 @@ export function SeasonChip({
 				// 32px chip, 40px touch target.
 				hitSlop={4}
 				accessibilityRole='button'
-				accessibilityLabel={`Temporada de puntos: ${asSentence(title)} Ver cambios`}
+				accessibilityLabel={`${s.points.seasonLabel(asSentence(title))} ${s.points.seeChanges}`}
 				{...focusProps}
 				className={`h-8 max-w-full flex-row items-center gap-1.5 rounded-full px-3 active:opacity-80 ${focused ? 'border-2 border-bosque' : ''}`}
 				style={{ backgroundColor: tones.soft }}

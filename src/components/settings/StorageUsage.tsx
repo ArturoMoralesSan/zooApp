@@ -1,6 +1,7 @@
 import { HardDriveIcon } from '@hugeicons/core-free-icons'
 import { Text, View } from 'react-native'
 
+import { useStrings } from '@/hooks/useStrings'
 import { Card } from '@/components/ui/Card'
 import { IconBox } from '@/components/ui/IconBox'
 import type { StorageCategory } from '@/types/settings'
@@ -26,6 +27,7 @@ export function StorageUsage({
 	freeBytes,
 	className = '',
 }: StorageUsageProps) {
+	const s = useStrings()
 	const used = categories.reduce((sum, category) => sum + category.bytes, 0)
 	const shown = categories.filter((category) => category.bytes > 0)
 
@@ -36,16 +38,16 @@ export function StorageUsage({
 
 				<View style={{ flex: 1, minWidth: 0 }}>
 					<Text className='text-h3 text-tinta'>
-						ZooApp usa {formatBytes(used)}
+						{s.settings.appUses(formatBytes(used))}
 					</Text>
 					<Text className='text-meta mt-1'>
-						{formatBytes(freeBytes)} libres en tu teléfono
+						{s.settings.freeOnPhone(formatBytes(freeBytes))}
 					</Text>
 				</View>
 			</View>
 
 			<View
-				accessibilityLabel={`Espacio usado: ${formatBytes(used)}`}
+				accessibilityLabel={s.settings.spaceUsed(formatBytes(used))}
 				className='mt-4 h-3 flex-row gap-0.5 overflow-hidden rounded-full bg-card-border'
 			>
 				{shown.map((category) => (
@@ -64,7 +66,7 @@ export function StorageUsage({
 							className={`h-2.5 w-2.5 rounded-full ${SEGMENT[category.key]}`}
 						/>
 						<Text className='text-meta' style={{ flex: 1 }}>
-							{category.label}
+							{s.settings.categories[category.key]}
 						</Text>
 						<Text className='text-meta text-tinta'>
 							{formatBytes(category.bytes)}

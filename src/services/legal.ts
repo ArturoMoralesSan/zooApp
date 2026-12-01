@@ -2,6 +2,7 @@ import * as WebBrowser from 'expo-web-browser'
 import { Linking } from 'react-native'
 
 import { checkOffline } from '@/hooks/useNetworkStatus'
+import { getStrings } from '@/i18n'
 import { notifyOffline } from '@/services/offline-notice'
 import colors from '@/theme/colors'
 
@@ -11,13 +12,9 @@ import colors from '@/theme/colors'
 const LEGAL_PAGES = {
 	privacy: {
 		url: 'https://landing.zooappdurango.digital/privacidad.html',
-		offlineMessage:
-			'Conéctate a internet para consultar el aviso de privacidad.',
 	},
 	terms: {
 		url: 'https://landing.zooappdurango.digital/terminos.html',
-		offlineMessage:
-			'Conéctate a internet para consultar los términos y condiciones.',
 	},
 } as const
 
@@ -26,10 +23,10 @@ export type LegalPage = keyof typeof LEGAL_PAGES
 // Opens the page in a Custom Tab over the app, so Back returns to the screen
 // that opened it.
 export async function openLegalPage(page: LegalPage) {
-	const { url, offlineMessage } = LEGAL_PAGES[page]
+	const { url } = LEGAL_PAGES[page]
 
 	if (await checkOffline()) {
-		notifyOffline(offlineMessage)
+		notifyOffline(getStrings().common.legalOffline[page])
 		return
 	}
 
