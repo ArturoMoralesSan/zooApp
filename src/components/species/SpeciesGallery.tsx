@@ -1,6 +1,8 @@
 import { SectionTitle } from '@/components/ui/SectionTitle'
 import type { SpeciesDetail, SpeciesImage } from '@/types/species'
-import { Dimensions, Image, Pressable, ScrollView, View } from 'react-native'
+import { focalPosition } from '@/utils/focalPosition'
+import { Image } from 'expo-image'
+import { Dimensions, Pressable, ScrollView, View } from 'react-native'
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window')
 
@@ -42,8 +44,10 @@ export function SpeciesGallery({
 						>
 							<Image
 								source={{ uri: image.url }}
-								className='h-full w-full'
-								resizeMode='cover'
+								contentFit='cover'
+								contentPosition={focalPosition(image.focal_x, image.focal_y)}
+								accessibilityIgnoresInvertColors
+								style={{ width: '100%', height: '100%' }}
 								accessibilityLabel={image.alt_text || species.common_name}
 							/>
 						</Pressable>
