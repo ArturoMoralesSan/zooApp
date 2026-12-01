@@ -5,6 +5,7 @@ import { RefreshControl, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { CollectionProgressCard } from '@/components/mizoo/CollectionProgressCard'
+import { EarnPointsCard } from '@/components/mizoo/EarnPointsCard'
 import { LevelCard } from '@/components/mizoo/LevelCard'
 import { SeeMoreTile } from '@/components/mizoo/SeeMoreTile'
 import { SpeciesOfTheDayCard } from '@/components/mizoo/SpeciesOfTheDayCard'
@@ -226,6 +227,17 @@ export default function MiZoo() {
 							</>
 						)}
 					</QueryView>
+				</View>
+
+				{/* CÓMO GANAR PUNTOS */}
+				<View className='mt-6'>
+					<SectionTitle title='Cómo ganar puntos' />
+
+					<EarnPointsCard
+						onOpenSeason={
+							season.data ? () => router.push('/points/season') : undefined
+						}
+					/>
 				</View>
 			</ScrollView>
 		</ScreenBackground>
