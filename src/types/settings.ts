@@ -17,7 +17,7 @@ export type AnimalView = 'ar' | '360'
 
 // What the 3D views may spend: live shadow, the 360° scenario… 'custom'
 // picks each effect (GraphicsEffects).
-export type GraphicsQuality = 'auto' | 'high' | 'saver' | 'custom'
+export type GraphicsQuality = 'auto' | 'high' | 'medium' | 'saver' | 'custom'
 
 // Each effect the 3D views can turn off. The selfie ignores them.
 export type GraphicsEffects = {

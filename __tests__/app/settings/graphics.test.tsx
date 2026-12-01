@@ -32,9 +32,19 @@ const scenario = () =>
 test('a level fills the switches, and touching one makes it Personalizada', async () => {
 	await renderWithProviders(<GraphicsSettingsScreen />)
 
-	// Automática on this phone shows what Alta turns on.
+	// Automática on this phone says it's Alta and shows what Alta turns on.
 	expect(option('Automática')).toBeChecked()
+	expect(option('Automática')).toHaveAccessibleName(/En este: Alta\./)
 	expect(scenario()).toBeChecked()
+
+	// Media keeps the savanna and drops only the AR live shadow.
+	await fireEvent.press(option('Media'))
+
+	expect(option('Media')).toBeChecked()
+	expect(scenario()).toBeChecked()
+	expect(
+		screen.getAllByRole('switch', { name: 'Sombra en el suelo' })[0],
+	).not.toBeChecked()
 
 	await fireEvent.press(option('Ahorro'))
 
