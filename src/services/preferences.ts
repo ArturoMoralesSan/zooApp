@@ -24,6 +24,7 @@ const ANIMAL_VIEWS: readonly AnimalView[] = ['ar', '360']
 const GRAPHICS_LEVELS: readonly GraphicsQuality[] = [
 	'auto',
 	'high',
+	'medium',
 	'saver',
 	'custom',
 ]

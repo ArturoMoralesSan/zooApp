@@ -15,6 +15,7 @@ import { useGraphicsQuality } from '@/hooks/useGraphicsQuality'
 import { useScrolled } from '@/hooks/useScrolled'
 import type { GraphicsEffects } from '@/types/settings'
 import {
+	autoGraphicsLevel,
 	graphicsOptions,
 	graphicsLoad,
 	resolveGraphics,
@@ -37,6 +38,14 @@ export default function GraphicsSettingsScreen() {
 	const { quality, custom, setQuality, setCustom } = useGraphicsQuality()
 	const effects =
 		quality && custom ? resolveGraphics(quality, custom, DEVICE) : null
+
+	// Automática says which level this phone gets.
+	const autoLabel = s.settings.graphicsLevels[autoGraphicsLevel(DEVICE)].label
+	const options = graphicsOptions(s).map((option) =>
+		option.value === 'auto'
+			? { ...option, description: s.settings.graphicsAutoPicks(autoLabel) }
+			: option,
+	)
 
 	const set = (key: keyof GraphicsEffects) => (value: boolean) => {
 		if (effects) setCustom({ ...effects, [key]: value })
@@ -68,7 +77,7 @@ export default function GraphicsSettingsScreen() {
 				{effects && (
 					<>
 						<View accessibilityRole='radiogroup' className='gap-3'>
-							{graphicsOptions(s).map((option) => (
+							{options.map((option) => (
 								<SettingOptionCard
 									key={option.value}
 									option={option}

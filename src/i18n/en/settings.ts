@@ -70,6 +70,11 @@ export const settings: Strings['settings'] = {
 			label: 'High',
 			description: 'Real-time shadows and the full savanna in the 360° view.',
 		},
+		medium: {
+			label: 'Medium',
+			description:
+				'The savanna and its shadow in the 360° view, no real-time shadow in AR: the camera opens without stuttering.',
+		},
 		saver: {
 			label: 'Saver',
 			description:
@@ -77,6 +82,7 @@ export const settings: Strings['settings'] = {
 		},
 		custom: { label: 'Custom', description: 'Choose each effect below.' },
 	},
+	graphicsAutoPicks: (level) => `Adjusts to your phone. On this one: ${level}.`,
 	storage: 'Storage',
 	spaceAndDownloads: 'Space and downloads',
 	inUse: (size) => `${size} in use`,

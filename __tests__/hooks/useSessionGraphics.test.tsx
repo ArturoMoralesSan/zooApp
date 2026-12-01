@@ -6,7 +6,7 @@ import { useSessionGraphics } from '@/hooks/useSessionGraphics'
 import { setGraphicsQuality } from '@/services/preferences'
 import { GRAPHICS_PRESETS } from '@/utils/settings'
 
-// A phone that reports 3.4 GB (sold as 4): 'auto' is Alta.
+// A phone that reports 3.4 GB (sold as 4): 'auto' is Media.
 jest.mock('expo-device', () => ({
 	totalMemory: 3.4 * 1024 ** 3,
 }))
@@ -16,12 +16,12 @@ test('resolves the level once and keeps it for the session', async () => {
 
 	const { result, rerender } = await renderHook(() => useSessionGraphics())
 
-	await waitFor(() => expect(result.current).toEqual(GRAPHICS_PRESETS.high))
+	await waitFor(() => expect(result.current).toEqual(GRAPHICS_PRESETS.medium))
 
 	// A change saved now applies to the next session, not this one.
 	await act(async () => setGraphicsQuality('saver'))
 	await rerender({})
-	expect(result.current).toEqual(GRAPHICS_PRESETS.high)
+	expect(result.current).toEqual(GRAPHICS_PRESETS.medium)
 
 	const next = await renderHook(() => useSessionGraphics())
 
