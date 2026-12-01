@@ -71,42 +71,17 @@ test('the placement choice is saved and read back next time', async () => {
 	).toBeTruthy()
 })
 
-test('cards open in AR until 360° is chosen, which is saved', async () => {
+test('the view row sums up cards and duels and opens its screen', async () => {
+	await SecureStore.setItemAsync('zooapp_pref_duel_view', 'ar')
 	await renderWithProviders(<SettingsScreen />)
 
 	await fireEvent.press(
 		await screen.findByLabelText(
-			'Vista de las tarjetas, Realidad aumentada (AR)',
+			'Vista de los animales, Tarjetas: AR · Duelos: AR',
 		),
 	)
-	await fireEvent.press(await screen.findByLabelText(/^Vista 360°\./))
 
-	expect(
-		await screen.findByLabelText('Vista de las tarjetas, Vista 360°'),
-	).toBeTruthy()
-	expect(await SecureStore.getItemAsync('zooapp_pref_animal_view')).toBe('360')
-	// Duels keep their own choice.
-	expect(screen.getByLabelText('Vista de los duelos, Vista 360°')).toBeTruthy()
-	expect(await SecureStore.getItemAsync('zooapp_pref_duel_view')).toBeNull()
-})
-
-test('duels open in 360° until AR is chosen, which is saved', async () => {
-	await renderWithProviders(<SettingsScreen />)
-
-	await fireEvent.press(
-		await screen.findByLabelText('Vista de los duelos, Vista 360°'),
-	)
-	await fireEvent.press(
-		await screen.findByLabelText(/^Realidad aumentada \(AR\)\./),
-	)
-
-	expect(
-		await screen.findByLabelText(
-			'Vista de los duelos, Realidad aumentada (AR)',
-		),
-	).toBeTruthy()
-	expect(await SecureStore.getItemAsync('zooapp_pref_duel_view')).toBe('ar')
-	expect(await SecureStore.getItemAsync('zooapp_pref_animal_view')).toBeNull()
+	expect(routerSpies.push).toHaveBeenCalledWith('/settings/view')
 })
 
 test('the graphics row shows the saved level and opens its screen', async () => {
