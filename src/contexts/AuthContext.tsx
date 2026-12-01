@@ -7,6 +7,7 @@ import { resetPackUser } from '@/services/packSync'
 import type { RegisterData } from '@/types/auth'
 
 import {
+	deleteAccount as authDeleteAccount,
 	login as authLogin,
 	logout as authLogout,
 	register as authRegister,
@@ -27,6 +28,7 @@ type AuthContextType = {
 	login: (data: LoginData) => Promise<User>
 	register: (data: RegisterData) => Promise<User>
 	logout: () => Promise<void>
+	deleteAccount: (password: string) => Promise<void>
 	refreshUser: () => Promise<User | null>
 }
 
@@ -67,18 +69,29 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
 	const refreshUser = async () => (await refresh()) ?? null
 
+	const clearLocalData = async () => {
+		try {
+			// The user's decrypted cards go; the shared encrypted pack stays.
+			await resetPackUser()
+		} finally {
+			// Even if that failed: the next account must not see this one's data.
+			await clearCache()
+		}
+	}
+
 	const logout = async () => {
 		try {
 			await authLogout()
 		} finally {
-			try {
-				// The user's decrypted cards go; the shared encrypted pack stays.
-				await resetPackUser()
-			} finally {
-				// Even if that failed: the next account must not see this one's data.
-				await clearCache()
-			}
+			await clearLocalData()
 		}
+	}
+
+	// Only after the server deleted the account: a refused password keeps
+	// the session and everything on the phone.
+	const deleteAccount = async (password: string) => {
+		await authDeleteAccount(password)
+		await clearLocalData()
 	}
 
 	const value: AuthContextType = {
@@ -91,6 +104,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 		login,
 		register,
 		logout,
+		deleteAccount,
 		refreshUser,
 	}
 

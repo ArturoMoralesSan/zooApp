@@ -84,6 +84,17 @@ export async function logout(): Promise<void> {
 	}
 }
 
+// Permanent and immediate: the server revokes the token, so it goes from
+// the phone too. 422 wrong password, 403 staff account, 429 too many tries.
+export async function deleteAccount(password: string): Promise<void> {
+	await api<void>('/account', {
+		method: 'DELETE',
+		body: JSON.stringify({ password }),
+	})
+
+	await removeToken()
+}
+
 export async function isAuthenticated(): Promise<boolean> {
 	const token = await getToken()
 
