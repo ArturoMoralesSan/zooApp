@@ -1,6 +1,6 @@
+import { Image } from 'expo-image'
 import { useState } from 'react'
 import {
-	Image,
 	type LayoutChangeEvent,
 	type NativeScrollEvent,
 	type NativeSyntheticEvent,
@@ -139,7 +139,7 @@ function CarouselItem({
 		}
 	})
 
-	const { uri: image } = useCardFace(card)
+	const { uri: image, position: imagePosition } = useCardFace(card)
 
 	return (
 		<Animated.View
@@ -161,12 +161,16 @@ function CarouselItem({
 				className='h-full w-full'
 			>
 				{image ? (
-					<Image
-						source={{ uri: image }}
-						resizeMode='cover'
-						accessibilityIgnoresInvertColors
-						className='h-full w-full rounded-xl bg-hoja'
-					/>
+					// expo-image takes no className: the wrapper rounds it.
+					<View className='h-full w-full overflow-hidden rounded-xl bg-hoja'>
+						<Image
+							source={{ uri: image }}
+							contentFit='cover'
+							contentPosition={imagePosition ?? 'center'}
+							accessibilityIgnoresInvertColors
+							style={{ width: '100%', height: '100%' }}
+						/>
+					</View>
 				) : (
 					<View className='h-full w-full rounded-xl bg-hoja' />
 				)}
