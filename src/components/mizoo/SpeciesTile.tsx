@@ -1,10 +1,12 @@
 import { UserGroupIcon } from '@hugeicons/core-free-icons'
-import { Image, Text, View } from 'react-native'
+import { Image } from 'expo-image'
+import { Text, View } from 'react-native'
 
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import colors from '@/theme/colors'
 import type { Species } from '@/types/species'
+import { focalPointPosition } from '@/utils/focalPosition'
 
 type SpeciesTileProps = {
 	species: Species
@@ -28,8 +30,10 @@ export function SpeciesTile({ species, onPress }: SpeciesTileProps) {
 			{species.image ? (
 				<Image
 					source={{ uri: species.image }}
-					resizeMode='cover'
-					className='h-[176px] w-full'
+					contentFit='cover'
+					contentPosition={focalPointPosition(species.image_focal)}
+					accessibilityIgnoresInvertColors
+					style={{ width: '100%', height: 176 }}
 				/>
 			) : (
 				<View className='h-[176px] w-full items-center justify-center bg-hoja'>
