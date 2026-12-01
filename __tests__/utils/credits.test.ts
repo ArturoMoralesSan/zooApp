@@ -1,15 +1,24 @@
 import { describe, expect, test } from '@jest/globals'
 
 import { es as s } from '@/i18n/es'
+import type { CreditsSection } from '@/types/credits'
+import {
+	creditLabel,
+	groupByLicense,
+	groupCredits,
+	licenseSummary,
+} from '@/utils/credits'
 
-import { CREDITS_DRAFT } from '@/services/creditsDraft'
-import { groupByAsset, groupByLicense, licenseSummary } from '@/utils/credits'
+import { CREDITS } from '../../test-utils/credits'
 
-const [jaguar] = CREDITS_DRAFT.data
+const [jaguar, , jaguarSpecies] = CREDITS.data
 
-describe('groupByAsset', () => {
-	test('keeps the server order and puts "Incluye" with its asset', () => {
-		const groups = groupByAsset(jaguar.credits)
+const owner = (section: CreditsSection) =>
+	section.type === 'card' ? section.card.name : section.species.common_name
+
+describe('groupCredits', () => {
+	test('groups a card by asset and puts "Incluye" with its asset', () => {
+		const groups = groupCredits(jaguar.credits)
 
 		expect(groups.map((group) => group.asset)).toEqual([
 			'artwork',
@@ -20,22 +29,36 @@ describe('groupByAsset', () => {
 			'origin',
 			'component',
 		])
+		expect(groups[0].image).toBeNull()
+	})
+
+	test('groups a species by photo, labelled by its type', () => {
+		const groups = groupCredits(jaguarSpecies.credits)
+
+		expect(groups.map((group) => group.label)).toEqual([
+			'Imagen principal',
+			'Galería',
+		])
+		expect(groups[1].image?.url).toBe('http://cdn.test/species/4/foto-1.webp')
 	})
 })
 
 describe('groupByLicense', () => {
 	test('joins one licence sent under two names, most used first', () => {
-		const groups = groupByLicense(CREDITS_DRAFT.data, (s) => s.card.name)
+		const groups = groupByLicense(CREDITS.data, owner)
 
 		expect(groups[0].license).toMatchObject({
 			short_name: 'CC BY 4.0',
 			name: 'Creative Commons Atribución 4.0',
 		})
-		expect(groups[0].uses.map((use) => use.cardName)).toEqual([
+		// Cards and species share the licence.
+		expect(groups[0].uses.map((use) => use.owner)).toEqual([
 			'Jaguar',
 			'Hipopótamo',
+			'Jaguar',
 		])
-		// 7 credits, 6 licences once CC BY 4.0 is merged.
+		expect(creditLabel(groups[0].uses[2].credit)).toBe('Imagen principal')
+		// 9 credits, 6 licences once CC BY 4.0 is merged ("Propia" twice).
 		expect(groups).toHaveLength(6)
 	})
 })

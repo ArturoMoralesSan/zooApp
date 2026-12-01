@@ -12,7 +12,7 @@ import { ScreenBackground } from '@/components/ui/ScreenBackground'
 import { SegmentedTabs } from '@/components/ui/SegmentedTabs'
 import { ScreenHeader } from '@/components/ui/TabHeader'
 import { TopBar } from '@/components/ui/TopBar'
-import { useCreditCardName, useCredits } from '@/hooks/useCredits'
+import { useCreditSectionName, useCredits } from '@/hooks/useCredits'
 import { useScrolled } from '@/hooks/useScrolled'
 import { useScrollBottomSpace } from '@/theme/layout'
 import { groupByLicense, type LicenseGroup } from '@/utils/credits'
@@ -26,7 +26,7 @@ export default function LicensesScreen() {
 	const { scrolled, pastTitle, onScroll, onTitleLayout } = useScrolled()
 	const bottomSpace = useScrollBottomSpace(32)
 	const credits = useCredits()
-	const cardName = useCreditCardName()
+	const sectionName = useCreditSectionName()
 	const [tab, setTab] = useState<Tab>('content')
 	const [open, setOpen] = useState<LicenseGroup | null>(null)
 
@@ -80,7 +80,7 @@ export default function LicensesScreen() {
 
 								{groupByLicense(
 									data,
-									(section) => cardName(section) ?? s.pack.hiddenCard,
+									(section) => sectionName(section) ?? s.pack.hiddenCard,
 								).map((group) => (
 									<ListCard
 										key={group.key}

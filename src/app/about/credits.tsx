@@ -1,7 +1,7 @@
 import { Album02Icon, SquareLock02Icon } from '@hugeicons/core-free-icons'
 import { router } from 'expo-router'
 import { useMemo, useState } from 'react'
-import { SectionList, View } from 'react-native'
+import { SectionList, Text, View } from 'react-native'
 
 import { useStrings } from '@/hooks/useStrings'
 import { CreditAssetCard } from '@/components/about/CreditAssetCard'
@@ -12,19 +12,27 @@ import { ScreenBackground } from '@/components/ui/ScreenBackground'
 import { SectionTitle } from '@/components/ui/SectionTitle'
 import { ScreenHeader } from '@/components/ui/TabHeader'
 import { TopBar } from '@/components/ui/TopBar'
-import { useCreditCardName, useCredits } from '@/hooks/useCredits'
+import { useCreditSectionName, useCredits } from '@/hooks/useCredits'
 import { useScrolled } from '@/hooks/useScrolled'
 import colors from '@/theme/colors'
 import { useScrollBottomSpace } from '@/theme/layout'
-import type { CreditAsset, CreditsSection } from '@/types/credits'
-import { groupByAsset, type AssetGroup } from '@/utils/credits'
+import type { CreditsSection } from '@/types/credits'
+import { groupCredits, type CreditGroup } from '@/utils/credits'
 
-type Filter = 'all' | 'images' | 'models'
+type Kind = CreditsSection['type']
 
-const FILTERS: { key: Filter; assets: CreditAsset[] }[] = [
-	{ key: 'all', assets: ['artwork', 'thumbnail', 'model'] },
-	{ key: 'images', assets: ['artwork', 'thumbnail'] },
-	{ key: 'models', assets: ['model'] },
+type Filter = 'all' | Kind
+
+const FILTER_LABELS = {
+	all: 'all',
+	card: 'cards',
+	species: 'species',
+} as const
+
+const FILTERS: { key: Filter; kinds: Kind[] }[] = [
+	{ key: 'all', kinds: ['card', 'species'] },
+	{ key: 'card', kinds: ['card'] },
+	{ key: 'species', kinds: ['species'] },
 ]
 
 type Section = {
@@ -32,40 +40,53 @@ type Section = {
 	title: string
 	hidden: boolean
 	count: number
-	data: AssetGroup[]
+	// The first section of each kind heads its block ("Tarjetas",
+	// "Especies") when both are listed.
+	block: Kind | null
+	data: CreditGroup[]
 }
 
-// Who made each card's images and 3D model: one section per card, one
-// block per asset. Cards not won yet keep their name hidden.
+function hasBothKinds(data: CreditsSection[]) {
+	return new Set(data.map((section) => section.type)).size > 1
+}
+
+// Who made each card's images and 3D model and each species photo: one
+// section per card or species, one block per asset or photo. Cards not won
+// yet keep their name hidden.
 export default function CreditsScreen() {
 	const s = useStrings()
 	const { scrolled, pastTitle, onScroll, onTitleLayout } = useScrolled()
 	const bottomSpace = useScrollBottomSpace(32)
 	const credits = useCredits()
-	const cardName = useCreditCardName()
+	const sectionName = useCreditSectionName()
 	const [filter, setFilter] = useState<Filter>('all')
 
 	const toSections = useMemo(() => {
-		const assets = FILTERS.find((item) => item.key === filter)?.assets ?? []
+		const kinds = FILTERS.find((item) => item.key === filter)?.kinds ?? []
 
-		return (data: CreditsSection[]): Section[] =>
-			data
-				.map((section) => {
-					const shown = section.credits.filter((credit) =>
-						assets.includes(credit.asset),
-					)
-					const name = cardName(section)
+		return (data: CreditsSection[]): Section[] => {
+			const shown = data.filter((section) => kinds.includes(section.type))
+			const mixed = new Set(shown.map((section) => section.type)).size > 1
 
-					return {
-						key: String(section.card.id),
-						title: name ?? s.pack.hiddenCard,
-						hidden: name === null,
-						count: shown.length,
-						data: groupByAsset(shown),
-					}
-				})
-				.filter((section) => section.data.length > 0)
-	}, [filter, cardName, s])
+			return shown.map((section, index) => {
+				const name = sectionName(section)
+				const id =
+					section.type === 'card' ? section.card.id : section.species.id
+
+				return {
+					key: `${section.type}-${id}`,
+					title: name ?? s.pack.hiddenCard,
+					hidden: name === null,
+					count: section.credits.length,
+					block:
+						mixed && shown[index - 1]?.type !== section.type
+							? section.type
+							: null,
+					data: groupCredits(section.credits),
+				}
+			})
+		}
+	}, [filter, sectionName, s])
 
 	return (
 		<ScreenBackground>
@@ -88,9 +109,9 @@ export default function CreditsScreen() {
 				className='mx-5 mt-4'
 			>
 				{(data) => (
-					<SectionList
+					<SectionList<CreditGroup, Section>
 						sections={toSections(data)}
-						keyExtractor={(group) => group.asset}
+						keyExtractor={(group) => group.key}
 						onScroll={onScroll}
 						scrollEventThrottle={16}
 						stickySectionHeadersEnabled={false}
@@ -105,36 +126,49 @@ export default function CreditsScreen() {
 									className='mb-4'
 									onLayout={onTitleLayout}
 								/>
-								<View
-									accessibilityRole='radiogroup'
-									className='flex-row flex-wrap gap-2'
-								>
-									{FILTERS.map((item) => (
-										<Chip
-											key={item.key}
-											label={s.about.filters[item.key]}
-											selected={filter === item.key}
-											onPress={() => setFilter(item.key)}
-										/>
-									))}
-								</View>
+								{/* Filters only help when there are both kinds. */}
+								{hasBothKinds(data) && (
+									<View
+										accessibilityRole='radiogroup'
+										className='flex-row flex-wrap gap-2'
+									>
+										{FILTERS.map((item) => (
+											<Chip
+												key={item.key}
+												label={s.about.filters[FILTER_LABELS[item.key]]}
+												selected={filter === item.key}
+												onPress={() => setFilter(item.key)}
+											/>
+										))}
+									</View>
+								)}
 							</View>
 						}
 						renderSectionHeader={({ section }) => (
-							<SectionTitle
-								title={section.title}
-								subtitle={
-									section.hidden
-										? s.about.winToSee
-										: s.about.creditCount(section.count)
-								}
-								trailing={
-									section.hidden ? (
-										<Icon icon={SquareLock02Icon} color={colors.apagado} />
-									) : undefined
-								}
-								className='mb-3 mt-6'
-							/>
+							<>
+								{section.block && (
+									<Text
+										className='text-overline -mb-3 mt-8'
+										accessibilityRole='header'
+									>
+										{s.about.filters[FILTER_LABELS[section.block]]}
+									</Text>
+								)}
+								<SectionTitle
+									title={section.title}
+									subtitle={
+										section.hidden
+											? s.about.winToSee
+											: s.about.creditCount(section.count)
+									}
+									trailing={
+										section.hidden ? (
+											<Icon icon={SquareLock02Icon} color={colors.apagado} />
+										) : undefined
+									}
+									className='mb-3 mt-6'
+								/>
+							</>
 						)}
 						renderItem={({ item }) => (
 							<CreditAssetCard group={item} className='mb-3' />
