@@ -1,5 +1,7 @@
 import { describe, expect, test } from '@jest/globals'
 
+import { es as s } from '@/i18n/es'
+
 import { CREDITS_DRAFT } from '@/services/creditsDraft'
 import { groupByAsset, groupByLicense, licenseSummary } from '@/utils/credits'
 
@@ -40,7 +42,7 @@ describe('groupByLicense', () => {
 
 test('licenseSummary tells CC BY-SA from CC BY', () => {
 	const [byShare, by] = ['CC BY-SA 4.0', 'CC BY 4.0'].map((short_name) =>
-		licenseSummary({ short_name, name: short_name, url: null }),
+		licenseSummary(s, { short_name, name: short_name, url: null }),
 	)
 
 	expect(byShare).toMatch(/misma licencia/)

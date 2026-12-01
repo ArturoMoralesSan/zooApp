@@ -1,6 +1,7 @@
 import { CloudDownloadIcon } from '@hugeicons/core-free-icons'
 import { Text, View } from 'react-native'
 
+import { useStrings } from '@/hooks/useStrings'
 import { Button } from '@/components/ui/Button'
 import { IconBox } from '@/components/ui/IconBox'
 import { Modal } from '@/components/ui/Modal'
@@ -23,38 +24,36 @@ export function OfflinePackIntroModal({
 	onDownload,
 	onLater,
 }: OfflinePackIntroModalProps) {
+	const s = useStrings()
 	return (
 		<Modal visible={visible} onClose={onLater}>
 			<View className='items-center'>
 				<IconBox icon={CloudDownloadIcon} size='lg' />
 
 				<Text className='text-h2 mt-3 text-center text-tinta'>
-					Prepara tu visita
+					{s.pack.introTitle}
 				</Text>
 
 				<Text className='text-body mt-2 text-center text-tinta-2'>
-					Descarga las tarjetas en casa. En el zoológico verás a los animales en
-					AR y tu colección sin gastar datos, incluso sin señal.
+					{s.pack.introMessage}
 				</Text>
 
 				<Text className='text-meta mt-3 text-center'>
-					{cellular
-						? `Estás usando datos móviles. La descarga ocupa ${size}.`
-						: `Ocupa ${size}. Puedes borrarlo cuando quieras.`}
+					{cellular ? s.pack.introCellular(size) : s.pack.introSize(size)}
 				</Text>
 			</View>
 
 			<Button
 				title={
 					cellular
-						? `Descargar con datos · ${size}`
-						: `Descargar ahora · ${size}`
+						? s.pack.introDownloadData(size)
+						: s.pack.introDownloadNow(size)
 				}
 				onPress={onDownload}
 				className='mt-6'
 			/>
 			<Button
-				title={cellular ? 'Esperar al Wi-Fi' : 'Más tarde'}
+				title={cellular ? s.pack.waitForWifi : s.pack.later}
 				variant='secondary'
 				onPress={onLater}
 				className='mt-3'

@@ -7,6 +7,7 @@ import { KeyboardScrollView } from '@/components/ui/KeyboardScrollView'
 import { useScrollBottomSpace } from '@/theme/layout'
 import { useAuth } from '@/contexts/AuthContext'
 import { checkOffline } from '@/hooks/useNetworkStatus'
+import { useStrings } from '@/hooks/useStrings'
 import { ApiValidationError, isNetworkError } from '@/services/api'
 import { notifyOffline } from '@/services/offline-notice'
 import { PasswordField } from '@/components/ui/PasswordField'
@@ -22,11 +23,10 @@ type FormErrors = {
 	password?: string
 }
 
-const OFFLINE_MESSAGE = 'Conéctate a internet para iniciar sesión.'
-
 export default function Login() {
 	const bottomSpace = useScrollBottomSpace(48)
 	const { login } = useAuth()
+	const s = useStrings()
 	// Set by Perfil → Eliminar cuenta, the only way to know it worked. The
 	// toast follows the param, so it also shows when login is already mounted.
 	const { accountDeleted } = useLocalSearchParams<{ accountDeleted?: string }>()
@@ -52,11 +52,11 @@ export default function Login() {
 		const localErrors: FormErrors = {}
 
 		if (!email.trim()) {
-			localErrors.email = 'El correo electrónico es obligatorio.'
+			localErrors.email = s.auth.emailRequired
 		}
 
 		if (!password) {
-			localErrors.password = 'La contraseña es obligatoria.'
+			localErrors.password = s.auth.passwordRequired
 		}
 
 		if (Object.keys(localErrors).length > 0) {
@@ -66,7 +66,7 @@ export default function Login() {
 
 		// Not sent while offline: the request would only fail.
 		if (await checkOffline()) {
-			notifyOffline(OFFLINE_MESSAGE)
+			notifyOffline(s.auth.login.offline)
 			return
 		}
 
@@ -81,7 +81,7 @@ export default function Login() {
 			router.replace('/(tabs)')
 		} catch (err) {
 			if (isNetworkError(err)) {
-				notifyOffline(OFFLINE_MESSAGE)
+				notifyOffline(s.auth.login.offline)
 				return
 			}
 
@@ -99,15 +99,13 @@ export default function Login() {
 				if (Object.keys(apiErrors).length > 0) {
 					setErrors(apiErrors)
 				} else {
-					setError('Revisa tus datos e inténtalo de nuevo.')
+					setError(s.auth.checkYourData)
 				}
 
 				return
 			}
 
-			setError(
-				err instanceof Error ? err.message : 'No fue posible iniciar sesión.',
-			)
+			setError(err instanceof Error ? err.message : s.auth.login.failed)
 		} finally {
 			setLoading(false)
 		}
@@ -124,8 +122,8 @@ export default function Login() {
 			<Toast
 				visible={accountDeleted === '1'}
 				type='success'
-				title='Cuenta eliminada'
-				message='Tu cuenta y sus datos se eliminaron.'
+				title={s.auth.login.accountDeletedTitle}
+				message={s.auth.login.accountDeletedMessage}
 				onHide={() => router.setParams({ accountDeleted: undefined })}
 			/>
 
@@ -144,22 +142,22 @@ export default function Login() {
 					<Image
 						source={require('../../assets/images/zooapp-logo.png')}
 						resizeMode='contain'
-						accessibilityLabel='Logo de ZooApp'
+						accessibilityLabel={s.auth.logo}
 						className='h-28 w-32'
 					/>
 				</View>
 
 				<AuthCard>
 					<View className='items-center'>
-						<Text className='text-h1 text-center'>¡Bienvenido a ZooApp!</Text>
+						<Text className='text-h1 text-center'>{s.auth.login.title}</Text>
 
 						<Text className='text-subtitle mt-2 text-center'>
-							Inicia sesión para continuar tu aventura.
+							{s.auth.login.subtitle}
 						</Text>
 					</View>
 
 					<TextField
-						label='Correo electrónico'
+						label={s.auth.email}
 						className='mt-8'
 						error={errors.email}
 						value={email}
@@ -167,7 +165,7 @@ export default function Login() {
 							setEmail(value)
 							clearFieldError('email')
 						}}
-						placeholder='correo@ejemplo.com'
+						placeholder={s.auth.emailPlaceholder}
 						autoCapitalize='none'
 						autoCorrect={false}
 						keyboardType='email-address'
@@ -175,20 +173,20 @@ export default function Login() {
 					/>
 
 					<PasswordField
-						label='Contraseña'
+						label={s.auth.password}
 						error={errors.password}
 						value={password}
 						onChangeText={(value) => {
 							setPassword(value)
 							clearFieldError('password')
 						}}
-						placeholder='Tu contraseña'
+						placeholder={s.auth.login.passwordPlaceholder}
 						autoCapitalize='none'
 						textContentType='password'
 					/>
 
 					<TextLink
-						label='¿Olvidaste tu contraseña?'
+						label={s.auth.login.forgotPassword}
 						onPress={() => router.push('/forgot-password')}
 						className='mt-2 self-end'
 					/>
@@ -196,22 +194,22 @@ export default function Login() {
 					{error !== '' && (
 						<Notice
 							tone='error'
-							title='No se pudo iniciar sesión'
+							title={s.auth.login.errorTitle}
 							message={error}
 							className='mt-4'
 						/>
 					)}
 
 					<Button
-						title='Iniciar sesión'
+						title={s.auth.login.submit}
 						onPress={handleLogin}
 						loading={loading}
 						className='mt-6'
 					/>
 
 					<AuthSwitchLink
-						prompt='¿No tienes una cuenta?'
-						label='Regístrate'
+						prompt={s.auth.login.noAccount}
+						label={s.auth.login.signUp}
 						onPress={() => router.push('/register')}
 					/>
 				</AuthCard>

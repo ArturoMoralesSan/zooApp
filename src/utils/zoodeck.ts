@@ -1,3 +1,4 @@
+import type { Strings } from '@/i18n'
 import type { BadgeTone } from '@/components/ui/Badge'
 import type { MapSpecies, Zone, ZooDeckCard } from '@/types/map'
 import { formatUnlockTime } from '@/utils/cards'
@@ -38,26 +39,26 @@ export type DuelStatus = {
 
 // The card's own state (A-17). The visit (location, zone, ticket) is shown
 // apart, for the whole map.
-export function duelStatus(card: ZooDeckCard): DuelStatus {
+export function duelStatus(s: Strings, card: ZooDeckCard): DuelStatus {
 	const { attempts } = card
 
 	if (card.status === 'owned') {
-		return { label: 'En tu colección', tone: 'success', detail: null }
+		return { label: s.duel.inCollection, tone: 'success', detail: null }
 	}
 
 	if (card.status === 'locked') {
 		return {
-			label: 'Bloqueada',
+			label: s.duel.locked,
 			tone: 'pending',
 			detail: attempts.locked_until
-				? `Disponible: ${formatUnlockTime(attempts.locked_until)}`
-				: 'Sin intentos por ahora',
+				? s.duel.availableAt(formatUnlockTime(s, attempts.locked_until))
+				: s.duel.noAttempts,
 		}
 	}
 
 	return {
-		label: 'Disponible',
+		label: s.duel.available,
 		tone: 'success',
-		detail: `${attempts.left} de ${attempts.max} intentos`,
+		detail: s.duel.attemptsOf(attempts.left, attempts.max),
 	}
 }

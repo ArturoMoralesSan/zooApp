@@ -9,6 +9,7 @@ import { router } from 'expo-router'
 import { Fragment } from 'react'
 import { Image, ScrollView, Text, View } from 'react-native'
 
+import { useStrings } from '@/hooks/useStrings'
 import { Card } from '@/components/ui/Card'
 import { Divider } from '@/components/ui/Divider'
 import { ListCard } from '@/components/ui/ListCard'
@@ -23,6 +24,7 @@ import { TEAM } from '@/utils/about'
 // About the app: who made it, the way to the content credits and the
 // licences, and the legal texts (opened from the landing site).
 export default function AboutScreen() {
+	const s = useStrings()
 	const { scrolled, pastTitle, onScroll, onTitleLayout } = useScrolled()
 	const bottomSpace = useScrollBottomSpace(32)
 	const version = Constants.expoConfig?.version
@@ -31,7 +33,7 @@ export default function AboutScreen() {
 		<ScreenBackground>
 			<TopBar
 				onBack={() => router.back()}
-				title='Acerca de ZooApp'
+				title={s.about.title}
 				showTitle={pastTitle}
 				scrolled={scrolled}
 			/>
@@ -49,7 +51,7 @@ export default function AboutScreen() {
 						<Image
 							source={require('../../../assets/images/zooapp-logo.png')}
 							resizeMode='contain'
-							accessibilityLabel='Logo de ZooApp'
+							accessibilityLabel={s.auth.logo}
 							className='h-14 w-16'
 						/>
 					</View>
@@ -57,62 +59,67 @@ export default function AboutScreen() {
 						ZooApp
 					</Text>
 					<Text className='text-meta mt-1 text-center'>
-						{version ? `Versión ${version} · ` : ''}Zoológico Sahuatoba
+						{version ? s.about.version(version) : ''}
+						{s.about.zoo}
 					</Text>
 					<Text className='text-body mt-3 text-center text-tinta-2'>
-						Recorre el zoológico, conoce a sus especies y colecciona sus
-						tarjetas en ZooDeck.
+						{s.about.description}
 					</Text>
 				</View>
 
 				{/* EQUIPO */}
-				<SectionTitle title='Equipo' subtitle='Quienes hicieron ZooApp.' />
+				<SectionTitle title={s.about.team} subtitle={s.about.teamSubtitle} />
 				<Card>
 					{TEAM.map((member, index) => (
 						<Fragment key={`${member.role}-${index}`}>
 							{index > 0 && <Divider />}
 							<Text className='text-h3 text-tinta'>{member.name}</Text>
-							<Text className='text-meta mt-1'>{member.role}</Text>
+							<Text className='text-meta mt-1'>
+								{s.about.roles[member.role]}
+							</Text>
 						</Fragment>
 					))}
 				</Card>
 
 				{/* CRÉDITOS */}
-				<SectionTitle title='Créditos y licencias' className='mb-3 mt-6' />
+				<SectionTitle
+					title={s.about.creditsAndLicenses}
+					className='mb-3 mt-6'
+				/>
 				<View className='gap-3'>
 					<ListCard
 						icon={Album02Icon}
-						title='Créditos del contenido'
-						description='Quién hizo las imágenes y modelos 3D de las tarjetas'
+						title={s.about.contentCredits}
+						description={s.about.contentCreditsDescription}
 						onPress={() => router.push('/about/credits')}
 					/>
 					<ListCard
 						icon={LegalDocument01Icon}
-						title='Licencias'
-						description='Bajo qué licencias se usa cada obra'
+						title={s.about.licenses}
+						description={s.about.licensesDescription}
 						onPress={() => router.push('/about/licenses')}
 					/>
 				</View>
 
 				{/* LEGAL */}
-				<SectionTitle title='Legal' className='mb-3 mt-6' />
+				<SectionTitle title={s.about.legal} className='mb-3 mt-6' />
 				<View className='gap-3'>
 					<ListCard
 						icon={UserShield01Icon}
-						title='Aviso de privacidad'
-						description='Qué datos usa ZooApp y cómo ejercer tus derechos'
+						title={s.about.privacy}
+						description={s.about.privacyDescription}
 						onPress={() => void openLegalPage('privacy')}
 					/>
 					<ListCard
 						icon={Agreement01Icon}
-						title='Términos y condiciones'
-						description='Las reglas para usar la app, comprar y jugar'
+						title={s.about.terms}
+						description={s.about.termsDescription}
 						onPress={() => void openLegalPage('terms')}
 					/>
 				</View>
 
 				<Text className='text-meta mt-6 text-center'>
-					© {new Date().getFullYear()} Zoológico Sahuatoba
+					{s.about.copyright(new Date().getFullYear())}
 				</Text>
 			</ScrollView>
 		</ScreenBackground>

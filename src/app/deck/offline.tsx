@@ -9,6 +9,7 @@ import { router } from 'expo-router'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { RefreshControl, ScrollView, Text, View } from 'react-native'
 
+import { useStrings } from '@/hooks/useStrings'
 import FixedFooter from '@/components/FixedFooter'
 import { OfflineCardRow } from '@/components/deck/OfflineCardRow'
 import { Button } from '@/components/ui/Button'
@@ -54,16 +55,15 @@ const PRIMARY = colors.esmeralda
 
 type Confirm = 'cellular' | 'free' | null
 
-const OFFLINE_MESSAGE = 'Conéctate a internet para revisar el paquete.'
-
 // Offline pack detail (no A-xx design yet): overall progress, each card
 // expandable to its files, and the download, mobile data and free space
 // controls. Opened from ZooDeck's "Paquete sin conexión" card.
 export default function OfflinePackScreen() {
+	const s = useStrings()
 	const { scrolled, pastTitle, onScroll, onTitleLayout } = useScrolled()
 	const footerSpace = useFixedFooterSpace()
 	const status = usePackStatus()
-	const summary = getPackSummary(status)
+	const summary = getPackSummary(s, status)
 	const { data: cards } = useCards()
 	const { isOffline, isCellular } = useNetworkStatus()
 
@@ -121,9 +121,9 @@ export default function OfflinePackScreen() {
 	// message), so two notices never stack in the same spot.
 	const showResult = (result: SyncResult) => {
 		if (result.kind === 'offline') {
-			notifyOffline(OFFLINE_MESSAGE)
+			notifyOffline(s.pack.offline)
 		} else {
-			setFeedback(syncFeedback(result))
+			setFeedback(syncFeedback(s, result))
 		}
 	}
 
@@ -178,18 +178,18 @@ export default function OfflinePackScreen() {
 
 	const footerTitle =
 		status.pendingCount === 0
-			? 'Buscar actualizaciones'
+			? s.pack.checkUpdates
 			: status.doneCount === 0
-				? 'Descargar todo'
+				? s.pack.downloadAll
 				: status.updateCount > 0
-					? 'Actualizar ahora'
-					: 'Descargar lo que falta'
+					? s.pack.updateNow
+					: s.pack.downloadMissing
 
 	return (
 		<ScreenBackground>
 			<TopBar
 				onBack={() => router.back()}
-				title='Paquete sin conexión'
+				title={s.pack.title}
 				showTitle={pastTitle}
 				scrolled={scrolled}
 			/>
@@ -210,8 +210,8 @@ export default function OfflinePackScreen() {
 				}
 			>
 				<ScreenHeader
-					title='Paquete sin conexión'
-					subtitle='Descarga las tarjetas en casa y usa ZooDeck en el zoológico sin gastar datos. Las que no has ganado siguen ocultas.'
+					title={s.pack.title}
+					subtitle={s.pack.subtitle}
 					className='mb-6'
 					onLayout={onTitleLayout}
 				/>
@@ -233,14 +233,15 @@ export default function OfflinePackScreen() {
 						<View style={{ flex: 1, minWidth: 0 }}>
 							<Text className='text-h3 text-tinta'>
 								{/* The footer already shows the size to download. */}
-								{summary.kind === 'empty'
-									? 'Aún no hay nada descargado'
-									: summary.text}
+								{summary.kind === 'empty' ? s.pack.nothingYet : summary.text}
 							</Text>
 							<Text className='text-meta mt-1'>
-								{status.doneCount} de {status.totalCount} archivos ·{' '}
-								{formatBytes(status.doneBytes)} de{' '}
-								{formatBytes(status.totalBytes)}
+								{s.pack.progress(
+									status.doneCount,
+									status.totalCount,
+									formatBytes(status.doneBytes),
+									formatBytes(status.totalBytes),
+								)}
 							</Text>
 						</View>
 					</View>
@@ -253,7 +254,7 @@ export default function OfflinePackScreen() {
 									? status.doneBytes / status.totalBytes
 									: 0
 						}
-						accessibilityLabel='Paquete descargado'
+						accessibilityLabel={s.pack.progressLabel}
 						className='mt-4'
 					/>
 
@@ -261,15 +262,15 @@ export default function OfflinePackScreen() {
 						<Icon icon={Clock01Icon} size={16} color={colors.apagado} />
 						<Text className='text-meta'>
 							{status.lastChecked
-								? `Última revisión: ${formatTimeAgo(status.lastChecked)}`
-								: 'Aún no se ha revisado'}
+								? s.pack.lastChecked(formatTimeAgo(s, status.lastChecked))
+								: s.pack.neverChecked}
 						</Text>
 					</View>
 				</Card>
 
 				<Toggle
-					label='Usar datos móviles para actualizar'
-					description='Si está apagado, las descargas esperan al Wi-Fi.'
+					label={s.pack.useCellular}
+					description={s.pack.useCellularDescription}
 					value={cellularUpdates}
 					onValueChange={toggleCellular}
 					className='mt-4'
@@ -279,11 +280,11 @@ export default function OfflinePackScreen() {
 				{groups.length > 0 && (
 					<View className='mt-6'>
 						<SectionTitle
-							title='Tarjetas'
-							subtitle={`${groups.length} tarjetas · ${status.totalCount} archivos`}
+							title={s.pack.cards}
+							subtitle={s.pack.cardsCount(groups.length, status.totalCount)}
 							trailing={
 								<TextLink
-									label={expandAll ? 'Ocultar archivos' : 'Ver archivos'}
+									label={expandAll ? s.pack.hideFiles : s.pack.showFiles}
 									onPress={toggleAll}
 								/>
 							}
@@ -312,7 +313,7 @@ export default function OfflinePackScreen() {
 
 				{status.doneCount > 0 && (
 					<Button
-						title='Liberar espacio'
+						title={s.pack.freeSpace}
 						icon={Delete02Icon}
 						iconPosition='leading'
 						variant='secondary'
@@ -326,18 +327,18 @@ export default function OfflinePackScreen() {
 			{status.activity === 'downloading' ? (
 				<FooterLoadingBar message={summary.text} />
 			) : status.activity === 'checking' ? (
-				<FooterLoadingBar message='Revisando el paquete…' />
+				<FooterLoadingBar message={s.pack.checking} />
 			) : (
 				<FixedFooter
 					label={
-						status.pendingCount === 0 ? 'Todo descargado' : 'Por descargar'
+						status.pendingCount === 0 ? s.pack.allDownloaded : s.pack.toDownload
 					}
 					description={
 						status.pendingCount === 0
-							? 'Tus tarjetas están listas para la visita'
+							? s.pack.readyForVisit
 							: isCellular && !cellularUpdates
-								? 'Estás usando datos móviles'
-								: 'Mejor con Wi-Fi'
+								? s.pack.onCellular
+								: s.pack.betterOnWifi
 					}
 					amount={formatBytes(
 						status.pendingCount === 0 ? status.doneBytes : status.pendingBytes,
@@ -366,19 +367,18 @@ export default function OfflinePackScreen() {
 			{/* Confirm: download on mobile data */}
 			<Modal visible={confirm === 'cellular'} onClose={() => setConfirm(null)}>
 				<Text className='text-h2 text-center text-tinta'>
-					¿Usar datos móviles?
+					{s.pack.useCellularTitle}
 				</Text>
 				<Text className='text-body mt-2 text-center text-tinta-2'>
-					La descarga usará {formatBytes(status.pendingBytes)} de tus datos. En
-					Wi-Fi no gastas datos.
+					{s.pack.useCellularMessage(formatBytes(status.pendingBytes))}
 				</Text>
 				<Button
-					title='Descargar con datos'
+					title={s.pack.downloadWithData}
 					onPress={startDownload}
 					className='mt-6'
 				/>
 				<Button
-					title='Esperar al Wi-Fi'
+					title={s.pack.waitForWifi}
 					variant='secondary'
 					onPress={() => setConfirm(null)}
 					className='mt-3'
@@ -392,15 +392,13 @@ export default function OfflinePackScreen() {
 				dismissible={!freeing}
 			>
 				<Text className='text-h2 text-center text-tinta'>
-					¿Liberar espacio?
+					{s.pack.freeSpaceTitle}
 				</Text>
 				<Text className='text-body mt-2 text-center text-tinta-2'>
-					Se borran {formatBytes(status.doneBytes)} del teléfono. Tus tarjetas
-					no se pierden, pero sin conexión no podrás verlas hasta descargarlas
-					otra vez.
+					{s.pack.freeSpaceMessage(formatBytes(status.doneBytes))}
 				</Text>
 				<Button
-					title='Liberar espacio'
+					title={s.pack.freeSpace}
 					icon={Delete02Icon}
 					iconPosition='leading'
 					loading={freeing}
@@ -408,7 +406,7 @@ export default function OfflinePackScreen() {
 					className='mt-6'
 				/>
 				<Button
-					title='Cancelar'
+					title={s.pack.cancel}
 					variant='secondary'
 					disabled={freeing}
 					onPress={() => setConfirm(null)}

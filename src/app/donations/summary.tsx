@@ -7,6 +7,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { ScrollView, Text, View } from 'react-native'
 
+import { useStrings } from '@/hooks/useStrings'
 import FixedFooter from '@/components/FixedFooter'
 import { Card } from '@/components/ui/Card'
 import { DetailRow } from '@/components/ui/DetailRow'
@@ -30,10 +31,8 @@ import Toast from '@/components/ui/Toast'
 import { useScrolled } from '@/hooks/useScrolled'
 import { TopBar } from '@/components/ui/TopBar'
 
-const OFFLINE_DONATION =
-	'No enviamos tu donación. Conéctate a internet e inténtalo de nuevo.'
-
 export default function DonationsSummaryScreen() {
+	const s = useStrings()
 	const { scrolled, pastTitle, onScroll, onTitleLayout } = useScrolled()
 	const footerSpace = useFixedFooterSpace()
 	const router = useRouter()
@@ -78,14 +77,14 @@ export default function DonationsSummaryScreen() {
 
 	const sendDonation = async () => {
 		if (amount < 10) {
-			setError('El monto mínimo de donación es de $10.00.')
+			setError(s.donations.belowMinimum)
 			return
 		}
 
 		setError(null)
 
 		if (await checkOffline()) {
-			notifyOffline(OFFLINE_DONATION)
+			notifyOffline(s.donations.offline)
 			return
 		}
 
@@ -112,14 +111,12 @@ export default function DonationsSummaryScreen() {
 			})
 		} catch (err: unknown) {
 			if (isNetworkError(err)) {
-				notifyOffline(OFFLINE_DONATION)
+				notifyOffline(s.donations.offline)
 				return
 			}
 
 			setPaymentError(
-				err instanceof ApiValidationError
-					? err.message
-					: 'Verifica los datos de tu tarjeta e intenta de nuevo.',
+				err instanceof ApiValidationError ? err.message : s.donations.checkCard,
 			)
 		} finally {
 			setLoading(false)
@@ -131,7 +128,7 @@ export default function DonationsSummaryScreen() {
 			{/* BARRA SUPERIOR FIJA */}
 			<TopBar
 				onBack={() => router.back()}
-				title='Resumen de donación'
+				title={s.donations.summaryTitle}
 				showTitle={pastTitle}
 				scrolled={scrolled}
 			/>
@@ -145,8 +142,8 @@ export default function DonationsSummaryScreen() {
 				keyboardShouldPersistTaps='handled'
 			>
 				<ScreenHeader
-					title='Resumen de donación'
-					subtitle='Revisa los datos antes de continuar con tu aportación.'
+					title={s.donations.summaryTitle}
+					subtitle={s.donations.summarySubtitle}
 					onLayout={onTitleLayout}
 				/>
 
@@ -156,26 +153,27 @@ export default function DonationsSummaryScreen() {
 						<IconBox icon={HeartAddIcon} />
 
 						<View className='min-w-0 flex-1'>
-							<Text className='text-h3 text-tinta'>Donación</Text>
+							<Text className='text-h3 text-tinta'>{s.donations.donation}</Text>
 
-							<Text className='text-meta mt-1'>
-								Aportación para el Zoológico Sahuatoba
-							</Text>
+							<Text className='text-meta mt-1'>{s.donations.forTheZoo}</Text>
 						</View>
 					</View>
 
 					<Divider />
 
 					<Text className='text-overline mb-1 text-tinta-2'>
-						Detalle del pago
+						{s.donations.paymentDetail}
 					</Text>
 
 					<DetailRow
-						label='Aportación voluntaria'
-						value={formatCurrency(amount)}
+						label={s.donations.voluntary}
+						value={formatCurrency(s, amount)}
 						emphasis
 					/>
-					<DetailRow label='Método de pago' value='Tarjeta' />
+					<DetailRow
+						label={s.donations.paymentMethod}
+						value={s.donations.card}
+					/>
 				</Card>
 
 				{/* PAGO SEGURO */}
@@ -183,8 +181,8 @@ export default function DonationsSummaryScreen() {
 					tone='hoja'
 					icon={ShieldCheckIcon}
 					iconTone='solid'
-					title='Pago seguro'
-					description='Tu información de pago será procesada de forma segura mediante nuestro proveedor de pagos.'
+					title={s.donations.securePayment}
+					description={s.donations.securePaymentMessage}
 					className='mb-3'
 				/>
 
@@ -192,15 +190,15 @@ export default function DonationsSummaryScreen() {
 				<Notice
 					tone='warning'
 					icon={HeartIcon}
-					title='Gracias por apoyar al zoológico'
-					message='Tu aportación ayuda al cuidado de los animales, mantenimiento de sus espacios y conservación de nuestra fauna.'
+					title={s.donations.thanksTitle}
+					message={s.donations.thanksMessage}
 				/>
 
 				{/* MONTO INVÁLIDO */}
 				{error && (
 					<Notice
 						tone='error'
-						title='Revisa el monto'
+						title={s.donations.checkAmount}
 						message={error}
 						className='mt-3'
 					/>
@@ -211,13 +209,13 @@ export default function DonationsSummaryScreen() {
 
 			{/* FOOTER FIJO */}
 			{loading ? (
-				<FooterLoadingBar message='Registrando donación...' />
+				<FooterLoadingBar message={s.donations.registering} />
 			) : (
 				<FixedFooter
-					label='Total a donar'
-					description='Incluye todo el monto de tu donación'
-					amount={formatCurrency(amount)}
-					buttonTitle='Confirmar donación'
+					label={s.donations.totalToDonate}
+					description={s.donations.includesAll}
+					amount={formatCurrency(s, amount)}
+					buttonTitle={s.donations.confirm}
 					onButtonPress={confirmDonation}
 					disabled={amount < 10}
 				/>
@@ -226,7 +224,7 @@ export default function DonationsSummaryScreen() {
 			<Toast
 				visible={paymentError !== null}
 				type='error'
-				title='No se pudo completar el pago'
+				title={s.donations.paymentFailed}
 				message={paymentError ?? ''}
 				onHide={hidePaymentError}
 			/>

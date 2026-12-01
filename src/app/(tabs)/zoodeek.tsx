@@ -9,6 +9,7 @@ import { useCallback, useState } from 'react'
 import { RefreshControl, ScrollView, View } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
+import { useStrings } from '@/hooks/useStrings'
 import { CardGrid } from '@/components/deck/CardGrid'
 import { CollectionTile } from '@/components/deck/CollectionTile'
 import { MapPreviewCard } from '@/components/deck/MapPreviewCard'
@@ -40,6 +41,7 @@ const PRIMARY = colors.esmeralda
 const COLLECTION_PREVIEW = 6
 
 export default function ZooDeck() {
+	const s = useStrings()
 	const { scrolled, onScroll } = useScrolled()
 	const insets = useSafeAreaInsets()
 	const { refreshUser } = useAuth()
@@ -110,8 +112,8 @@ export default function ZooDeck() {
 				{prompts.mobileNoticeVisible && (
 					<Notice
 						tone='warning'
-						title='Ahorra datos en tu visita'
-						message='Descarga el paquete en casa con Wi-Fi.'
+						title={s.duel.saveDataTitle}
+						message={s.duel.saveDataMessage}
 						className='mt-6'
 					/>
 				)}
@@ -122,11 +124,13 @@ export default function ZooDeck() {
 				{/* MI COLECCIÓN */}
 				<View className='mt-6'>
 					<SectionTitle
-						title='Mi colección'
-						subtitle={cards.data ? `${owned} de ${total} tarjetas` : undefined}
+						title={s.duel.myCollection}
+						subtitle={
+							cards.data ? s.duel.ownedOfTotal(owned, total) : undefined
+						}
 						trailing={
 							<TextLink
-								label='Ver todas'
+								label={s.duel.seeAll}
 								onPress={() => router.push('/deck')}
 							/>
 						}
@@ -134,14 +138,14 @@ export default function ZooDeck() {
 
 					<QueryView
 						query={cards}
-						loadingMessage='Cargando tu colección…'
+						loadingMessage={s.duel.loadingCollection}
 						loadingLayout='tiles'
-						errorTitle='No pudimos cargar tu colección'
+						errorTitle={s.duel.collectionError}
 						isEmpty={(data) => data.length === 0}
 						empty={{
 							icon: Cards01Icon,
-							title: 'Aún no hay tarjetas',
-							message: 'Pronto podrás retar a los animales del zoológico.',
+							title: s.duel.noCardsTitle,
+							message: s.duel.noCardsMessage,
 						}}
 					>
 						{(data) => (
@@ -170,8 +174,8 @@ export default function ZooDeck() {
 						className='mt-6'
 						tone='hoja'
 						icon={Bug01Icon}
-						title='Duelo de prueba'
-						description='Quiz falso sin QR ni AR que termina en la vista 3D.'
+						title={s.duel.debugTitle}
+						description={s.duel.debugDescription}
 						onPress={() => router.push('/duel/debug')}
 					/>
 				)}
@@ -181,16 +185,16 @@ export default function ZooDeck() {
 				<ListCard
 					className='mt-6'
 					icon={QrCodeScanIcon}
-					title='Escanear QR'
-					description='Escanea la placa de un recinto y reta al animal.'
+					title={s.duel.scanQr}
+					description={s.duel.scanQrDescription}
 					onPress={() => router.push('/duel/scan')}
 				/>
 				<ListCard
 					className='mt-3'
 					tone='dark'
 					icon={SwordsIcon}
-					title='Duelos'
-					description='Reta a los animales del zoológico y gana su tarjeta.'
+					title={s.duel.duels}
+					description={s.duel.duelsDescription}
 					onPress={() => router.push('/deck/map')}
 				/>
 			</ScrollView>

@@ -1,3 +1,4 @@
+import { useStrings } from '@/hooks/useStrings'
 import { SegmentedTabs } from '@/components/ui/SegmentedTabs'
 import type { MyTicketsTab, Purchase } from '@/types/tickets'
 
@@ -14,13 +15,22 @@ export function TicketTabs({
 	historyPurchases,
 	onChangeTab,
 }: TicketTabsProps) {
+	const s = useStrings()
 	return (
 		<SegmentedTabs
 			value={tab}
 			onChange={onChangeTab}
 			tabs={[
-				{ key: 'active', label: 'Activas', count: activePurchases.length },
-				{ key: 'history', label: 'Historial', count: historyPurchases.length },
+				{
+					key: 'active',
+					label: s.tickets.activeTab,
+					count: activePurchases.length,
+				},
+				{
+					key: 'history',
+					label: s.tickets.history,
+					count: historyPurchases.length,
+				},
 			]}
 		/>
 	)

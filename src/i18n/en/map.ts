@@ -1,0 +1,33 @@
+import type { Strings } from '@/i18n/es'
+
+export const map: Strings['map'] = {
+	loading: 'Loading map…',
+	loadError: "We couldn't load the map",
+	title: 'Zoo map',
+	subtitle: 'Explore areas, paths and species',
+	inside: 'Inside',
+	outside: 'Outside',
+	yourLocation: 'Your location',
+	accuracy: (meters) => `Accuracy ±${meters} m`,
+	centerOnMe: 'Center on my location',
+	zoomIn: 'Zoom in',
+	zoomOut: 'Zoom out',
+	showRoute: (name) => `${name}, show route`,
+	walking: (distance, minutes) => `${distance} · ${minutes} walking`,
+	routeByPaths: 'Route along the paths',
+	species: 'Species',
+	pointOfInterest: 'Point of interest',
+	point: 'Point',
+	minimize: 'Minimize',
+	walkingLabel: 'Walking',
+	distance: 'Distance',
+	seeDestination: 'See destination',
+	noLocationTitle: 'No access to your location',
+	noLocationMessage: 'Turn on your location to calculate the route.',
+	noRouteTitle: "We can't calculate the route",
+	noRouteMessage:
+		'You need to be inside the zoo to calculate a route along its paths.',
+	pressHowTo: 'Tap “Directions” to calculate the route along the zoo paths.',
+	seeSpecies: 'See species',
+	howToGetThere: 'Directions',
+}

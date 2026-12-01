@@ -10,7 +10,7 @@ Read the exact versioned docs at https://docs.expo.dev/versions/v57.0.0/ before 
 
 ## Stack
 
-Expo SDK 57 · React Native 0.86 · expo-router (file routes in `src/app/`) · TypeScript strict · NativeWind v4 (Tailwind 3.4, `inlineRem: 16`) · SWR behind domain hooks · NetInfo · Hugeicons · MapLibre · Barlow + Noto Sans via `@expo-google-fonts` · ViroReact (AR/3D). Android app, tested on a real phone with a dev build (never Expo Go).
+Expo SDK 57 · React Native 0.86 · expo-router (file routes in `src/app/`) · TypeScript strict · NativeWind v4 (Tailwind 3.4, `inlineRem: 16`) · SWR behind domain hooks · NetInfo · Hugeicons · MapLibre · Barlow + Noto Sans via `@expo-google-fonts` · ViroReact (AR/3D) · Spanish and English texts in `src/i18n/` (expo-localization). Android app, tested on a real phone with a dev build (never Expo Go).
 
 ## Commands
 
@@ -71,6 +71,7 @@ src/
   utils/               Pure helpers (format.ts, date.ts, map.ts, zoodeck.ts…), no JSX
   theme/               colors.js (palette, single source), layout.ts (safe-area/footer spacing)
   contexts/            AuthContext (logged-in user), DuelContext (one duel, scoped to duel/)
+  i18n/                The app's texts: es/<area>.ts (reference, `Strings` type) and en/<area>.ts; language store
   global.css           Tailwind + type role classes (text-h1, text-body…)
 assets/models/         3D models for AR (.glb), typed in src/assets.d.ts
 docs/design/           Design PDFs (design-system.pdf, mobile-app.pdf)
@@ -87,6 +88,7 @@ Never put non-route files under `src/app/`: expo-router turns them into routes. 
 - **Style matches the surrounding code:** same naming, comment density and idioms. Comments explain _why_, briefly; don't narrate code.
 - **TypeScript:** no `any`. API shapes live in `src/types/<domain>.ts`. Import with the `@/` alias.
 - **Components:** one per file, named export (`Toast` and `FixedFooter` are default exports), a props type in the same file. Keep screens thin: they compose components and hold screen state.
+- **Text:** no literal text in components. Add every key to `src/i18n/es/<area>.ts` and `en/<area>.ts` (the typecheck fails if English lacks it). Texts with values are functions with the whole sentence per language; never concatenate translated pieces. Components (and their handlers): `const s = useStrings()`; utils that build text take `s: Strings` first; services and contexts call `getStrings()` when they run, never a component during render (React Compiler memoizes). Dates, numbers and money through `utils/format.ts` with `s`. Lint `i18next/no-literal-string` enforces it in JSX. Server content stays Spanish.
 - **Styling:** NativeWind `className` only. `StyleSheet.create` is banned by lint. Inline `style` only for animated values, values computed at runtime (insets, sizes from props or API) and Android-only props.
 - **Colors:** only palette tokens (`bg-esmeralda`, `text-tinta-2`, `border-card-border`, or `colors.<token>` in TS). Hex/rgb literals are banned by lint. Opacity via modifiers (`bg-tinta/[0.78]`). Don't add colors without the user's OK. The few allowed exceptions carry `// eslint-disable-next-line no-restricted-syntax -- <reason>`.
 - **Typography:** use the role classes from `global.css` (`text-h1`, `text-subtitle`, `text-h2`, `text-h3`, `text-body`, `text-meta`, `text-overline`, `text-button`) or the family classes (`font-display`, `font-display-x`, `font-sans`, `font-sans-semibold`, `font-sans-bold`, `font-sans-x`). Never add `font-bold`/`font-semibold`… weight classes: on Android a custom font's weight comes from its family, and mixing them falls back to the system font. Minimum text is 12px.
@@ -151,6 +153,7 @@ Jest (`jest-expo`) + React Native Testing Library + MSW 2. Details and examples 
 - RNTL 14 is async: `await render`, `await renderHook`, `await fireEvent.press`. Modals open a frame later: `findBy*`.
 - A known bug gets a `test.failing` that names the issue. No snapshots.
 - `npm run test:ci` enforces the coverage thresholds in `jest.config.js`: raise `global` when coverage grows, never lower a threshold to make CI pass.
+- Tests run in Spanish. Switching to English: `applyLanguagePreference('en')`, reset to `'es'` in `afterEach`; mock `expo-localization` when the phone's language matters.
 - Never upgrade MSW to 3 (ESM only, doesn't load in Jest 29).
 
 ## Design references

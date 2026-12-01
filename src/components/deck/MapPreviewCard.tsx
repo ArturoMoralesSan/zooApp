@@ -4,6 +4,7 @@ import { useIsFocused } from 'expo-router'
 import { useMemo } from 'react'
 import { Pressable, View } from 'react-native'
 
+import { useStrings } from '@/hooks/useStrings'
 import { MapLayers } from '@/components/map/MapLayers'
 import { Button } from '@/components/ui/Button'
 import { DuelMarker } from '@/components/zoodeck/DuelMarker'
@@ -38,6 +39,7 @@ export function MapPreviewCard({
 	onOpenMap,
 	className = '',
 }: MapPreviewCardProps) {
+	const s = useStrings()
 	const { zonesGeoJson, mapImages, pathsGeoJson, selectableItems } =
 		useMapFeatures(zones)
 
@@ -116,7 +118,7 @@ export function MapPreviewCard({
 			)}
 
 			<Button
-				title='Abrir mapa interactivo'
+				title={s.deck.openMap}
 				icon={MapIcon}
 				iconPosition='leading'
 				size='sm'

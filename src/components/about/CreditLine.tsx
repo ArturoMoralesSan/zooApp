@@ -1,5 +1,6 @@
 import { Linking, Text, View } from 'react-native'
 
+import { useStrings } from '@/hooks/useStrings'
 import { TextLink } from '@/components/ui/TextLink'
 import type { Credit } from '@/types/credits'
 
@@ -11,10 +12,11 @@ type CreditLineProps = {
 // it has (author, original work, licence text). "Basado en" and "Incluye"
 // lines are indented under their asset's origin.
 export function CreditLine({ credit }: CreditLineProps) {
+	const s = useStrings()
 	const links = [
-		{ label: 'Autor', url: credit.author?.url },
-		{ label: 'Obra original', url: credit.source?.url },
-		{ label: 'Licencia', url: credit.license.url },
+		{ label: s.about.author, url: credit.author?.url },
+		{ label: s.about.original, url: credit.source?.url },
+		{ label: s.about.license, url: credit.license.url },
 	].filter((link): link is { label: string; url: string } => Boolean(link.url))
 
 	const nested = credit.role !== 'origin'

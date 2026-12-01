@@ -1,4 +1,5 @@
 import { Card } from '@/components/ui/Card'
+import { useStrings } from '@/hooks/useStrings'
 import colors from '@/theme/colors'
 import { ActivityIndicator, Text, View } from 'react-native'
 
@@ -19,23 +20,25 @@ function Skeleton({ className }: { className: string }) {
 
 // Spinner and message inside a Card, with optional Niebla skeletons below.
 export function LoadingState({
-	message = 'Cargando…',
+	message,
 	layout,
 	className = '',
 }: LoadingStateProps) {
+	const s = useStrings()
+	const text = message ?? s.common.loading
 	return (
 		<View className={className}>
 			<Card>
 				<View
 					accessible
 					accessibilityRole='progressbar'
-					accessibilityLabel={message}
+					accessibilityLabel={text}
 					accessibilityLiveRegion='polite'
 					className='min-h-[190px] items-center justify-center gap-3'
 				>
 					<ActivityIndicator size='large' color={colors.esmeralda} />
 
-					<Text className='text-body text-center text-tinta-2'>{message}</Text>
+					<Text className='text-body text-center text-tinta-2'>{text}</Text>
 				</View>
 			</Card>
 

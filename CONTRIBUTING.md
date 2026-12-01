@@ -95,6 +95,16 @@ Match the surrounding code: same naming, comment density and idioms. Comments ex
 - Arbitrary values (`h-[180px]`) only when the design really needs them.
 - **Layout gotcha**: NativeWind's `flex-1` is not React Native's `flex: 1`. In a column whose height depends on its content, use `style={{ flex: 1 }}` (see `ListCard`).
 
+### Text and languages
+
+The app is in Spanish and English (see [ARCHITECTURE](docs/ARCHITECTURE.md#languages)). No text is written in a component:
+
+- Add it to the area's file in `src/i18n/es/` and the same key to `src/i18n/en/`. The typecheck fails until both have it.
+- A text with values is a function: `selectedCount: (count: number) => ...`. Write the whole sentence in each language; never join translated pieces.
+- In a component (its handlers included): `const s = useStrings()`, then `s.<area>.<key>`. In a util that builds text: take `s: Strings` as the first argument. Outside components (services, contexts): `getStrings()` when the code runs.
+- `npm run lint` rejects literal text in JSX and in text props (`title`, `label`, `message`, `accessibilityLabel`…).
+- Tests run in Spanish. A test that switches to English calls `applyLanguagePreference('en')` and resets it to `'es'` in `afterEach`.
+
 ### Icons and accessibility
 
 - Icons through the `Icon` wrapper (Hugeicons, default size 22, stroke 2.2).
@@ -145,6 +155,8 @@ The examples below build a hypothetical **Events** module (`/events` endpoint). 
    - Scrollable content: `useScrollBottomSpace(base)` from `@/theme/layout`.
    - Fixed footer: `FixedFooter` plus `useFixedFooterSpace()` for the scroll padding.
 
+Its texts go in a new area, `src/i18n/es/events.ts` and `src/i18n/en/events.ts`, added to both `index.ts` files (see [Text and languages](#text-and-languages)).
+
 Skeleton, based on [src/app/species/index.tsx](src/app/species/index.tsx):
 
 ```tsx
@@ -156,9 +168,11 @@ import { ScreenHeader } from '@/components/ui/TabHeader'
 import { TopBar } from '@/components/ui/TopBar'
 import { useScrolled } from '@/hooks/useScrolled'
 import { useSessionRedirect } from '@/hooks/useSessionRedirect'
+import { useStrings } from '@/hooks/useStrings'
 
 export default function EventsScreen() {
 	const { scrolled, pastTitle, onScroll, onTitleLayout } = useScrolled()
+	const s = useStrings()
 
 	useSessionRedirect()
 
@@ -166,7 +180,7 @@ export default function EventsScreen() {
 		<ScreenBackground>
 			<TopBar
 				onBack={() => router.back()}
-				title='Eventos'
+				title={s.events.title}
 				showTitle={pastTitle}
 				scrolled={scrolled}
 			/>
@@ -178,8 +192,8 @@ export default function EventsScreen() {
 				contentContainerClassName='grow px-5 pt-2'
 			>
 				<ScreenHeader
-					title='Eventos'
-					subtitle='Lo que pasa hoy en el zoológico.'
+					title={s.events.title}
+					subtitle={s.events.subtitle}
 					onLayout={onTitleLayout}
 				/>
 
@@ -251,13 +265,13 @@ const eventsQuery = useEvents()
 
 <QueryView
 	query={eventsQuery}
-	loadingMessage='Cargando eventos…'
-	errorTitle='No pudimos cargar los eventos'
+	loadingMessage={s.events.loading}
+	errorTitle={s.events.loadError}
 	isEmpty={(events) => events.length === 0}
 	empty={{
 		icon: Calendar03Icon,
-		title: 'No hay eventos',
-		message: 'Vuelve pronto.',
+		title: s.events.emptyTitle,
+		message: s.events.emptyMessage,
 	}}
 >
 	{(events) => events.map((event) => <EventCard key={event.id} event={event} />)}
@@ -284,12 +298,13 @@ export async function registerForEvent(id: number): Promise<Registration> {
 **2. Handler in the screen**:
 
 ```tsx
+const s = useStrings()
 const { refreshMyTickets } = useDataRefresh()
 
 const register = async () => {
 	// Offline: don't send, explain why.
 	if (await checkOffline()) {
-		notifyOffline('Necesitas conexión para registrarte.')
+		notifyOffline(s.events.registerOffline)
 		return
 	}
 
@@ -304,7 +319,7 @@ const register = async () => {
 		router.replace('/events/success')
 	} catch (err: unknown) {
 		if (isNetworkError(err)) {
-			notifyOffline('Necesitas conexión para registrarte.')
+			notifyOffline(s.events.registerOffline)
 			return
 		}
 
@@ -314,7 +329,7 @@ const register = async () => {
 			return
 		}
 
-		setError(err instanceof Error ? err.message : 'Intenta de nuevo.')
+		setError(err instanceof Error ? err.message : s.events.registerFailed)
 	} finally {
 		setLoading(false)
 	}
@@ -443,6 +458,7 @@ test('an owned card is a result, not an error', async () => {
 - RNTL 14 is async: `await render(...)`, `await renderHook(...)`, `await fireEvent.press(...)`. Our `Modal` opens one frame later, so look for its content with `findBy*`.
 - Assert rejections with `await expect(promise).rejects…`, never a `.catch` without an assertion.
 - A known bug gets a `test.failing` that names its issue, so CI flags it as soon as it's fixed. No snapshots.
+- The app's language lives in a module (`src/i18n/index.ts`) and starts in Spanish. A test that changes it resets it in `afterEach` with `applyLanguagePreference('es')`, and one that depends on the phone's language mocks `expo-localization` (`getLocales`, `useLocales`).
 - Don't upgrade MSW to 3: it's ESM-only and doesn't load in Jest 29.
 
 ## Testing on a device

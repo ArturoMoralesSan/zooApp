@@ -1,3 +1,4 @@
+import { useStrings } from '@/hooks/useStrings'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { SectionTitle } from '@/components/ui/SectionTitle'
@@ -56,21 +57,22 @@ export function PersonalDataSection({
 	saving,
 	onSave,
 }: PersonalDataSectionProps) {
+	const s = useStrings()
 	return (
 		<View className='bg-blanco'>
 			<View className='px-5 pb-6 pt-1'>
 				<Card>
 					<SectionTitle
-						title='Datos personales'
-						subtitle='Mantén actualizada tu información.'
+						title={s.profile.personalData}
+						subtitle={s.profile.personalDataSubtitle}
 						className=''
 					/>
 
 					<TextField
-						label='Nombre'
+						label={s.profile.name}
 						icon={UserIcon}
 						value={name}
-						placeholder='Nombre completo'
+						placeholder={s.profile.namePlaceholder}
 						error={errors.name}
 						onChangeText={(value) => {
 							setName(value)
@@ -80,10 +82,10 @@ export function PersonalDataSection({
 					/>
 
 					<TextField
-						label='Correo electrónico'
+						label={s.auth.email}
 						icon={Mail01Icon}
 						value={email}
-						placeholder='correo@ejemplo.com'
+						placeholder={s.auth.emailPlaceholder}
 						error={errors.email}
 						onChangeText={(value) => {
 							setEmail(value)
@@ -95,10 +97,10 @@ export function PersonalDataSection({
 					/>
 
 					<TextField
-						label='Teléfono'
+						label={s.profile.phone}
 						icon={Call02Icon}
 						value={phone}
-						placeholder='Número de teléfono'
+						placeholder={s.profile.phonePlaceholder}
 						error={errors.phone}
 						onChangeText={(value) => {
 							setPhone(value)
@@ -108,10 +110,10 @@ export function PersonalDataSection({
 					/>
 
 					<TextField
-						label='Fecha de nacimiento'
+						label={s.profile.birthDate}
 						icon={Calendar03Icon}
 						value={birthDate}
-						placeholder='Seleccionar fecha'
+						placeholder={s.profile.birthDatePlaceholder}
 						error={errors.birth_date}
 						onPress={() => setShowDatePicker(true)}
 					/>
@@ -127,10 +129,10 @@ export function PersonalDataSection({
 					)}
 
 					<TextField
-						label='Ciudad'
+						label={s.profile.city}
 						icon={Location01Icon}
 						value={city}
-						placeholder='Ciudad'
+						placeholder={s.profile.city}
 						error={errors.city}
 						onChangeText={(value) => {
 							setCity(value)
@@ -139,10 +141,10 @@ export function PersonalDataSection({
 					/>
 
 					<TextField
-						label='País'
+						label={s.profile.country}
 						icon={Globe02Icon}
 						value={country}
-						placeholder='País'
+						placeholder={s.profile.country}
 						error={errors.country}
 						onChangeText={(value) => {
 							setCountry(value)
@@ -151,7 +153,7 @@ export function PersonalDataSection({
 					/>
 
 					<Button
-						title='Guardar cambios'
+						title={s.profile.save}
 						onPress={onSave}
 						loading={saving}
 						className='mt-8'

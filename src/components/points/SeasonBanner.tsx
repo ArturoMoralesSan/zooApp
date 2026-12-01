@@ -9,6 +9,7 @@ import {
 	View,
 } from 'react-native'
 
+import { useStrings } from '@/hooks/useStrings'
 import { FocusRing, useFocusRing } from '@/components/ui/FocusRing'
 import { Icon } from '@/components/ui/Icon'
 import { usePointSeason } from '@/hooks/usePointSeason'
@@ -31,6 +32,7 @@ type SeasonBannerProps = {
 // Opens the detail screen; closing it hides it on every tab until the
 // season's title changes. Renders nothing without a visible season.
 export function SeasonBanner({ onDismiss, className = '' }: SeasonBannerProps) {
+	const s = useStrings()
 	const { data: season } = usePointSeason()
 	const { dismissed, dismiss } = useSeasonDismissal(season?.title)
 	const visible = Boolean(season) && !dismissed
@@ -86,9 +88,9 @@ export function SeasonBanner({ onDismiss, className = '' }: SeasonBannerProps) {
 				onPress={() => router.push('/points/season')}
 				accessibilityRole='button'
 				accessibilityLabel={[
-					`Temporada de puntos: ${asSentence(season.title)}`,
+					s.points.seasonLabel(asSentence(season.title)),
 					season.message && asSentence(season.message),
-					'Ver cambios',
+					s.points.seeChanges,
 				]
 					.filter(Boolean)
 					.join(' ')}
@@ -108,7 +110,7 @@ export function SeasonBanner({ onDismiss, className = '' }: SeasonBannerProps) {
 
 				<View style={{ flex: 1, minWidth: 0 }}>
 					<Text className='text-overline' style={{ color: tones.text }}>
-						Temporada de puntos
+						{s.points.season}
 					</Text>
 					<Text
 						className='text-h3 mt-0.5'
@@ -132,7 +134,7 @@ export function SeasonBanner({ onDismiss, className = '' }: SeasonBannerProps) {
 							className='font-sans-bold text-[14px]'
 							style={{ color: tones.text }}
 						>
-							Ver cambios
+							{s.points.seeChanges}
 						</Text>
 						<Icon icon={ArrowRight01Icon} size={18} color={tones.text} strong />
 					</View>
@@ -150,7 +152,7 @@ export function SeasonBanner({ onDismiss, className = '' }: SeasonBannerProps) {
 					}}
 					hitSlop={4}
 					accessibilityRole='button'
-					accessibilityLabel='Cerrar aviso de temporada'
+					accessibilityLabel={s.points.closeSeasonNotice}
 					{...close.focusProps}
 					className={`h-10 w-10 items-center justify-center rounded-xl active:opacity-70 ${close.focused ? 'border-2 border-bosque' : ''}`}
 				>

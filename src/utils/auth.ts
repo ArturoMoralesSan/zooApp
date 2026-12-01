@@ -1,42 +1,46 @@
+import type { Strings } from '@/i18n'
 import type { RegisterFormErrors } from '@/types/auth'
 
-export function validateRegisterForm({
-	name,
-	email,
-	password,
-	passwordConfirmation,
-	ageConfirmed,
-}: {
-	name: string
-	email: string
-	password: string
-	passwordConfirmation: string
-	ageConfirmed: boolean
-}): RegisterFormErrors {
+export function validateRegisterForm(
+	s: Strings,
+	{
+		name,
+		email,
+		password,
+		passwordConfirmation,
+		ageConfirmed,
+	}: {
+		name: string
+		email: string
+		password: string
+		passwordConfirmation: string
+		ageConfirmed: boolean
+	},
+): RegisterFormErrors {
 	const localErrors: RegisterFormErrors = {}
 
 	if (!name.trim()) {
-		localErrors.name = 'El nombre es obligatorio.'
+		localErrors.name = s.auth.nameRequired
 	}
 
 	if (!email.trim()) {
-		localErrors.email = 'El correo electrónico es obligatorio.'
+		localErrors.email = s.auth.emailRequired
 	}
 
 	if (!password) {
-		localErrors.password = 'La contraseña es obligatoria.'
+		localErrors.password = s.auth.passwordRequired
 	} else if (password.length < 8) {
-		localErrors.password = 'La contraseña debe tener al menos 8 caracteres.'
+		localErrors.password = s.auth.passwordTooShort
 	}
 
 	if (!passwordConfirmation) {
-		localErrors.password_confirmation = 'Confirma tu contraseña.'
+		localErrors.password_confirmation = s.auth.confirmationRequired
 	} else if (password !== passwordConfirmation) {
-		localErrors.password_confirmation = 'Las contraseñas no coinciden.'
+		localErrors.password_confirmation = s.auth.passwordsDontMatch
 	}
 
 	if (!ageConfirmed) {
-		localErrors.age_confirmed = 'Confirma tu edad para crear la cuenta.'
+		localErrors.age_confirmed = s.auth.ageRequired
 	}
 
 	return localErrors

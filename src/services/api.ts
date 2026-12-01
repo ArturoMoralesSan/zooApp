@@ -1,3 +1,5 @@
+import { getLanguage, getStrings } from '@/i18n'
+
 import { getToken } from './token'
 
 const ENV_URL: string | undefined = process.env.EXPO_PUBLIC_API_URL
@@ -36,7 +38,7 @@ export class ApiValidationError extends ApiError {
 // server (no network, DNS, timeout); request() rethrows it as NetworkError.
 export class NetworkError extends Error {
 	constructor() {
-		super('Sin conexión')
+		super(getStrings().common.offlineTitle)
 		this.name = 'NetworkError'
 	}
 }
@@ -57,6 +59,9 @@ export async function request(
 	const headers = new Headers({
 		Accept: 'application/json',
 		'Content-Type': 'application/json',
+		// The server's content is Spanish only for now; this lets it answer in
+		// the app's language once it supports it.
+		'Accept-Language': getLanguage(),
 	})
 
 	new Headers(options.headers).forEach((value, key) => headers.set(key, value))
@@ -102,7 +107,7 @@ export async function readResponse<T>(response: Response): Promise<T> {
 		// An HTML error page (a proxy, a crashed server) or a truncated body:
 		// a server error that keeps its status.
 		throw new ApiError(
-			`El servidor no respondió como esperábamos (${response.status}). Inténtalo más tarde.`,
+			getStrings().common.apiBadResponse(response.status),
 			response.status,
 		)
 	}
@@ -116,7 +121,7 @@ export async function readResponse<T>(response: Response): Promise<T> {
 
 		if (response.status === 422 && errorData.errors) {
 			throw new ApiValidationError(
-				errorData.message || 'Revisa los datos ingresados.',
+				errorData.message || getStrings().common.apiInvalidData,
 				errorData.errors,
 				response.status,
 			)
@@ -131,7 +136,7 @@ export async function readResponse<T>(response: Response): Promise<T> {
 		}
 
 		throw new ApiError(
-			errorData.message || `Error de API (${response.status})`,
+			errorData.message || getStrings().common.apiError(response.status),
 			response.status,
 			errorData.data,
 		)

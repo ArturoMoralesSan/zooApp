@@ -1,3 +1,4 @@
+import { useStrings } from '@/hooks/useStrings'
 import { Icon } from '@/components/ui/Icon'
 import { Add01Icon } from '@hugeicons/core-free-icons'
 import { type User } from '@/services/auth'
@@ -38,6 +39,7 @@ export function ProfileHeader({
 	uploadingAvatar,
 	onPickAvatar,
 }: ProfileHeaderProps) {
+	const s = useStrings()
 	return (
 		<View className='relative'>
 			<Animated.Image
@@ -51,7 +53,7 @@ export function ProfileHeader({
 					onPress={onPickAvatar}
 					disabled={uploadingAvatar}
 					accessibilityRole='button'
-					accessibilityLabel='Cambiar foto de perfil'
+					accessibilityLabel={s.profile.changePhoto}
 				>
 					<Animated.View
 						className='h-[88px] w-[88px] items-center justify-center overflow-hidden rounded-full border-[3px] border-blanco bg-esmeralda'
@@ -98,7 +100,7 @@ export function ProfileHeader({
 						transform: [{ translateY: nameTranslateY }],
 					}}
 				>
-					{user?.name || 'Visitante'}
+					{user?.name || s.profile.visitor}
 				</Animated.Text>
 
 				<Animated.Text

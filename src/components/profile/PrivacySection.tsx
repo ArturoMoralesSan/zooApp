@@ -1,6 +1,7 @@
 import { Delete02Icon } from '@hugeicons/core-free-icons'
 import { View } from 'react-native'
 
+import { useStrings } from '@/hooks/useStrings'
 import { Card } from '@/components/ui/Card'
 import { ListCard } from '@/components/ui/ListCard'
 import { SectionTitle } from '@/components/ui/SectionTitle'
@@ -27,18 +28,19 @@ export function PrivacySection({
 	onConsentChange,
 	onDeleteAccount,
 }: PrivacySectionProps) {
+	const s = useStrings()
 	return (
 		<View className='px-5 pb-12'>
 			<Card>
 				<SectionTitle
-					title='Privacidad'
-					subtitle='Decide para qué podemos usar tus datos. Puedes cambiarlo cuando quieras.'
+					title={s.profile.privacy}
+					subtitle={s.profile.privacySubtitle}
 				/>
 
 				<View className='gap-3'>
 					<Toggle
-						label='Novedades y promociones'
-						description='Quiero recibir promociones, eventos y novedades del zoológico.'
+						label={s.profile.marketing}
+						description={s.auth.register.marketing}
 						value={marketing}
 						disabled={savingConsent !== null}
 						onValueChange={(value) =>
@@ -47,8 +49,8 @@ export function PrivacySection({
 					/>
 
 					<Toggle
-						label='Estadísticas de uso'
-						description='Permito usar estadísticas de mi uso de la app para mejorarla.'
+						label={s.profile.statistics}
+						description={s.auth.register.statistics}
 						value={statistics}
 						disabled={savingConsent !== null}
 						onValueChange={(value) =>
@@ -58,15 +60,15 @@ export function PrivacySection({
 				</View>
 
 				<TextLink
-					label='Aviso de privacidad'
+					label={s.profile.privacyNotice}
 					onPress={() => void openLegalPage('privacy')}
 					className='mt-2 self-start'
 				/>
 			</Card>
 
 			<ListCard
-				title='Eliminar cuenta'
-				description='Borra tu cuenta y tus datos de forma permanente.'
+				title={s.profile.deleteAccount}
+				description={s.profile.deleteAccountDescription}
 				icon={Delete02Icon}
 				iconTone='danger'
 				onPress={onDeleteAccount}

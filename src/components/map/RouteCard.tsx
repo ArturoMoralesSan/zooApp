@@ -1,5 +1,6 @@
 import { Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useStrings } from '@/hooks/useStrings'
 import { SelectedItemThumb } from '@/components/map/SelectedItemThumb'
 import { Button } from '@/components/ui/Button'
 import { IconButton } from '@/components/ui/IconButton'
@@ -37,6 +38,7 @@ export function RouteCard({
 	onShowDestination,
 	onViewSpecies,
 }: RouteCardProps) {
+	const s = useStrings()
 	const insets = useSafeAreaInsets()
 	const canRoute = Boolean(userLocation) && isUserInsideZoo
 
@@ -52,7 +54,9 @@ export function RouteCard({
 
 				<View className='min-w-0 flex-1'>
 					<Text className='text-overline text-esmeralda'>
-						{selectedItem.type === 'species' ? 'Especie' : 'Punto de interés'}
+						{selectedItem.type === 'species'
+							? s.map.species
+							: s.map.pointOfInterest}
 					</Text>
 
 					<Text className='text-h3 mt-0.5 text-tinta' numberOfLines={1}>
@@ -63,7 +67,7 @@ export function RouteCard({
 				<IconButton
 					icon={ArrowDown01Icon}
 					onPress={onCollapse}
-					accessibilityLabel='Minimizar'
+					accessibilityLabel={s.map.minimize}
 				/>
 			</View>
 
@@ -85,18 +89,18 @@ export function RouteCard({
 					<View className='mt-4 flex-row gap-3'>
 						<StatCard
 							layout='overline'
-							label='Caminando'
+							label={s.map.walkingLabel}
 							value={formatMinutes(route.distance / 80)}
 						/>
 						<StatCard
 							layout='overline'
-							label='Distancia'
+							label={s.map.distance}
 							value={formatDistance(route.distance)}
 						/>
 					</View>
 
 					<Button
-						title='Ver destino'
+						title={s.map.seeDestination}
 						variant='secondary'
 						icon={Location01Icon}
 						iconPosition='leading'
@@ -109,29 +113,26 @@ export function RouteCard({
 					{!userLocation ? (
 						<Notice
 							tone='warning'
-							title='Sin acceso a tu ubicación'
-							message='Activa la ubicación para calcular la ruta.'
+							title={s.map.noLocationTitle}
+							message={s.map.noLocationMessage}
 							className='mt-4'
 						/>
 					) : !isUserInsideZoo ? (
 						<Notice
 							tone='warning'
-							title='No podemos calcular la ruta'
-							message='Debes estar dentro del zoológico para calcular una ruta por los caminos internos.'
+							title={s.map.noRouteTitle}
+							message={s.map.noRouteMessage}
 							className='mt-4'
 						/>
 					) : (
-						<Text className='text-meta mt-3'>
-							Presiona “Cómo llegar” para calcular la ruta por los caminos del
-							zoológico.
-						</Text>
+						<Text className='text-meta mt-3'>{s.map.pressHowTo}</Text>
 					)}
 
 					<View className='mt-4 flex-row gap-3'>
 						{onViewSpecies && (
 							<View className='flex-1'>
 								<Button
-									title='Ver especie'
+									title={s.map.seeSpecies}
 									variant='secondary'
 									onPress={onViewSpecies}
 								/>
@@ -140,7 +141,7 @@ export function RouteCard({
 
 						<View className='flex-1'>
 							<Button
-								title='Cómo llegar'
+								title={s.map.howToGetThere}
 								icon={WalkingIcon}
 								iconPosition='leading'
 								onPress={onHowToGetThere}

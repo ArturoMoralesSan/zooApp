@@ -1,3 +1,4 @@
+import { useStrings } from '@/hooks/useStrings'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
@@ -21,6 +22,7 @@ type PurchaseCardProps = {
 }
 
 export function PurchaseCard({ purchase, onShowQr }: PurchaseCardProps) {
+	const s = useStrings()
 	const active = getActiveCount(purchase) > 0
 
 	return (
@@ -29,12 +31,18 @@ export function PurchaseCard({ purchase, onShowQr }: PurchaseCardProps) {
 				<IconBox icon={Ticket01Icon} />
 
 				<View className='min-w-0 flex-1'>
-					<Text className='text-h3 text-tinta'>Compra #{purchase.orderId}</Text>
+					<Text className='text-h3 text-tinta'>
+						{s.tickets.purchaseTitle(purchase.orderId)}
+					</Text>
 					<Text className='text-meta mt-1'>{purchase.folio}</Text>
 				</View>
 
 				<Badge
-					label={active ? 'Activa' : getTicketStatus(purchase.tickets[0])}
+					label={
+						active
+							? s.tickets.status.active
+							: getTicketStatus(s, purchase.tickets[0])
+					}
 					tone={active ? 'success' : getTicketStatusTone(purchase.tickets[0])}
 				/>
 			</View>
@@ -43,31 +51,37 @@ export function PurchaseCard({ purchase, onShowQr }: PurchaseCardProps) {
 
 			<View className='flex-row justify-between gap-3'>
 				<View className='flex-1'>
-					<Text className='text-overline text-tinta-2'>Fecha de compra</Text>
-
-					<Text className='mt-1 font-sans-bold text-[13px] text-tinta'>
-						{formatDate(purchase.createdAt)}
+					<Text className='text-overline text-tinta-2'>
+						{s.tickets.purchaseDate}
 					</Text>
 
-					{formatTime(purchase.createdAt) ? (
+					<Text className='mt-1 font-sans-bold text-[13px] text-tinta'>
+						{formatDate(s, purchase.createdAt)}
+					</Text>
+
+					{formatTime(s, purchase.createdAt) ? (
 						<Text className='text-meta mt-0.5'>
-							{formatTime(purchase.createdAt)}
+							{formatTime(s, purchase.createdAt)}
 						</Text>
 					) : null}
 				</View>
 
 				<View className='items-end'>
-					<Text className='text-overline text-tinta-2'>Total</Text>
+					<Text className='text-overline text-tinta-2'>{s.tickets.total}</Text>
 					<Text className='mt-1 font-display-x text-[17px] text-bosque'>
-						{formatCurrency(purchase.total)}
+						{formatCurrency(s, purchase.total)}
 					</Text>
 				</View>
 			</View>
 
-			<Chip look='hoja' label={getTicketSummary(purchase)} className='mt-3' />
+			<Chip
+				look='hoja'
+				label={getTicketSummary(s, purchase)}
+				className='mt-3'
+			/>
 
 			<Button
-				title='Ver códigos QR'
+				title={s.tickets.showQr}
 				icon={QrCodeIcon}
 				iconPosition='leading'
 				onPress={onShowQr}

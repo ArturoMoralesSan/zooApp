@@ -1,4 +1,5 @@
 import { IconButton } from '@/components/ui/IconButton'
+import { useStrings } from '@/hooks/useStrings'
 import { ArrowLeft01Icon } from '@hugeicons/core-free-icons'
 import { Animated } from 'react-native'
 
@@ -21,8 +22,10 @@ export default function BackButton({
 	position = 'absolute',
 	top = 56,
 	left = 20,
-	accessibilityLabel = 'Regresar',
+	accessibilityLabel,
 }: BackButtonProps) {
+	const s = useStrings()
+
 	return (
 		// Animated.View keeps inline styles: opacity is animated and
 		// position/top/left come from props.
@@ -38,7 +41,7 @@ export default function BackButton({
 				icon={ArrowLeft01Icon}
 				onPress={onPress}
 				variant={variant}
-				accessibilityLabel={accessibilityLabel}
+				accessibilityLabel={accessibilityLabel ?? s.common.back}
 			/>
 		</Animated.View>
 	)

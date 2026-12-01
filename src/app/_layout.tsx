@@ -15,12 +15,13 @@ import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { OfflinePackSync } from '@/components/deck/OfflinePackSync'
 import { OfflineBanner } from '@/components/ui/OfflineBanner'
 import { AuthProvider } from '@/contexts/AuthContext'
+import { useLanguageSetup } from '@/hooks/useLanguage'
 import { DataProvider } from '@/services/swr-config'
 import { StatusBar } from 'expo-status-bar'
 import '../global.css'
 
-// Keep the native splash up until the fonts are ready, so the first screen
-// never renders in the system font.
+// Keep the native splash up until the fonts and the language are ready, so
+// the first screen never renders in the system font or the wrong language.
 SplashScreen.preventAutoHideAsync()
 
 export default function RootLayout() {
@@ -32,14 +33,17 @@ export default function RootLayout() {
 		NotoSans_700Bold,
 		NotoSans_800ExtraBold,
 	})
+	// The first screen must already be in the saved language.
+	const languageReady = useLanguageSetup()
+	const fontsReady = fontsLoaded || !!fontError
 
 	useEffect(() => {
-		if (fontsLoaded || fontError) {
+		if (fontsReady && languageReady) {
 			SplashScreen.hideAsync()
 		}
-	}, [fontsLoaded, fontError])
+	}, [fontsReady, languageReady])
 
-	if (!fontsLoaded && !fontError) {
+	if (!fontsReady || !languageReady) {
 		return null
 	}
 

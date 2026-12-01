@@ -1,3 +1,4 @@
+import { getStrings } from '@/i18n'
 import type {
 	Species,
 	SpeciesDetail,
@@ -24,7 +25,7 @@ export async function getSpeciesById(
 	const response = await api<SpeciesDetailResponse>(speciesKeys.detail(id))
 
 	if (!response.success || !response.data?.species) {
-		throw new Error('No fue posible obtener la información de la especie.')
+		throw new Error(getStrings().species.loadFailed)
 	}
 
 	return response.data.species

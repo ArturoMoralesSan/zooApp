@@ -1,7 +1,8 @@
+import type { Strings } from '@/i18n'
 import type { BadgeTone } from '@/components/ui/Badge'
 import type { Donation } from '@/types/donations'
 
-export function getDonationStatus(donation: Donation): string {
+export function getDonationStatus(s: Strings, donation: Donation): string {
 	const status = String(donation.status ?? '').toLowerCase()
 
 	switch (status) {
@@ -9,25 +10,25 @@ export function getDonationStatus(donation: Donation): string {
 		case 'complete':
 		case 'completada':
 		case 'completado':
-			return 'Completada'
+			return s.donations.status.completed
 
 		case 'pending':
 		case 'pendiente':
-			return 'Pendiente'
+			return s.donations.status.pending
 
 		case 'cancelled':
 		case 'canceled':
 		case 'cancelado':
 		case 'cancelada':
-			return 'Cancelada'
+			return s.donations.status.cancelled
 
 		case 'failed':
 		case 'fallida':
 		case 'fallido':
-			return 'Fallida'
+			return s.donations.status.failed
 
 		default:
-			return donation.status || 'Registrada'
+			return donation.status || s.donations.status.registered
 	}
 }
 

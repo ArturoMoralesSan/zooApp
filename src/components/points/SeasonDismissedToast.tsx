@@ -1,5 +1,6 @@
 import { UserGroupIcon } from '@hugeicons/core-free-icons'
 
+import { useStrings } from '@/hooks/useStrings'
 import Toast from '@/components/ui/Toast'
 
 type SeasonDismissedToastProps = {
@@ -13,12 +14,13 @@ export function SeasonDismissedToast({
 	visible,
 	onHide,
 }: SeasonDismissedToastProps) {
+	const s = useStrings()
 	return (
 		<Toast
 			visible={visible}
 			icon={UserGroupIcon}
-			title='Aviso cerrado'
-			message='Puedes ver los cambios de la temporada en MiZoo, en tu nivel.'
+			title={s.points.noticeClosedTitle}
+			message={s.points.noticeClosedMessage}
 			onHide={onHide}
 		/>
 	)
