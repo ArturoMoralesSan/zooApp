@@ -22,6 +22,21 @@ export type UserGamification = {
 	points_to_next_level?: number
 }
 
+// Accounts created before consents existed have null dates and versions and
+// both consents false.
+export type UserConsents = {
+	age_confirmed_at: string | null
+	marketing_consent: boolean
+	marketing_consent_at: string | null
+	statistics_consent: boolean
+	statistics_consent_at: string | null
+	privacy_version: string | null
+	terms_version: string | null
+	legal_accepted_at: string | null
+}
+
+export type ConsentKey = 'marketing_consent' | 'statistics_consent'
+
 export type User = {
 	id: number
 	name: string
@@ -32,6 +47,8 @@ export type User = {
 	qr_token?: string | null
 	profile?: UserProfile | null
 	gamification?: UserGamification | null
+	// Sent with the profile (GET and PUT /profile).
+	consents?: UserConsents
 }
 
 export type ProfileResponse = {
@@ -59,4 +76,7 @@ export type UpdateProfileBody = {
 	birth_date: string | null
 	city: string | null
 	country: string | null
+	// Left out = the stored value is kept.
+	marketing_consent?: boolean
+	statistics_consent?: boolean
 }

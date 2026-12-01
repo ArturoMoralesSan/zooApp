@@ -4,7 +4,8 @@ import colors from '@/theme/colors'
 import type { IconSvgElement } from '@hugeicons/react-native'
 import { ActivityIndicator, Pressable, Text, View } from 'react-native'
 
-type ButtonVariant = 'primary' | 'secondary'
+// danger: only for an action that can't be undone (Eliminar cuenta).
+type ButtonVariant = 'primary' | 'secondary' | 'danger'
 
 type ButtonProps = {
 	title: string
@@ -40,6 +41,17 @@ const variants = {
 		text: 'text-bosque',
 		disabledText: 'text-apagado',
 		icon: colors.bosque,
+		disabledIcon: colors.apagado,
+	},
+	// The palette's Error is the "Eliminar" color; Tinta over it darkens the
+	// bottom border the way Bosque does on the primary.
+	danger: {
+		base: 'border-b-[3px] border-b-tinta/40 bg-error active:opacity-90',
+		focused: 'border-2 border-b-[3px] border-bosque bg-error',
+		disabled: 'border-b-[3px] border-b-card-border bg-niebla',
+		text: 'text-blanco',
+		disabledText: 'text-apagado',
+		icon: colors.blanco,
 		disabledIcon: colors.apagado,
 	},
 }

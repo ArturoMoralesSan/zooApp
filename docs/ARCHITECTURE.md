@@ -78,7 +78,8 @@ src/app/
   points/              season (what the active points season changes)
   settings/            index (preferences: AR placement and graphics are saved, the rest a draft), graphics (Calidad gráfica), storage (what the app keeps on the phone)
   about/               index (team, legal texts), credits (content credits per card), licenses (by licence); draft data
-  map.tsx profile.tsx +not-found.tsx
+  profile/             index (profile, consents), delete-account (Perfil → Eliminar cuenta)
+  map.tsx +not-found.tsx
 ```
 
 The root layout ([src/app/_layout.tsx](../src/app/_layout.tsx)) keeps the native splash up until the fonts load, then mounts the providers in this order:
@@ -128,6 +129,8 @@ export async function getSpecies(): Promise<Species[]> {
 
 `legal.ts` is not an API domain: the privacy notice and the terms live on the landing site, so the Instituto can change them without an app release. `openLegalPage('privacy' | 'terms')` opens them in a Custom Tab (`expo-web-browser`, in the app's task so Back returns to the screen) and shows the offline notice instead when there's no connection.
 
+The optional consents (`marketing_consent`, `statistics_consent`) come in `user.consents` from `GET /profile` and change from the Privacidad switches in Perfil, each saved on its own. `PUT /profile` needs `name` and `email` and clears the personal fields it doesn't get, so a switch sends the profile as the server last returned it plus the consent: unsaved edits in the form stay unsaved.
+
 ### Reads: hooks + SWR
 
 [src/hooks/useQuery.ts](../src/hooks/useQuery.ts) wraps SWR and returns a small `QueryResult<T>` (`data`, `error`, `isLoading`, `refresh`). Domain hooks are one-liners on top of it:
@@ -164,15 +167,15 @@ Writes are plain async service functions (e.g. `createDonation` in `services/don
 
 There is no global store. State lives in three places:
 
-| Kind                | Where                                                                                                                                                                                                         |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Server data         | SWR cache, through domain hooks                                                                                                                                                                               |
-| Session             | `AuthContext` ([src/contexts/AuthContext.tsx](../src/contexts/AuthContext.tsx)): `user`, `isAuthenticated`, `login`, `register`, `logout`, `refreshUser`. The user itself is an SWR query (`useCurrentUser`). |
-| A multi-screen flow | A context scoped to that flow's layout, e.g. `DuelContext`, provided by `src/app/duel/_layout.tsx` for scan → play → review                                                                                   |
-| Device preferences  | SecureStore, through [`services/preferences.ts`](../src/services/preferences.ts) (AR placement, read with `useArPlacement`) and [`services/hints.ts`](../src/services/hints.ts) (one-time hints)              |
-| Screen UI           | `useState` in the screen                                                                                                                                                                                      |
+| Kind                | Where                                                                                                                                                                                                                          |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Server data         | SWR cache, through domain hooks                                                                                                                                                                                                |
+| Session             | `AuthContext` ([src/contexts/AuthContext.tsx](../src/contexts/AuthContext.tsx)): `user`, `isAuthenticated`, `login`, `register`, `logout`, `deleteAccount`, `refreshUser`. The user itself is an SWR query (`useCurrentUser`). |
+| A multi-screen flow | A context scoped to that flow's layout, e.g. `DuelContext`, provided by `src/app/duel/_layout.tsx` for scan → play → review                                                                                                    |
+| Device preferences  | SecureStore, through [`services/preferences.ts`](../src/services/preferences.ts) (AR placement, read with `useArPlacement`) and [`services/hints.ts`](../src/services/hints.ts) (one-time hints)                               |
+| Screen UI           | `useState` in the screen                                                                                                                                                                                                       |
 
-On logout, `useDataRefresh().clearCache()` drops every cached response so nothing leaks into the next account, even if deleting the cards fails, and the user's decrypted cards are deleted. When an account signs in, any other account's decrypted cards still on the phone (a delete that failed at logout) are deleted too.
+On logout, and after the server deletes the account (`DELETE /account`, which also revokes the token), `useDataRefresh().clearCache()` drops every cached response so nothing leaks into the next account, even if deleting the cards fails, and the user's decrypted cards are deleted. When an account signs in, any other account's decrypted cards still on the phone (a delete that failed at logout) are deleted too.
 
 ## Offline support
 
