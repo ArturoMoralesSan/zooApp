@@ -72,6 +72,11 @@ export const settings = {
 			description:
 				'Sombras en tiempo real y la sabana completa en la vista 360°.',
 		},
+		medium: {
+			label: 'Media',
+			description:
+				'La sabana y su sombra en la vista 360°, sin sombra en tiempo real en AR: la cámara abre sin trabarse.',
+		},
 		saver: {
 			label: 'Ahorro',
 			description:
@@ -82,6 +87,8 @@ export const settings = {
 			description: 'Elige tú cada efecto, abajo.',
 		},
 	},
+	graphicsAutoPicks: (level: string) =>
+		`Se ajusta a tu teléfono. En este: ${level}.`,
 	storage: 'Almacenamiento',
 	spaceAndDownloads: 'Espacio y descargas',
 	inUse: (size: string) => `${size} en uso`,

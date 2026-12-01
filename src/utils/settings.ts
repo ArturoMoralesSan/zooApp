@@ -1,4 +1,5 @@
 import {
+	BalanceScaleIcon,
 	DashboardSpeed01Icon,
 	Globe02Icon,
 	LanguageSquareIcon,
@@ -70,15 +71,27 @@ export function graphicsOptions(s: Strings): SettingOption<GraphicsQuality>[] {
 	return [
 		{ value: 'auto', icon: DashboardSpeed01Icon, ...levels.auto },
 		{ value: 'high', icon: SparklesIcon, ...levels.high },
+		{ value: 'medium', icon: BalanceScaleIcon, ...levels.medium },
 		{ value: 'saver', icon: Leaf01Icon, ...levels.saver },
 		{ value: 'custom', icon: SlidersHorizontalIcon, ...levels.custom },
 	]
 }
 
-export const GRAPHICS_PRESETS: Record<'high' | 'saver', GraphicsEffects> = {
+type GraphicsLevel = 'high' | 'medium' | 'saver'
+
+// Media drops only the AR live shadow: the phone freezes while it starts on
+// 4 GB phones. The 360° one starts without a freeze, so it stays.
+export const GRAPHICS_PRESETS: Record<GraphicsLevel, GraphicsEffects> = {
 	high: {
 		arDaylight: true,
 		arLiveShadow: true,
+		arBlob: true,
+		view360Scenario: true,
+		view360LiveShadow: true,
+	},
+	medium: {
+		arDaylight: true,
+		arLiveShadow: false,
 		arBlob: true,
 		view360Scenario: true,
 		view360LiveShadow: true,
@@ -94,11 +107,12 @@ export const GRAPHICS_PRESETS: Record<'high' | 'saver', GraphicsEffects> = {
 
 // Weight of each effect, from a moto g 5G (2024): the savanna costs about
 // 80 MB of graphics memory; the live shadows no measurable fps (AR stays
-// at 30, the 360° view at 60), only a little work per frame; the light and
-// the blob next to nothing.
+// at 30, the 360° view at 60), but the AR one freezes 4 GB phones while it
+// starts, so it weighs next to the savanna; the light and the blob next to
+// nothing.
 const EFFECT_COST: Record<keyof GraphicsEffects, number> = {
 	arDaylight: 0.5,
-	arLiveShadow: 1,
+	arLiveShadow: 4,
 	arBlob: 0.5,
 	view360Scenario: 5,
 	view360LiveShadow: 1,
@@ -121,19 +135,21 @@ export function graphicsLoad(effects: GraphicsEffects): GraphicsLoad {
 }
 
 const GB = 1024 ** 3
-// 'auto' saves on phones under 3 GB of memory, or when the system doesn't
-// say. Not 4 GB: a phone sold with 4 reports about 3.4 (the system keeps
-// the rest) and runs Alta at full speed. expo-device's year class isn't
+// 'auto' goes by the memory the system reports, which is less than the box
+// says (it keeps some): a phone sold with 4 GB reports about 3.4, one sold
+// with 6 about 5.5. Under 3 GB, or when the system doesn't say, Ahorro;
+// 4 GB phones get Media; 6 GB and up, Alta. expo-device's year class isn't
 // used: on Android it's guessed from an old RAM/CPU table, and a 2024 moto
 // g with 4 GB reads as 2015.
-const AUTO_MIN_MEMORY = 3 * GB
+const AUTO_MEDIUM_MEMORY = 3 * GB
+const AUTO_HIGH_MEMORY = 5 * GB
 
-export function autoGraphicsLevel(device: DeviceClass): 'high' | 'saver' {
+export function autoGraphicsLevel(device: DeviceClass): GraphicsLevel {
 	const { totalMemory } = device
 
-	return totalMemory !== null && totalMemory >= AUTO_MIN_MEMORY
-		? 'high'
-		: 'saver'
+	if (totalMemory === null || totalMemory < AUTO_MEDIUM_MEMORY) return 'saver'
+
+	return totalMemory < AUTO_HIGH_MEMORY ? 'medium' : 'high'
 }
 
 export function optionLabel<T extends string>(
