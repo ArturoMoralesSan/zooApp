@@ -14,6 +14,9 @@ jest.mock('@react-native-community/netinfo', () =>
 	jest.requireActual('./mocks/netinfo'),
 )
 jest.mock('expo-file-system', () => jest.requireActual('./mocks/file-system'))
+jest.mock('@maplibre/maplibre-react-native', () =>
+	jest.requireActual('./mocks/maplibre'),
+)
 
 // expo-crypto's own JS on its web backend (WebCrypto): real AES-GCM and
 // SHA-256 instead of the native module, which Jest can't load.

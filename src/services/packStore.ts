@@ -57,7 +57,7 @@ export type StoredCards = {
 const LAST_USER_KEY = 'zooapp_pack_user'
 
 export const packsDir = new Directory(Paths.document, 'packs')
-const cardsRoot = new Directory(Paths.document, 'cards')
+export const cardsRoot = new Directory(Paths.document, 'cards')
 
 export const assetKey = (cardId: number, kind: PackKind) => `${cardId}-${kind}`
 

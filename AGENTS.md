@@ -55,7 +55,7 @@ src/
                        map (duel map), offline (pack)
     duel/              _layout (DuelProvider): scan → play → review, debug
     points/            season: what the active points season changes
-    settings/          index (preferences), graphics (Calidad gráfica), storage (what the app keeps, links to each download)
+    settings/          index (preferences), graphics (Calidad gráfica), storage (measures what the app keeps, frees temp files, links to each download)
     about/             index (team), credits (content credits per card), licenses (grouped by licence)
     profile/           index (profile + Privacidad consents), delete-account
     map.tsx +not-found.tsx
@@ -147,7 +147,7 @@ Never put non-route files under `src/app/`: expo-router turns them into routes. 
 Jest (`jest-expo`) + React Native Testing Library + MSW 2. Details and examples in [CONTRIBUTING](CONTRIBUTING.md#automated-tests).
 
 - Files in `__tests__/<same path as src>/<name>.test.ts(x)`. Import test globals from `@jest/globals` (TypeScript 6 doesn't load `@types/jest` on its own).
-- Mock only native modules. SecureStore, NetInfo and `expo-file-system` are already in-memory fakes and expo-crypto runs on WebCrypto (`jest/setup.ts`); the network goes through MSW (`test-utils/server.ts`), and an unhandled request fails the test.
+- Mock only native modules. SecureStore, NetInfo, `expo-file-system` and MapLibre's `OfflineManager` are already in-memory fakes and expo-crypto runs on WebCrypto (`jest/setup.ts`); the network goes through MSW (`test-utils/server.ts`), and an unhandled request fails the test.
 - Per file when needed: `expo-router` (`test-utils/router.ts`), `react-native-safe-area-context/jest/mock`, `react-native-keyboard-controller/jest`, ViroReact (`test-utils/ar.ts`, with `ViroARSceneNavigatorStub` for AR screens), expo-camera, expo-location. Anything importing `services/photo` also mocks `react-native-view-shot`, `expo-media-library` and `expo-sharing`.
 - `packSync`, `packStore`, `cards` and `useArAvailability` keep state in the module: one stateful scenario per test file.
 - RNTL 14 is async: `await render`, `await renderHook`, `await fireEvent.press`. Modals open a frame later: `findBy*`.
