@@ -195,7 +195,7 @@ eas submit -p android --latest
 ## Roadmap
 
 - **Payment provider integration**: connect ticket purchases and donations to a payment gateway.
-- **Settings**: on the screen (Panel → Configuración) the language, the animal view (AR or 360°), the AR placement and the graphics quality are saved and used; the other choices are a visual draft: dark mode and storage (a summary that links to each download, such as the ZooDeck pack).
+- **Settings**: on the screen (Panel → Configuración) the language, the animal view (AR or 360°), the AR placement and the graphics quality are saved and used; storage shows what the app keeps on the phone (the ZooDeck pack and the temporary files of 3D models, images and map tiles), frees the temporary files and links to each download; dark mode is still a visual draft.
 - **Server content in English**: species, cards, duel questions, credits and API messages come from the server in Spanish. The app already sends `Accept-Language` (`es` or `en`); the backend needs translated fields and a way to enter them in the admin panel, and the app must then refresh its cached data when the language changes. The privacy notice, the terms and the Play Store listing are also Spanish only.
 - **AR lighting from the room**: match the animal's light to ARCore's estimate. Viro runs ARCore in HDR mode and doesn't pass the estimate to JS, so it needs a change in Viro's native code.
 - **Duel timer**: a time limit per question, starting once the animal is placed in AR (or the 360° view has loaded), so looking for a surface never counts.
