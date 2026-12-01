@@ -1,9 +1,10 @@
-import { UserGroupIcon } from '@hugeicons/core-free-icons'
+import { Cards01Icon, UserGroupIcon } from '@hugeicons/core-free-icons'
 import { router } from 'expo-router'
 import { useState } from 'react'
 import { RefreshControl, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
+import { CollectionProgressCard } from '@/components/mizoo/CollectionProgressCard'
 import { LevelCard } from '@/components/mizoo/LevelCard'
 import { SeeMoreTile } from '@/components/mizoo/SeeMoreTile'
 import { SpeciesTile } from '@/components/mizoo/SpeciesTile'
@@ -15,6 +16,7 @@ import { SectionTitle } from '@/components/ui/SectionTitle'
 import { TabHeader } from '@/components/ui/TabHeader'
 import { TextLink } from '@/components/ui/TextLink'
 import { useAuth } from '@/contexts/AuthContext'
+import { useCards } from '@/hooks/useCards'
 import { usePointSeason } from '@/hooks/usePointSeason'
 import { useProfile } from '@/hooks/useProfile'
 import { useScrolled } from '@/hooks/useScrolled'
@@ -33,6 +35,7 @@ export default function MiZoo() {
 
 	const { user, refreshUser } = useAuth()
 	const profile = useProfile()
+	const cards = useCards()
 	const speciesQuery = useSpecies()
 	const season = usePointSeason()
 
@@ -45,6 +48,7 @@ export default function MiZoo() {
 
 		try {
 			await Promise.all([
+				cards.refresh(),
 				speciesQuery.refresh(),
 				profile.refresh(),
 				refreshUser(),
@@ -108,6 +112,40 @@ export default function MiZoo() {
 				/>
 
 				<SeasonBanner className='mt-3' />
+
+				{/* TU COLECCIÓN: ZooDeck progress, the way to earn points */}
+				<View className='mt-6'>
+					<SectionTitle
+						title='Tu colección'
+						trailing={
+							<TextLink
+								label='Ver todas'
+								onPress={() => router.push('/deck')}
+							/>
+						}
+					/>
+
+					<QueryView
+						query={cards}
+						loadingMessage='Cargando tu colección…'
+						errorTitle='No pudimos cargar tu colección'
+						isEmpty={(list) => list.length === 0}
+						empty={{
+							icon: Cards01Icon,
+							title: 'Aún no hay tarjetas',
+							message: 'Pronto podrás capturar a los animales del zoológico.',
+						}}
+					>
+						{(list) => (
+							<CollectionProgressCard
+								owned={list.filter((card) => card.encountered).length}
+								total={list.length}
+								onCapture={() => router.push('/deck/map')}
+								onOpenCollection={() => router.push('/deck')}
+							/>
+						)}
+					</QueryView>
+				</View>
 
 				{/* ESPECIES: replaces A-06's card collection */}
 				<View className='mt-6'>
