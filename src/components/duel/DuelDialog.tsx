@@ -1,4 +1,5 @@
 import type { IconSvgElement } from '@hugeicons/react-native'
+import { type ImageContentPosition, Image as ExpoImage } from 'expo-image'
 import type { ReactNode } from 'react'
 import { Image, Text, View } from 'react-native'
 
@@ -18,6 +19,9 @@ type DuelDialogProps = {
 	// Animal illustration on a Hoja box (A-19, A-23) or the full card (A-22).
 	image?: string | null
 	imageLook?: 'illustration' | 'card'
+	// Crops the image with "cover", keeping this point in frame (a card's
+	// thumbnail); without it the whole image shows ("contain").
+	imagePosition?: ImageContentPosition
 	overline?: string
 	title?: string
 	message?: string
@@ -36,6 +40,7 @@ export function DuelDialog({
 	visible,
 	image,
 	imageLook = 'illustration',
+	imagePosition,
 	overline,
 	title,
 	message,
@@ -56,7 +61,17 @@ export function DuelDialog({
 			{image !== undefined &&
 				(imageLook === 'card' ? (
 					<View className='mb-5 items-center'>
-						{image ? (
+						{image && imagePosition ? (
+							<View className='aspect-[0.7] w-[160px] overflow-hidden rounded-xl bg-hoja'>
+								<ExpoImage
+									source={{ uri: image }}
+									contentFit='cover'
+									contentPosition={imagePosition}
+									accessibilityIgnoresInvertColors
+									style={{ width: '100%', height: '100%' }}
+								/>
+							</View>
+						) : image ? (
 							<Image
 								source={{ uri: image }}
 								resizeMode='contain'
@@ -69,14 +84,23 @@ export function DuelDialog({
 					</View>
 				) : (
 					<View className='mb-5 h-[140px] overflow-hidden rounded-2xl bg-hoja'>
-						{image && (
-							<Image
-								source={{ uri: image }}
-								resizeMode='contain'
-								accessibilityIgnoresInvertColors
-								className='h-full w-full'
-							/>
-						)}
+						{image &&
+							(imagePosition ? (
+								<ExpoImage
+									source={{ uri: image }}
+									contentFit='cover'
+									contentPosition={imagePosition}
+									accessibilityIgnoresInvertColors
+									style={{ width: '100%', height: '100%' }}
+								/>
+							) : (
+								<Image
+									source={{ uri: image }}
+									resizeMode='contain'
+									accessibilityIgnoresInvertColors
+									className='h-full w-full'
+								/>
+							))}
 					</View>
 				))}
 
