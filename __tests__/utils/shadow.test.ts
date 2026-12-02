@@ -28,10 +28,14 @@ test('measures size, footprint and height from the bounding box', () => {
 })
 
 test('the shadow box grows with the animal, within limits', () => {
+	expect(shadowBox(0.4)).toBe(2)
+	expect(shadowBox(1)).toBe(3)
+	expect(shadowBox(3)).toBe(9)
+	expect(shadowBox(12)).toBe(30)
+})
+
+test('an animal that was not measured gets a box that fits most', () => {
 	expect(shadowBox(0)).toBe(8)
-	expect(shadowBox(1)).toBe(8)
-	expect(shadowBox(3)).toBe(15)
-	expect(shadowBox(10)).toBe(30)
 })
 
 test('the shadow camera sits up-light from the target', () => {
