@@ -70,7 +70,6 @@ src/app/
     mizoo.tsx          MiZoo
     zoodeek.tsx        ZooDeck
     panel.tsx          Panel
-    ar.tsx             Standalone AR placement screen, not shown in the tab bar
   species/             index, [id]
   tickets/             index → summary → success, my-tickets
   donations/           index → summary → success, history
