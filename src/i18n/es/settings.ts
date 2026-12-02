@@ -85,7 +85,7 @@ export const settings = {
 		medium: {
 			label: 'Media',
 			description:
-				'La sabana y su sombra en la vista 360°, sin sombra en tiempo real en AR: la cámara abre sin trabarse.',
+				'La sabana y su sombra en la vista 360°, sin sombra en tiempo real en AR: la cámara usa menos memoria.',
 		},
 		saver: {
 			label: 'Ahorro',

@@ -9,12 +9,10 @@ import {
 
 const GB = 1024 ** 3
 
-test('auto picks Alta from 6 GB, Media on 4 GB phones', () => {
-	// The system reports less than the box: about 5.5 for 6 GB, 3.4 for 4.
-	expect(autoGraphicsLevel({ totalMemory: 5.5 * GB })).toBe('high')
+test('auto picks Alta from 4 GB phones up', () => {
+	// The system reports less than the box: about 3.4 for 4 GB.
+	expect(autoGraphicsLevel({ totalMemory: 3.4 * GB })).toBe('high')
 	expect(autoGraphicsLevel({ totalMemory: 8 * GB })).toBe('high')
-	expect(autoGraphicsLevel({ totalMemory: 3.4 * GB })).toBe('medium')
-	expect(autoGraphicsLevel({ totalMemory: 4.8 * GB })).toBe('medium')
 })
 
 test('auto saves on little memory, or when the phone doesn’t say', () => {
@@ -55,7 +53,7 @@ test('a level resolves to its effects; Personalizada to the user’s mix', () =>
 	expect(resolveGraphics('saver', mix, recent)).toEqual(GRAPHICS_PRESETS.saver)
 	expect(resolveGraphics('auto', mix, recent)).toEqual(GRAPHICS_PRESETS.high)
 	expect(resolveGraphics('medium', mix, old)).toEqual(GRAPHICS_PRESETS.medium)
-	expect(resolveGraphics('auto', mix, mid)).toEqual(GRAPHICS_PRESETS.medium)
+	expect(resolveGraphics('auto', mix, mid)).toEqual(GRAPHICS_PRESETS.high)
 	expect(resolveGraphics('auto', mix, old)).toEqual(GRAPHICS_PRESETS.saver)
 	expect(resolveGraphics('custom', mix, recent)).toEqual(mix)
 	// The 360° shadow needs the savanna.
