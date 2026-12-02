@@ -49,7 +49,7 @@ src/
   app/                 Routes only (expo-router). Every file here becomes a screen.
     _layout.tsx        Providers (SafeArea, Keyboard, DataProvider, Auth) + OfflinePackSync + OfflineBanner
     index → splash     Session check, then (tabs) or login; login, register, forgot-password
-    (tabs)/            Tab bar: index (Explore), mizoo, zoodeek (ZooDeck), panel; ar is hidden
+    (tabs)/            Tab bar: index (Explore), mizoo, zoodeek (ZooDeck), panel
     tickets/ donations/ species/   Stack screens per module
     deck/              Card collection: index, [id] (3D), ar/[id], selfie/[id], photo (share),
                        map (duel map), offline (pack)
