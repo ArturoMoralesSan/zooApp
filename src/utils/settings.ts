@@ -79,8 +79,8 @@ export function graphicsOptions(s: Strings): SettingOption<GraphicsQuality>[] {
 
 type GraphicsLevel = 'high' | 'medium' | 'saver'
 
-// Media drops only the AR live shadow: the phone freezes while it starts on
-// 4 GB phones. The 360° one starts without a freeze, so it stays.
+// Media drops only the AR live shadow: in AR its map takes memory next to the
+// camera and ARCore.
 export const GRAPHICS_PRESETS: Record<GraphicsLevel, GraphicsEffects> = {
 	high: {
 		arDaylight: true,
@@ -106,10 +106,10 @@ export const GRAPHICS_PRESETS: Record<GraphicsLevel, GraphicsEffects> = {
 }
 
 // Weight of each effect, from a moto g 5G (2024): the savanna costs about
-// 80 MB of graphics memory; the live shadows no measurable fps (AR stays
-// at 30, the 360° view at 60), but the AR one freezes 4 GB phones while it
-// starts, so it weighs next to the savanna; the light and the blob next to
-// nothing.
+// 80 MB of graphics memory; a live shadow 128 MB (see SHADOW_MAP_SIZE) and no
+// measurable fps (AR stays at 30, the 360° view at 60). The AR one weighs
+// more because the camera and ARCore run next to it; the light and the blob
+// next to nothing.
 const EFFECT_COST: Record<keyof GraphicsEffects, number> = {
 	arDaylight: 0.5,
 	arLiveShadow: 4,
@@ -136,20 +136,16 @@ export function graphicsLoad(effects: GraphicsEffects): GraphicsLoad {
 
 const GB = 1024 ** 3
 // 'auto' goes by the memory the system reports, which is less than the box
-// says (it keeps some): a phone sold with 4 GB reports about 3.4, one sold
-// with 6 about 5.5. Under 3 GB, or when the system doesn't say, Ahorro;
-// 4 GB phones get Media; 6 GB and up, Alta. expo-device's year class isn't
-// used: on Android it's guessed from an old RAM/CPU table, and a 2024 moto
-// g with 4 GB reads as 2015.
-const AUTO_MEDIUM_MEMORY = 3 * GB
-const AUTO_HIGH_MEMORY = 5 * GB
+// says (it keeps some): a phone sold with 4 GB reports about 3.4. Alta from
+// there up; under 3 GB, or when the system doesn't say, Ahorro. expo-device's
+// year class isn't used: on Android it's guessed from an old RAM/CPU table,
+// and a 2024 moto g with 4 GB reads as 2015.
+const AUTO_HIGH_MEMORY = 3 * GB
 
-export function autoGraphicsLevel(device: DeviceClass): GraphicsLevel {
-	const { totalMemory } = device
-
-	if (totalMemory === null || totalMemory < AUTO_MEDIUM_MEMORY) return 'saver'
-
-	return totalMemory < AUTO_HIGH_MEMORY ? 'medium' : 'high'
+export function autoGraphicsLevel({ totalMemory }: DeviceClass): GraphicsLevel {
+	return totalMemory !== null && totalMemory >= AUTO_HIGH_MEMORY
+		? 'high'
+		: 'saver'
 }
 
 export function optionLabel<T extends string>(
