@@ -125,6 +125,7 @@ npx expo start
 | `EXPO_PUBLIC_ZOODECK_VISIT_CHECKS` | no       | `0` (dev only) disables the "you must be at the zoo" checks, so duels can be tested anywhere.           |
 | `EXPO_PUBLIC_ZOODECK_FORCE_360`    | no       | `1` (dev only) shows the 360° view instead of AR, to test it on any phone.                              |
 | `EXPO_PUBLIC_ZOODECK_NOAR_SUPPORT` | no       | `1` (dev only) makes any phone behave as one without ARCore (360° view, no AR selfie).                  |
+| `EXPO_PUBLIC_ZOODECK_NO_GYRO`      | no       | `1` (dev only) makes the 360° view behave as on a phone without a gyroscope (fixed camera).             |
 
 Restart Metro with `npx expo start -c` after changing `.env`: the values are written into the bundle.
 
