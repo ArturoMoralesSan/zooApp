@@ -1,7 +1,5 @@
 import { Image } from 'react-native'
 
-import cardTestImage from '@/assets/models/card_test.png'
-import modelTest from '@/assets/models/model_test.glb'
 import colors from '@/theme/colors'
 import type {
 	DuelAnswer,
@@ -42,8 +40,21 @@ export const ZOODECK_NO_AR =
 // duel.
 export const DEBUG_DUEL_CODE = 'zoodeck-debug'
 
+// Debug assets. A release bundle folds `__DEV__` to false before Metro
+// collects dependencies, so these requires vanish and the files never ship.
+// They must stay requires inside this ternary: a top-level import would
+// always be bundled.
+const DEBUG_MODEL: number | null = __DEV__
+	? // eslint-disable-next-line @typescript-eslint/no-require-imports -- must be a require so release builds drop it
+		require('@/assets/models/debug/hipo.glb')
+	: null
+const DEBUG_IMAGE: number | null = __DEV__
+	? require('@/assets/models/debug/hipo-card.webp')
+	: null
+
 // Bundled assets served by Metro, as URLs like the API's.
-const assetUrl = (asset: number) => Image.resolveAssetSource(asset).uri
+const assetUrl = (asset: number | null) =>
+	asset === null ? '' : Image.resolveAssetSource(asset).uri
 
 export const DEBUG_CARD: OwnedCard = {
 	id: -1,
@@ -51,10 +62,10 @@ export const DEBUG_CARD: OwnedCard = {
 	name: 'Animal de prueba',
 	rarity: 'rara',
 	category_name: 'Depuración',
-	thumbnail_image: assetUrl(cardTestImage),
-	card_image_url: assetUrl(cardTestImage),
+	thumbnail_image: assetUrl(DEBUG_IMAGE),
+	card_image_url: assetUrl(DEBUG_IMAGE),
 	stats: { astucia: 50, rapidez: 50, fuerza: 50 },
-	model_url: assetUrl(modelTest),
+	model_url: assetUrl(DEBUG_MODEL),
 }
 
 const MAX_ATTEMPTS = 3
