@@ -83,7 +83,7 @@ export const settings: Strings['settings'] = {
 		medium: {
 			label: 'Medium',
 			description:
-				'The savanna and its shadow in the 360° view, no real-time shadow in AR: the camera opens without stuttering.',
+				'The savanna and its shadow in the 360° view, no real-time shadow in AR: the camera uses less memory.',
 		},
 		saver: {
 			label: 'Saver',

@@ -199,8 +199,9 @@ function PlanePlacement({
 			<ArLights
 				daylight={graphics.arDaylight}
 				direction={placement?.light ?? DEFAULT_LIGHT_DIRECTION}
-				shadow={
-					graphics.arLiveShadow && placement && dimensions
+				liveShadow={graphics.arLiveShadow}
+				animal={
+					placement && dimensions
 						? { target: placement.position, size: dimensions.size }
 						: null
 				}
@@ -565,8 +566,9 @@ function AutoPlacement({
 			<ArLights
 				daylight={graphics.arDaylight}
 				direction={landed?.light ?? DEFAULT_LIGHT_DIRECTION}
-				shadow={
-					graphics.arLiveShadow && landed && dimensions
+				liveShadow={graphics.arLiveShadow}
+				animal={
+					landed && dimensions
 						? { target: landed.position, size: dimensions.size }
 						: null
 				}
