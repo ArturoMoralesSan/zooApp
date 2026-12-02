@@ -20,6 +20,7 @@ export const ar: Strings['ar'] = {
 	unsupportedPrefix: "Your phone doesn't support AR. ",
 	hint360: (name) =>
 		`360° view: move your phone to look around and drag to turn ${name}.`,
+	hint360Fixed: (name) => `360° view: drag to turn ${name}.`,
 	recenter: 'Recenter view',
 	placeAgain: 'Place again',
 	selfie: 'Selfie',

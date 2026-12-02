@@ -21,6 +21,7 @@ export const ar = {
 	unsupportedPrefix: 'Tu teléfono no es compatible con AR. ',
 	hint360: (name: string) =>
 		`Vista 360°: mueve el teléfono para mirar alrededor y arrastra para girar a ${name}.`,
+	hint360Fixed: (name: string) => `Vista 360°: arrastra para girar a ${name}.`,
 	recenter: 'Centrar vista',
 	placeAgain: 'Colocar de nuevo',
 	selfie: 'Selfie',

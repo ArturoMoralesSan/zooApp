@@ -128,6 +128,8 @@ export default function CardArScreen() {
 	const [view360, setView360] = useState<View360Status>('loading')
 	// Viewer360's loading cover: recentering waits until it has faded out.
 	const [view360Covered, setView360Covered] = useState(true)
+	// No gyroscope: nothing to recenter, and other controls to explain.
+	const [view360Fixed, setView360Fixed] = useState(false)
 	// The 360° view's controls are explained once per device; null while the
 	// flag is read, so a user who has seen them never gets a flash of it.
 	const [show360Hint, setShow360Hint] = useState<boolean | null>(null)
@@ -353,6 +355,7 @@ export default function CardArScreen() {
 					onModelLoaded={on360Loaded}
 					onModelError={on360Error}
 					onCoverChange={setView360Covered}
+					onFixedCameraChange={setView360Fixed}
 				/>
 			)}
 
@@ -423,7 +426,7 @@ export default function CardArScreen() {
 						) : show360Hint ? (
 							<CameraNotice
 								icon={Rotate360Icon}
-								message={`${availability === 'unsupported' ? s.ar.unsupportedPrefix : ''}${s.ar.hint360(name)}`}
+								message={`${availability === 'unsupported' ? s.ar.unsupportedPrefix : ''}${view360Fixed ? s.ar.hint360Fixed(name) : s.ar.hint360(name)}`}
 								className='mt-4'
 								onDismiss={() => setShow360Hint(false)}
 							/>
@@ -471,7 +474,10 @@ export default function CardArScreen() {
 						pointerEvents='box-none'
 						className={showSwitch ? 'h-[76px] justify-center' : ''}
 					>
-						{show360 && view360 === 'loaded' && !view360Covered ? (
+						{show360 &&
+						view360 === 'loaded' &&
+						!view360Covered &&
+						!view360Fixed ? (
 							<View className='items-center'>
 								<RoundCameraButton
 									icon={CenterFocusIcon}
