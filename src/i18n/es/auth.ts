@@ -7,7 +7,8 @@ export const auth = {
 	nameRequired: 'El nombre es obligatorio.',
 	emailRequired: 'El correo electrónico es obligatorio.',
 	passwordRequired: 'La contraseña es obligatoria.',
-	passwordTooShort: 'La contraseña debe tener al menos 8 caracteres.',
+	passwordTooShort:
+		'La contraseña debe tener al menos 8 caracteres, con letras y números.',
 	confirmationRequired: 'Confirma tu contraseña.',
 	passwordsDontMatch: 'Las contraseñas no coinciden.',
 	ageRequired: 'Confirma tu edad para crear la cuenta.',
@@ -33,7 +34,7 @@ export const auth = {
 		subtitle: 'Únete a ZooApp y comienza a descubrir el zoológico.',
 		name: 'Nombre completo',
 		namePlaceholder: 'Tu nombre',
-		passwordPlaceholder: 'Mínimo 8 caracteres',
+		passwordPlaceholder: 'Mínimo 8, con letras y números',
 		confirmPassword: 'Confirmar contraseña',
 		showConfirmation: 'Mostrar confirmación de contraseña',
 		hideConfirmation: 'Ocultar confirmación de contraseña',
@@ -46,8 +47,14 @@ export const auth = {
 		optional: 'Opcional',
 		marketing: 'Quiero recibir promociones, eventos y novedades del zoológico.',
 		statistics: 'Permito usar estadísticas de mi uso de la app para mejorarla.',
-		legalNotice:
-			'Al crear tu cuenta aceptas los Términos y condiciones y el Aviso de privacidad.',
+		// The whole sentence with the two links in place (rendered inline).
+		legalNotice: <T>(terms: T, privacy: T): (string | T)[] => [
+			'Al crear tu cuenta aceptas los ',
+			terms,
+			' y el ',
+			privacy,
+			'.',
+		],
 		terms: 'Términos y condiciones',
 		privacy: 'Aviso de privacidad',
 	},

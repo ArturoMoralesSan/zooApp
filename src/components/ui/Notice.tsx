@@ -1,11 +1,15 @@
 import { Icon } from '@/components/ui/Icon'
 import colors from '@/theme/colors'
-import { Alert02Icon, Tick02Icon } from '@hugeicons/core-free-icons'
+import {
+	Alert02Icon,
+	InformationCircleIcon,
+	Tick02Icon,
+} from '@hugeicons/core-free-icons'
 import type { IconSvgElement } from '@hugeicons/react-native'
 import type { ReactNode } from 'react'
 import { Text, View } from 'react-native'
 
-export type NoticeTone = 'success' | 'error' | 'warning'
+export type NoticeTone = 'success' | 'error' | 'warning' | 'info'
 
 type NoticeProps = {
 	tone: NoticeTone
@@ -43,10 +47,18 @@ const tones = {
 		title: 'text-aviso-text',
 		message: 'text-aviso-text',
 	},
+	info: {
+		box: 'border-card-border bg-blanco',
+		iconBox: 'bg-hoja',
+		icon: InformationCircleIcon,
+		iconColor: colors.bosque,
+		title: 'text-tinta',
+		message: 'text-tinta-2',
+	},
 }
 
 // Status message with icon, title and text: success on Bosque, error on
-// Fondo error, warning on Aviso. Inline in forms, floating in Toast.
+// Fondo error, warning on Aviso, plain facts (info) on white. Inline in forms, floating in Toast.
 export function Notice({
 	tone,
 	title,

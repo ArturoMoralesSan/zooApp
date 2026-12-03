@@ -5,14 +5,20 @@ import { rotateAroundY, type Vec3 } from '@/utils/view360'
 // animal casts; a directional light draws it through an orthographic shadow
 // camera that sits up-light from the animal and grows with it.
 
-export const SHADOW_MAP_SIZE = 2048
+// Viro allocates 32 layers of this size for any number of lights: 1024 takes
+// 128 MB of graphics memory, 2048 took 512 MB and froze AR for seconds.
+export const SHADOW_MAP_SIZE = 1024
 // How far up-light the shadow camera sits; its depth range reaches twice
 // as far, past the animal.
 export const SHADOW_CAMERA_DISTANCE = 15
-// The box grows with the animal: a low sun casts long shadows.
-const SHADOW_PER_SIZE = 5
-const MIN_SHADOW_BOX = 8
+// The box only has to fit the animal: seen along the light, its shadow lines
+// up with it however long it is. Centred on the feet, animated animals need
+// up to 2.2 times their size.
+const SHADOW_PER_SIZE = 3
+const MIN_SHADOW_BOX = 2
 const MAX_SHADOW_BOX = 30
+// For an animal that couldn't be measured.
+const UNMEASURED_SHADOW_BOX = 8
 // The contact shadow spreads a little past the animal's footprint.
 const BLOB_SPREAD = 1.4
 // In AR the light comes from above, tilted this much toward the camera's
@@ -48,8 +54,11 @@ export function dimensionsOf(box: BoundingBox): Dimensions {
 	}
 }
 
-// Side of the orthographic shadow camera's box, in metres.
+// Side of the orthographic shadow camera's box, in metres. Size 0 is an
+// animal not measured (yet).
 export function shadowBox(size: number) {
+	if (size === 0) return UNMEASURED_SHADOW_BOX
+
 	return Math.min(
 		MAX_SHADOW_BOX,
 		Math.max(MIN_SHADOW_BOX, size * SHADOW_PER_SIZE),
