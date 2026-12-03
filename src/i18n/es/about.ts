@@ -53,8 +53,10 @@ export const about = {
 	noLicenses: 'Aún no hay licencias que mostrar',
 	tapLicense: 'Toca una licencia para ver qué permite y qué obras la usan.',
 	works: (count: number) => (count === 1 ? '1 obra' : `${count} obras`),
-	softwareSoon:
-		'Aquí verás las licencias de las librerías de código abierto que usa la app.',
+	tapSoftwareLicense:
+		'Toca una licencia para ver las librerías de código abierto que la usan.',
+	libraries: (count: number) =>
+		count === 1 ? '1 librería' : `${count} librerías`,
 	readLicense: 'Leer la licencia completa',
 	worksWithLicense: (count: number) =>
 		count === 1
