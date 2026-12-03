@@ -19,6 +19,7 @@ import { SectionTitle } from '@/components/ui/SectionTitle'
 import { TabHeader } from '@/components/ui/TabHeader'
 import Toast, { type ToastType } from '@/components/ui/Toast'
 import { useNetworkStatus } from '@/hooks/useNetworkStatus'
+import { usePaymentStatus } from '@/hooks/usePaymentStatus'
 import { useProfile } from '@/hooks/useProfile'
 import { isNetworkError } from '@/services/api'
 import { notifyOffline } from '@/services/offline-notice'
@@ -71,6 +72,9 @@ export default function Panel() {
 	const user = profileError ? null : (profile ?? null)
 
 	const { isOffline } = useNetworkStatus()
+
+	// "Mis donaciones" shows only while the server allows donating.
+	const { donationsEnabled } = usePaymentStatus()
 
 	useSessionRedirect()
 
@@ -184,13 +188,15 @@ export default function Panel() {
 						onPress={() => router.push('/tickets/my-tickets')}
 					/>
 
-					<ListCard
-						className='mb-3'
-						icon={HeartIcon}
-						title={s.donations.myDonations}
-						description={s.explore.myDonationsDescription}
-						onPress={() => router.push('/donations/history')}
-					/>
+					{donationsEnabled && (
+						<ListCard
+							className='mb-3'
+							icon={HeartIcon}
+							title={s.donations.myDonations}
+							description={s.explore.myDonationsDescription}
+							onPress={() => router.push('/donations/history')}
+						/>
+					)}
 				</View>
 
 				{/* AYUDA */}

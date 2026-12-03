@@ -18,13 +18,6 @@ import type { PointsAward } from '@/types/points'
 export const ZOODECK_QUIZ_DEBUG =
 	__DEV__ && process.env.EXPO_PUBLIC_ZOODECK_QUIZ_DEBUG === '1'
 
-// EXPO_PUBLIC_ZOODECK_VISIT_CHECKS=0 lets duels be tested away from the zoo:
-// the app stops asking for location for duels and visit reasons (location,
-// outside the zoo, no ticket) no longer disable anything. The server still
-// decides with its own APP_ZOODECK_ENFORCE_VALIDATIONS flag.
-export const ZOODECK_VISIT_CHECKS =
-	!__DEV__ || process.env.EXPO_PUBLIC_ZOODECK_VISIT_CHECKS !== '0'
-
 // Dev only (EXPO_PUBLIC_ZOODECK_FORCE_360=1): the 360° view replaces AR on
 // a phone that supports it, to test the fallback.
 export const ZOODECK_FORCE_360 =

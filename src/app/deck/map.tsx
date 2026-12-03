@@ -32,7 +32,6 @@ import {
 	pointInGeometry,
 } from '@/utils/map'
 import { duelCardOf, zoneNamesByItem } from '@/utils/zoodeck'
-import { ZOODECK_VISIT_CHECKS } from '@/utils/zoodeckDebug'
 
 const NO_ZONES: Zone[] = []
 
@@ -135,7 +134,6 @@ export default function ZooDeckMapScreen() {
 	// A location_required from before the first fix (or from the previous
 	// key, while the one with coordinates loads) isn't the real answer yet.
 	const visitReason =
-		ZOODECK_VISIT_CHECKS &&
 		visit?.enforced &&
 		visit.reason &&
 		!(
@@ -148,11 +146,7 @@ export default function ZooDeckMapScreen() {
 	// The server answers per card on scan; this only spares a useless trip.
 	// Not for outside_zoo: this key is rounded, so at the edge it can disagree
 	// with the server, and the scanner checks the raw fix itself.
-	const canScan =
-		!ZOODECK_VISIT_CHECKS ||
-		!visit ||
-		visit.can_duel ||
-		visit.reason === 'outside_zoo'
+	const canScan = !visit || visit.can_duel || visit.reason === 'outside_zoo'
 
 	const selectItem = (item: SelectableItem) => {
 		setSelectedId(item.id)

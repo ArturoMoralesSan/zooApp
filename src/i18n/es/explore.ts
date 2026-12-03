@@ -27,7 +27,6 @@ export const explore = {
 	donate: 'Apoya al zoológico',
 	donateDescription:
 		'Tu donación ayuda a cuidar y proteger a nuestros animales.',
-	donateSoon: 'Pronto podrás donar desde la app.',
 	// Panel
 	qrOffline: 'Conéctate a internet para ver tu código QR.',
 	qrTitle: 'Código QR',
