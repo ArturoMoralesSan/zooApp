@@ -11,7 +11,6 @@ let flags: DebugModule
 beforeAll(() => {
 	dev.__DEV__ = false
 	process.env.EXPO_PUBLIC_ZOODECK_QUIZ_DEBUG = '1'
-	process.env.EXPO_PUBLIC_ZOODECK_VISIT_CHECKS = '0'
 	process.env.EXPO_PUBLIC_ZOODECK_FORCE_360 = '1'
 	process.env.EXPO_PUBLIC_ZOODECK_NOAR_SUPPORT = '1'
 	process.env.EXPO_PUBLIC_ZOODECK_NO_GYRO = '1'
@@ -25,7 +24,6 @@ afterAll(() => {
 // A stray debug value in an env file must never reach a store build.
 test('a release build ignores every debug flag', () => {
 	expect(flags.ZOODECK_QUIZ_DEBUG).toBe(false)
-	expect(flags.ZOODECK_VISIT_CHECKS).toBe(true)
 	expect(flags.ZOODECK_FORCE_360).toBe(false)
 	expect(flags.ZOODECK_NO_AR).toBe(false)
 	expect(flags.ZOODECK_NO_GYRO).toBe(false)

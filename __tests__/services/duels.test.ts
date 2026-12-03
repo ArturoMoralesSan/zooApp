@@ -1,11 +1,27 @@
-import { describe, expect, test } from '@jest/globals'
+import { describe, expect, jest, test } from '@jest/globals'
+import * as Location from 'expo-location'
 import { http, HttpResponse } from 'msw'
 
 import { ApiError, NetworkError } from '@/services/api'
-import { startDuel, submitDuel, type DuelStartResult } from '@/services/duels'
+import {
+	startDuel,
+	startDuelHere,
+	submitDuel,
+	submitDuelHere,
+	type DuelStartResult,
+} from '@/services/duels'
 
 import { makeDuelStart, makeSubmitResponse } from '../../test-utils/factories'
+import { permission } from '../../test-utils/location'
 import { API, server } from '../../test-utils/server'
+
+jest.mock(
+	'expo-location',
+	() =>
+		jest.requireActual<typeof import('../../test-utils/location')>(
+			'../../test-utils/location',
+		).expoLocationMock,
+)
 
 function answerDuel(status: number, body: object) {
 	server.use(
@@ -158,5 +174,91 @@ describe('submitDuel', () => {
 			status: 409,
 			message: 'Ya enviado',
 		})
+	})
+})
+
+// The server decides whether a duel needs the location.
+describe('startDuelHere and submitDuelHere', () => {
+	const here = { latitude: 24.07, longitude: -104.58, accuracy: 8 }
+	const requestPermission = jest.mocked(
+		Location.requestForegroundPermissionsAsync,
+	)
+
+	// Answers like the server with its visit checks on or off.
+	function serveDuels(enforced: boolean) {
+		const bodies: object[] = []
+		const answer = async (request: Request, data: object) => {
+			const body = (await request.json()) as object
+
+			bodies.push(body)
+
+			return enforced && !('latitude' in body)
+				? HttpResponse.json(
+						{
+							message: 'Activa tu ubicación',
+							data: { reason: 'location_required' },
+						},
+						{ status: 422 },
+					)
+				: HttpResponse.json(data, { status: 201 })
+		}
+
+		server.use(
+			http.post(`${API}/duels`, ({ request }) =>
+				answer(request, { data: makeDuelStart() }),
+			),
+			http.post(`${API}/duels/9/submit`, ({ request }) =>
+				answer(request, makeSubmitResponse({ outcome: 'won' })),
+			),
+		)
+
+		return bodies
+	}
+
+	test('with the checks off the location is never asked for', async () => {
+		const bodies = serveDuels(false)
+
+		await expect(startDuelHere('QR-1')).resolves.toMatchObject({
+			kind: 'started',
+		})
+		await expect(submitDuelHere(9, [])).resolves.toMatchObject({
+			data: { outcome: 'won' },
+		})
+
+		expect(requestPermission).not.toHaveBeenCalled()
+		expect(bodies).toEqual([{ code: 'QR-1' }, { answers: [] }])
+	})
+
+	test('when the server requires it, it asks once and sends again', async () => {
+		const bodies = serveDuels(true)
+
+		requestPermission.mockResolvedValue(permission(true))
+
+		await expect(startDuelHere('QR-1')).resolves.toMatchObject({
+			kind: 'started',
+		})
+		await expect(submitDuelHere(9, [])).resolves.toMatchObject({
+			data: { outcome: 'won' },
+		})
+
+		requestPermission.mockResolvedValue(permission(false))
+		expect(bodies).toEqual([
+			{ code: 'QR-1' },
+			{ code: 'QR-1', ...here },
+			{ answers: [] },
+			{ answers: [], ...here },
+		])
+	})
+
+	test('a refused permission leaves the server answer, without resending', async () => {
+		const bodies = serveDuels(true)
+
+		await expect(startDuelHere('QR-1')).resolves.toMatchObject({
+			kind: 'visit',
+			reason: 'location_required',
+		})
+		await expect(submitDuelHere(9, [])).rejects.toMatchObject({ status: 422 })
+
+		expect(bodies).toHaveLength(2)
 	})
 })
