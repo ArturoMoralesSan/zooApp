@@ -12,14 +12,28 @@ type EventCardProps = {
 	event: ExploreEvent
 	isLast: boolean
 	onPress: () => void
+	// Fills the row and stacks vertically (the full list) instead of the
+	// fixed-width carousel slide.
+	fullWidth?: boolean
 }
 
-export function EventCard({ event, isLast, onPress }: EventCardProps) {
+export function EventCard({
+	event,
+	isLast,
+	onPress,
+	fullWidth = false,
+}: EventCardProps) {
 	const s = useStrings()
 	const imageUrl = getEventImageUrl(event.image)
 
 	return (
-		<View className={`w-[312px] ${isLast ? '' : 'mr-3'}`}>
+		<View
+			className={
+				fullWidth
+					? `w-full ${isLast ? '' : 'mb-4'}`
+					: `w-[312px] ${isLast ? '' : 'mr-3'}`
+			}
+		>
 			<View className='h-[240px] overflow-hidden rounded-2xl bg-bosque'>
 				<Pressable className='flex-1 active:opacity-[0.92]' onPress={onPress}>
 					<View className='flex-1'>

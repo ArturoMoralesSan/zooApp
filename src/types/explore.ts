@@ -16,6 +16,13 @@ export type ExploreEvent = {
 	zone: ExploreZone | null
 }
 
+export type EventsResponse = {
+	success: boolean
+	data: {
+		events: ExploreEvent[]
+	}
+}
+
 export type ExploreResponse = {
 	success: boolean
 	data: {

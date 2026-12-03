@@ -26,6 +26,7 @@ import { SeasonBanner } from '@/components/points/SeasonBanner'
 import { SeasonDismissedToast } from '@/components/points/SeasonDismissedToast'
 import { EventCarouselDots } from '@/components/explore/EventCarouselDots'
 import { TabHeader } from '@/components/ui/TabHeader'
+import { TextLink } from '@/components/ui/TextLink'
 import Toast from '@/components/ui/Toast'
 import { useAuth } from '@/contexts/AuthContext'
 import { useExplore } from '@/hooks/useExplore'
@@ -117,7 +118,15 @@ export default function Explorar() {
 
 				{/* EVENTOS DESTACADOS */}
 				<View>
-					<SectionTitle title={s.explore.featuredEvents} />
+					<SectionTitle
+						title={s.explore.featuredEvents}
+						trailing={
+							<TextLink
+								label={s.explore.seeAllEvents}
+								onPress={() => router.push('/events')}
+							/>
+						}
+					/>
 
 					<QueryView
 						query={explore}
