@@ -35,7 +35,7 @@ async function fillForm() {
 		'ana@example.com',
 	)
 	await fireEvent.changeText(
-		screen.getByPlaceholderText('Mínimo 8 caracteres'),
+		screen.getByPlaceholderText('Mínimo 8, con letras y números'),
 		'secreto123',
 	)
 	await fireEvent.changeText(
