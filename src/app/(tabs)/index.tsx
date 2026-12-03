@@ -58,8 +58,6 @@ export default function Explorar() {
 
 	const [refreshing, setRefreshing] = useState(false)
 	const [activeEventIndex, setActiveEventIndex] = useState(0)
-	const [comingSoon, setComingSoon] = useState<string | null>(null)
-	const hideComingSoon = useCallback(() => setComingSoon(null), [])
 	const [donationsToast, setDonationsToast] = useState(false)
 	const hideDonationsToast = useCallback(() => setDonationsToast(false), [])
 	const [seasonToast, setSeasonToast] = useState(false)
@@ -159,7 +157,7 @@ export default function Explorar() {
 											key={event.id}
 											event={event}
 											isLast={index === events.length - 1}
-											onPress={() => setComingSoon(s.explore.eventDetailSoon)}
+											onPress={() => router.push(`/events/${event.id}`)}
 										/>
 									))}
 								</ScrollView>
@@ -240,14 +238,6 @@ export default function Explorar() {
 					</View>
 				)}
 			</ScrollView>
-
-			<Toast
-				visible={comingSoon !== null}
-				type='warning'
-				title={s.common.comingSoon}
-				message={comingSoon ?? ''}
-				onHide={hideComingSoon}
-			/>
 
 			<Toast
 				visible={donationsToast}

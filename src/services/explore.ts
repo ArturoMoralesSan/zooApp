@@ -1,5 +1,6 @@
 import { getStrings } from '@/i18n'
 import type {
+	EventResponse,
 	EventsResponse,
 	ExploreEvent,
 	ExploreResponse,
@@ -10,6 +11,7 @@ import { api } from './api'
 export const exploreKeys = {
 	home: '/explore',
 	events: '/events',
+	event: (id: string | number) => `/events/${id}`,
 }
 
 export async function getExplore(): Promise<{
@@ -33,4 +35,14 @@ export async function getEvents(): Promise<ExploreEvent[]> {
 	}
 
 	return response.data.events ?? []
+}
+
+export async function getEvent(id: string | number): Promise<ExploreEvent> {
+	const response = await api<EventResponse>(exploreKeys.event(id))
+
+	if (!response.success) {
+		throw new Error(getStrings().events.loadFailed)
+	}
+
+	return response.data
 }

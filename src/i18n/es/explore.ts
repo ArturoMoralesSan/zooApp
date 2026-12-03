@@ -17,7 +17,6 @@ export const explore = {
 	allEventsSubtitle: 'Todas las actividades próximas del zoológico.',
 	eventsLoadFailed: 'No fue posible cargar los eventos.',
 	noUpcomingEventsTitle: 'No hay eventos próximos',
-	eventDetailSoon: 'El detalle de los eventos estará disponible pronto.',
 	defaultEventType: 'Educativo',
 	seeEvent: (name: string) => `Ver evento ${name}`,
 	whatToDo: '¿Qué quieres hacer?',

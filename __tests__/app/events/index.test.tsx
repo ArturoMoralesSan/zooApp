@@ -4,13 +4,14 @@ import * as SecureStore from 'expo-secure-store'
 import { http, HttpResponse } from 'msw'
 
 import Explorar from '@/app/(tabs)/index'
+import EventDetailScreen from '@/app/events/[id]'
 import EventsScreen from '@/app/events/index'
 import type { ExploreEvent } from '@/types/explore'
 
 import { makeUser } from '../../../test-utils/factories'
 import { servePaymentStatus } from '../../../test-utils/payments'
 import { renderWithProviders } from '../../../test-utils/render'
-import { routerSpies } from '../../../test-utils/router'
+import { routerSpies, searchParams } from '../../../test-utils/router'
 import { API, server } from '../../../test-utils/server'
 import { serveCurrentUser } from '../../../test-utils/session'
 
@@ -28,6 +29,9 @@ jest.mock(
 			'react-native-safe-area-context/jest/mock',
 		).default,
 )
+jest.mock('react-native-keyboard-controller', () =>
+	jest.requireActual('react-native-keyboard-controller/jest'),
+)
 
 function makeEvent(id: number, name: string): ExploreEvent {
 	return {
@@ -40,6 +44,7 @@ function makeEvent(id: number, name: string): ExploreEvent {
 		end_at: null,
 		image: null,
 		capacity: null,
+		is_featured: false,
 		zone: null,
 	}
 }
@@ -88,4 +93,70 @@ test('says when there are no upcoming events', async () => {
 	await renderWithProviders(<EventsScreen />, { auth: true })
 
 	expect(await screen.findByText('No hay eventos próximos')).toBeTruthy()
+})
+
+test('filters by type and opens the detail', async () => {
+	await SecureStore.setItemAsync('zooapp_token', 'token-de-prueba')
+	server.use(
+		serveCurrentUser(makeUser()),
+		serveEvents([
+			{ ...makeEvent(1, 'Alimentación de jirafas'), type: 'Alimentación' },
+			{ ...makeEvent(2, 'Taller de reciclaje'), type: 'Taller' },
+		]),
+	)
+	await renderWithProviders(<EventsScreen />, { auth: true })
+
+	await fireEvent.press(await screen.findByText('Taller'))
+
+	expect(screen.queryByText('Alimentación de jirafas')).toBeNull()
+	expect(screen.getByText('1 evento')).toBeTruthy()
+
+	await fireEvent.press(screen.getByText('Taller de reciclaje'))
+	expect(routerSpies.push).toHaveBeenCalledWith('/events/2')
+
+	await fireEvent.press(screen.getByText('Limpiar filtros'))
+	expect(screen.getByText('Alimentación de jirafas')).toBeTruthy()
+})
+
+test('says when no event matches the search', async () => {
+	await SecureStore.setItemAsync('zooapp_token', 'token-de-prueba')
+	server.use(
+		serveCurrentUser(makeUser()),
+		serveEvents([makeEvent(1, 'Taller')]),
+	)
+	await renderWithProviders(<EventsScreen />, { auth: true })
+	await screen.findByText('Taller')
+
+	await fireEvent.changeText(
+		screen.getByPlaceholderText('Nombre, tipo o zona'),
+		'pingüinos',
+	)
+
+	expect(await screen.findByText('Ningún evento coincide')).toBeTruthy()
+})
+
+test('shows the event detail', async () => {
+	await SecureStore.setItemAsync('zooapp_token', 'token-de-prueba')
+	searchParams.mockReturnValue({ id: '7' })
+	server.use(
+		serveCurrentUser(makeUser()),
+		http.get(`${API}/events/7`, () =>
+			HttpResponse.json({
+				success: true,
+				data: {
+					...makeEvent(7, 'Noche de búhos'),
+					description: 'Recorrido nocturno con guía.',
+					capacity: 25,
+					is_featured: true,
+					zone: { id: 3, name: 'Bosque' },
+				},
+			}),
+		),
+	)
+	await renderWithProviders(<EventDetailScreen />, { auth: true })
+
+	expect(await screen.findByText('Recorrido nocturno con guía.')).toBeTruthy()
+	expect(screen.getByText('Bosque')).toBeTruthy()
+	expect(screen.getByText('25 personas')).toBeTruthy()
+	expect(screen.getByText('Destacado')).toBeTruthy()
 })

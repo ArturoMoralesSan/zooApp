@@ -18,7 +18,6 @@ export const explore: Strings['explore'] = {
 	allEventsSubtitle: "All of the zoo's upcoming activities.",
 	eventsLoadFailed: "Couldn't load the events.",
 	noUpcomingEventsTitle: 'No upcoming events',
-	eventDetailSoon: 'Event details will be available soon.',
 	defaultEventType: 'Educational',
 	seeEvent: (name) => `See event ${name}`,
 	whatToDo: 'What do you want to do?',
