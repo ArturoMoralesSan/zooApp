@@ -1,4 +1,8 @@
-import { ViroVRSceneNavigator } from '@reactvision/react-viro'
+import {
+	Viro3DSceneNavigator,
+	type ViroScene,
+	ViroVRSceneNavigator,
+} from '@reactvision/react-viro'
 import { useNavigation } from 'expo-router'
 import {
 	type Ref,
@@ -21,6 +25,7 @@ import {
 	Viewer360Scene,
 	type Viewer360SceneProps,
 } from '@/components/ar/Viewer360Scene'
+import { useHasGyroscope } from '@/hooks/useHasGyroscope'
 import { useStrings } from '@/hooks/useStrings'
 import { YAW_PER_PX } from '@/components/deck/CardViewerFrame'
 import colors from '@/theme/colors'
@@ -40,6 +45,9 @@ type Viewer360Props = {
 	// The loading cover going up (also on a restart) or, after its fade,
 	// down: controls that need the scene wait for it.
 	onCoverChange?: (covered: boolean) => void
+	// True when the camera doesn't follow the phone: there's nothing to
+	// recenter, and only the drag moves anything.
+	onFixedCameraChange?: (fixed: boolean) => void
 	ref?: Ref<Viewer360Handle>
 }
 
@@ -58,20 +66,24 @@ const RESTART_DELAY_MS = 1000
 const MAX_RESTARTS = 2
 // The loading cover: Viro reports a model loaded a moment before it draws
 // it, so the fade waits a little, and never waits for good (a phone kept
-// lying flat never places the animal).
+// lying flat never places the animal). Each restart counts from zero.
 const COVER_SETTLE_MS = 300
 const COVER_FADE_MS = 450
 const COVER_MAX_MS = 20000
 
+const noop = () => {}
+
 // Vista 360° (the fallback when AR isn't possible): a single view, not
 // split for a headset, where the gyroscope drives the camera. Dragging
-// turns the animal.
+// turns the animal. Without a gyroscope, or when head tracking never starts,
+// the same scene shows in Viro's plain 3D view with a fixed camera.
 export function Viewer360({
 	modelUrl,
 	graphics,
 	onModelLoaded,
 	onModelError,
 	onCoverChange,
+	onFixedCameraChange,
 	ref,
 }: Viewer360Props) {
 	const s = useStrings()
@@ -82,6 +94,9 @@ export function Viewer360({
 	const [session, setSession] = useState(0)
 	const [restarting, setRestarting] = useState(false)
 	const restarts = useRef(0)
+	const hasGyroscope = useHasGyroscope()
+	const [trackingFailed, setTrackingFailed] = useState(false)
+	const fixedCamera = hasGyroscope === false || trackingFailed
 	// Hides the half-loaded scene (plain disc, savanna popping in) until it's
 	// ready; shown again for each restart.
 	const [ready, setReady] = useState(false)
@@ -91,10 +106,16 @@ export function Viewer360({
 
 	useEffect(() => onCoverChange?.(covered), [covered, onCoverChange])
 
-	const restart = useCallback(() => {
-		if (restarts.current >= MAX_RESTARTS) return
+	useEffect(
+		() => onFixedCameraChange?.(fixedCamera),
+		[fixedCamera, onFixedCameraChange],
+	)
 
-		restarts.current += 1
+	// Out of tries, the view comes back with the fixed camera.
+	const restart = useCallback(() => {
+		if (restarts.current >= MAX_RESTARTS) setTrackingFailed(true)
+		else restarts.current += 1
+
 		setRestarting(true)
 		setReady(false)
 		setCovered(true)
@@ -102,7 +123,7 @@ export function Viewer360({
 	}, [coverOpacity])
 
 	useEffect(() => {
-		if (!covered) return
+		if (!covered || restarting) return
 
 		if (!ready) {
 			const timeout = setTimeout(markReady, COVER_MAX_MS)
@@ -123,7 +144,7 @@ export function Viewer360({
 		})
 
 		return () => fade.stop()
-	}, [ready, covered, coverOpacity, markReady])
+	}, [ready, covered, restarting, coverOpacity, markReady])
 
 	useEffect(() => {
 		if (!restarting) return
@@ -185,6 +206,7 @@ export function Viewer360({
 			modelUrl,
 			yaw: drag.yaw,
 			centerKey,
+			fixedCamera,
 			scenario: graphics.view360Scenario,
 			liveShadow: graphics.view360LiveShadow,
 			onModelLoaded: () => {
@@ -202,6 +224,7 @@ export function Viewer360({
 			modelUrl,
 			drag.yaw,
 			centerKey,
+			fixedCamera,
 			graphics,
 			onModelLoaded,
 			onModelError,
@@ -211,23 +234,36 @@ export function Viewer360({
 		],
 	)
 
+	// The same in both navigators.
+	const rendering = {
+		viroAppProps: sceneProps,
+		pbrEnabled: true,
+		hdrEnabled: true,
+		multisamplingEnabled: true,
+		bloomEnabled: false,
+		// For the animal's live shadow. It costs every start with the gyroscope
+		// about a second looking at the ground before head tracking begins.
+		shadowsEnabled: graphics.view360LiveShadow,
+		debug: false,
+		style: { flex: 1 },
+	}
+
 	return (
 		<View style={{ flex: 1 }}>
-			{!restarting && (
+			{restarting || hasGyroscope === null ? null : fixedCamera ? (
+				<Viro3DSceneNavigator
+					key={session}
+					// Typed as the ViroScene class, but it renders any scene component.
+					initialScene={{ scene: Viewer360Scene as unknown as ViroScene }}
+					onExitViro={noop}
+					{...rendering}
+				/>
+			) : (
 				<ViroVRSceneNavigator
 					key={session}
 					vrModeEnabled={false}
 					initialScene={{ scene: Viewer360Scene }}
-					viroAppProps={sceneProps}
-					pbrEnabled
-					hdrEnabled
-					multisamplingEnabled
-					bloomEnabled={false}
-					// For the animal's live shadow. It costs every start about a
-					// second looking at the ground before head tracking begins.
-					shadowsEnabled={graphics.view360LiveShadow}
-					debug={false}
-					style={{ flex: 1 }}
+					{...rendering}
 				/>
 			)}
 

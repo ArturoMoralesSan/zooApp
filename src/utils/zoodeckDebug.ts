@@ -36,6 +36,11 @@ export const ZOODECK_FORCE_360 =
 export const ZOODECK_NO_AR =
 	__DEV__ && process.env.EXPO_PUBLIC_ZOODECK_NOAR_SUPPORT === '1'
 
+// Dev only (EXPO_PUBLIC_ZOODECK_NO_GYRO=1): the 360° view behaves as on a
+// phone without a gyroscope (fixed camera). It doesn't turn AR off.
+export const ZOODECK_NO_GYRO =
+	__DEV__ && process.env.EXPO_PUBLIC_ZOODECK_NO_GYRO === '1'
+
 // Stands in for the scanned QR; the duel session uses it to spot the debug
 // duel.
 export const DEBUG_DUEL_CODE = 'zoodeck-debug'
