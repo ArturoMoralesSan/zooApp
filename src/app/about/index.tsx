@@ -67,25 +67,29 @@ export default function AboutScreen() {
 					</Text>
 				</View>
 
-				{/* EQUIPO */}
-				<SectionTitle title={s.about.team} subtitle={s.about.teamSubtitle} />
-				<Card>
-					{TEAM.map((member, index) => (
-						<Fragment key={`${member.role}-${index}`}>
-							{index > 0 && <Divider />}
-							<Text className='text-h3 text-tinta'>{member.name}</Text>
-							<Text className='text-meta mt-1'>
-								{s.about.roles[member.role]}
-							</Text>
-						</Fragment>
-					))}
-				</Card>
+				{/* EQUIPO: hidden while TEAM is empty */}
+				{TEAM.length > 0 && (
+					<View className='mb-6'>
+						<SectionTitle
+							title={s.about.team}
+							subtitle={s.about.teamSubtitle}
+						/>
+						<Card>
+							{TEAM.map((member, index) => (
+								<Fragment key={`${member.role}-${index}`}>
+									{index > 0 && <Divider />}
+									<Text className='text-h3 text-tinta'>{member.name}</Text>
+									<Text className='text-meta mt-1'>
+										{s.about.roles[member.role]}
+									</Text>
+								</Fragment>
+							))}
+						</Card>
+					</View>
+				)}
 
 				{/* CRÉDITOS */}
-				<SectionTitle
-					title={s.about.creditsAndLicenses}
-					className='mb-3 mt-6'
-				/>
+				<SectionTitle title={s.about.creditsAndLicenses} className='mb-3' />
 				<View className='gap-3'>
 					<ListCard
 						icon={Album02Icon}

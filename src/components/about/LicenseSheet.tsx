@@ -7,7 +7,7 @@ import { BottomSheet } from '@/components/ui/BottomSheet'
 import { Divider } from '@/components/ui/Divider'
 import { IconButton } from '@/components/ui/IconButton'
 import { TextLink } from '@/components/ui/TextLink'
-import { licenseSummary, type LicenseGroup } from '@/utils/credits'
+import { creditLabel, licenseSummary, type LicenseGroup } from '@/utils/credits'
 
 type LicenseSheetProps = {
 	group: LicenseGroup | null
@@ -56,11 +56,11 @@ export function LicenseSheet({ group: next, onClose }: LicenseSheetProps) {
 							{s.about.worksWithLicense(group.uses.length)}
 						</Text>
 
-						{group.uses.map(({ credit, cardName }, index) => (
+						{group.uses.map(({ credit, owner }, index) => (
 							<Fragment key={credit.id}>
 								{index > 0 && <Divider className='my-3' />}
 								<Text className='text-meta'>
-									{cardName} · {credit.asset_label}
+									{owner} · {creditLabel(credit)}
 								</Text>
 								<Text className='text-body mt-1 text-tinta'>
 									{credit.attribution}

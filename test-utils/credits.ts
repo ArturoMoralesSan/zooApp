@@ -1,11 +1,17 @@
+import { http, HttpResponse } from 'msw'
+
 import type { CreditsResponse } from '@/types/credits'
 
-// The API doc's example response, shown until the credits screen is
-// connected to GET /api/v1/credits.
-export const CREDITS_DRAFT: CreditsResponse = {
+import { API } from './server'
+
+// The API doc's example (docs/api-credits.md in the backend): two cards
+// (jaguar with "Incluye" and same-card origins, hippo from three sites) and
+// one species with two photos.
+export const CREDITS: CreditsResponse = {
 	success: true,
 	data: [
 		{
+			type: 'card',
 			card: { id: 1, name: 'Jaguar', species_name: 'Jaguar' },
 			credits: [
 				{
@@ -90,6 +96,7 @@ export const CREDITS_DRAFT: CreditsResponse = {
 			],
 		},
 		{
+			type: 'card',
 			card: { id: 2, name: 'Hipopótamo', species_name: 'Hipopótamo' },
 			credits: [
 				{
@@ -172,6 +179,79 @@ export const CREDITS_DRAFT: CreditsResponse = {
 				},
 			],
 		},
+		{
+			type: 'species',
+			species: {
+				id: 4,
+				slug: 'jaguar',
+				common_name: 'Jaguar',
+				scientific_name: 'Panthera onca',
+			},
+			credits: [
+				{
+					id: 31,
+					asset: 'image',
+					asset_label: 'Imagen',
+					role: 'origin',
+					role_label: 'Origen',
+					title: 'Jaguar en el agua',
+					author: { name: 'Jane Doe', url: null },
+					source: {
+						name: 'wikimedia_commons',
+						label: 'Wikimedia Commons',
+						url: 'https://commons.wikimedia.org/wiki/File:Jaguar.jpg',
+					},
+					license: {
+						short_name: 'CC BY 4.0',
+						name: 'Creative Commons Atribución 4.0',
+						url: 'https://creativecommons.org/licenses/by/4.0/',
+					},
+					modified: true,
+					modification_note: 'Recortada/redimensionada para la app',
+					attribution:
+						'“Jaguar en el agua” de Jane Doe, vía Wikimedia Commons, CC BY 4.0, con cambios: Recortada/redimensionada para la app',
+					based_on_asset: null,
+					image: {
+						id: 12,
+						type: 'main',
+						type_label: 'Imagen principal',
+						url: 'http://cdn.test/species/4/main.webp',
+						alt_text: 'Jaguar',
+					},
+				},
+				{
+					id: 32,
+					asset: 'image',
+					asset_label: 'Imagen',
+					role: 'origin',
+					role_label: 'Origen',
+					title: null,
+					author: null,
+					source: { name: 'own', label: 'Propio', url: null },
+					license: { short_name: 'Propia', name: 'Obra propia', url: null },
+					modified: false,
+					modification_note: null,
+					attribution: 'Obra propia',
+					based_on_asset: null,
+					image: {
+						id: 15,
+						type: 'gallery',
+						type_label: 'Galería',
+						url: 'http://cdn.test/species/4/foto-1.webp',
+						alt_text: 'Jaguar descansando',
+					},
+				},
+			],
+		},
 	],
-	meta: { generated_at: '2026-10-31T18:00:00-06:00', cards: 2, credits: 7 },
+	meta: {
+		generated_at: '2026-10-31T18:00:00-06:00',
+		cards: 2,
+		species: 1,
+		credits: 9,
+	},
+}
+
+export function serveCredits(response: CreditsResponse = CREDITS) {
+	return http.get(`${API}/v1/credits`, () => HttpResponse.json(response))
 }

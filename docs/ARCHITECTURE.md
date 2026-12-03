@@ -77,7 +77,7 @@ src/app/
   duel/                _layout (DuelProvider), scan → play → review, debug
   points/              season (what the active points season changes)
   settings/            index (preferences: AR placement and graphics are saved, the rest a draft), view (Vista de los animales: AR or 360° for cards and duels), graphics (Calidad gráfica), storage (measures what the app keeps on the phone and frees the temporary files, `services/storage.ts`)
-  about/               index (team, legal texts), credits (content credits per card), licenses (by licence); draft data
+  about/               index (team, legal texts), credits (content credits per card and species photo, `GET /v1/credits`), licenses (by licence)
   profile/             index (profile, consents), delete-account (Perfil → Eliminar cuenta)
   map.tsx +not-found.tsx
 ```

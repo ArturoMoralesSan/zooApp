@@ -4,6 +4,7 @@ import {
 	ImageCropIcon,
 } from '@hugeicons/core-free-icons'
 import type { IconSvgElement } from '@hugeicons/react-native'
+import { Image } from 'expo-image'
 import { Fragment } from 'react'
 import { Text, View } from 'react-native'
 
@@ -12,30 +13,51 @@ import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import colors from '@/theme/colors'
 import type { CreditAsset } from '@/types/credits'
-import type { AssetGroup } from '@/utils/credits'
+import type { CreditGroup } from '@/utils/credits'
 
 const ICONS: Record<CreditAsset, IconSvgElement> = {
 	artwork: Image01Icon,
 	thumbnail: ImageCropIcon,
 	model: CubeIcon,
+	image: Image01Icon,
 }
 
+const PHOTO_SIZE = 48
+
 type CreditAssetCardProps = {
-	group: AssetGroup
+	group: CreditGroup
 	className?: string
 }
 
-// One asset of a card (illustration, thumbnail or 3D model) and its credits.
+// One asset of a card (illustration, thumbnail or 3D model), or one species
+// photo shown beside its label, and its credits.
 export function CreditAssetCard({
 	group,
 	className = '',
 }: CreditAssetCardProps) {
+	const { image } = group
+
 	return (
 		<Card className={className}>
-			<View className='mb-2 flex-row items-center gap-1.5'>
-				<Icon icon={ICONS[group.asset]} size={16} color={colors.tinta2} />
-				<Text className='text-overline'>{group.label}</Text>
-			</View>
+			{image ? (
+				<View className='mb-3 flex-row items-center gap-3'>
+					<View className='overflow-hidden rounded-xl bg-hoja'>
+						<Image
+							source={{ uri: image.url }}
+							style={{ width: PHOTO_SIZE, height: PHOTO_SIZE }}
+							contentFit='cover'
+							cachePolicy='memory-disk'
+							accessibilityLabel={image.alt_text ?? undefined}
+						/>
+					</View>
+					<Text className='text-overline'>{group.label}</Text>
+				</View>
+			) : (
+				<View className='mb-2 flex-row items-center gap-1.5'>
+					<Icon icon={ICONS[group.asset]} size={16} color={colors.tinta2} />
+					<Text className='text-overline'>{group.label}</Text>
+				</View>
+			)}
 
 			{group.credits.map((credit, index) => (
 				<Fragment key={credit.id}>

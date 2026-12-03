@@ -56,7 +56,7 @@ src/
     duel/              _layout (DuelProvider): scan → play → review, debug
     points/            season: what the active points season changes
     settings/          index (preferences), view (Vista de los animales), graphics (Calidad gráfica), storage (measures what the app keeps, frees temp files, links to each download)
-    about/             index (team), credits (content credits per card), licenses (grouped by licence)
+    about/             index (team), credits (content credits per card and species photo), licenses (grouped by licence)
     profile/           index (profile + Privacidad consents), delete-account
     map.tsx +not-found.tsx
   components/
