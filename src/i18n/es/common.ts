@@ -15,6 +15,7 @@ export const common = {
 		success: 'Listo',
 		error: 'No se pudo completar',
 		warning: 'Atención',
+		info: 'Información',
 	},
 	toastHint: 'Toca para cerrar el aviso',
 	cameraNoticeHint: 'Toca para ocultar este aviso.',

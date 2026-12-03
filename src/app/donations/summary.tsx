@@ -18,6 +18,7 @@ import { Notice } from '@/components/ui/Notice'
 import { ScreenHeader } from '@/components/ui/TabHeader'
 import { useDataRefresh } from '@/hooks/useDataRefresh'
 import { checkOffline } from '@/hooks/useNetworkStatus'
+import { usePaymentStatus } from '@/hooks/usePaymentStatus'
 import { redirectIfSignedOut } from '@/hooks/useSessionRedirect'
 
 import { formatCurrency } from '@/utils/format'
@@ -58,6 +59,7 @@ export default function DonationsSummaryScreen() {
 	}, [params.amount])
 
 	const { refreshDonations, refreshProfile } = useDataRefresh()
+	const { donationsEnabled } = usePaymentStatus()
 
 	// Set synchronously: two taps in the same frame both see the state from
 	// the last render, and each would send a payment.
@@ -147,6 +149,15 @@ export default function DonationsSummaryScreen() {
 					onLayout={onTitleLayout}
 				/>
 
+				{!donationsEnabled && (
+					<Notice
+						tone='info'
+						title={s.donations.unavailableTitle}
+						message={s.donations.unavailableMessage}
+						className='mb-4'
+					/>
+				)}
+
 				{/* DONACIÓN Y DETALLE DEL PAGO */}
 				<Card className='mb-3'>
 					<View className='flex-row items-center gap-3'>
@@ -217,7 +228,7 @@ export default function DonationsSummaryScreen() {
 					amount={formatCurrency(s, amount)}
 					buttonTitle={s.donations.confirm}
 					onButtonPress={confirmDonation}
-					disabled={amount < 10}
+					disabled={amount < 10 || !donationsEnabled}
 				/>
 			)}
 

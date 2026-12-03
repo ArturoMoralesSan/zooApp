@@ -118,7 +118,8 @@ export default function TicketsScreen() {
 
 				{!ticketsEnabled && (
 					<Notice
-						tone='warning'
+						tone='info'
+						icon={Ticket01Icon}
 						title={s.tickets.boxOfficeTitle}
 						message={s.tickets.boxOfficeMessage}
 						className='mb-4'

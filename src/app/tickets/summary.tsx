@@ -1,3 +1,4 @@
+import { Ticket01Icon } from '@hugeicons/core-free-icons'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { ScrollView, View } from 'react-native'
@@ -8,6 +9,7 @@ import { ScreenHeader } from '@/components/ui/TabHeader'
 
 import { useDataRefresh } from '@/hooks/useDataRefresh'
 import { checkOffline } from '@/hooks/useNetworkStatus'
+import { usePaymentStatus } from '@/hooks/usePaymentStatus'
 import {
 	redirectIfSignedOut,
 	useSessionRedirect,
@@ -21,6 +23,7 @@ import { notifyOffline } from '@/services/offline-notice'
 import { useFixedFooterSpace } from '@/theme/layout'
 import { ScreenBackground } from '@/components/ui/ScreenBackground'
 import { FooterLoadingBar } from '@/components/ui/FooterLoadingBar'
+import { Notice } from '@/components/ui/Notice'
 import { QueryView } from '@/components/ui/QueryView'
 import Toast from '@/components/ui/Toast'
 import { PaymentMethodCard } from '@/components/tickets/PaymentMethodCard'
@@ -49,6 +52,7 @@ export default function TicketSummaryScreen() {
 	const ticketTypesQuery = useTicketTypes()
 	const ticketTypes = ticketTypesQuery.data ?? NO_TICKET_TYPES
 	const { refreshMyTickets, refreshProfile } = useDataRefresh()
+	const { ticketsEnabled } = usePaymentStatus()
 	const [purchasing, setPurchasing] = useState(false)
 	const [paymentError, setPaymentError] = useState<string | null>(null)
 	const hidePaymentError = useCallback(() => setPaymentError(null), [])
@@ -178,6 +182,16 @@ export default function TicketSummaryScreen() {
 					onLayout={onTitleLayout}
 				/>
 
+				{!ticketsEnabled && (
+					<Notice
+						tone='info'
+						icon={Ticket01Icon}
+						title={s.tickets.boxOfficeTitle}
+						message={s.tickets.boxOfficeMessage}
+						className='mb-4'
+					/>
+				)}
+
 				<QueryView
 					query={ticketTypesQuery}
 					loadingMessage={s.tickets.loadingSummary}
@@ -210,7 +224,7 @@ export default function TicketSummaryScreen() {
 					amount={formatCurrency(s, total)}
 					buttonTitle={s.tickets.acceptAndBuy}
 					onButtonPress={confirmPurchase}
-					disabled={summary.length === 0}
+					disabled={summary.length === 0 || !ticketsEnabled}
 				/>
 			)}
 
