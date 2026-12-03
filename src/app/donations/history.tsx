@@ -1,6 +1,7 @@
 import { useStrings } from '@/hooks/useStrings'
 import { useDonations } from '@/hooks/useDonations'
 import { useScrollBottomSpace } from '@/theme/layout'
+import { usePaymentStatus } from '@/hooks/usePaymentStatus'
 import { useSessionRedirect } from '@/hooks/useSessionRedirect'
 
 import { HeartAddIcon, HeartIcon } from '@hugeicons/core-free-icons'
@@ -29,6 +30,7 @@ export default function DonationHistoryScreen() {
 
 	const donationsQuery = useDonations()
 	const donations = donationsQuery.data ?? NO_DONATIONS
+	const { donationsEnabled } = usePaymentStatus()
 
 	useSessionRedirect()
 
@@ -98,11 +100,13 @@ export default function DonationHistoryScreen() {
 						icon: HeartIcon,
 						title: s.donations.emptyTitle,
 						message: s.donations.emptyMessage,
-						action: {
-							title: s.donations.donate,
-							icon: HeartAddIcon,
-							onPress: () => router.push('/donations'),
-						},
+						action: donationsEnabled
+							? {
+									title: s.donations.donate,
+									icon: HeartAddIcon,
+									onPress: () => router.push('/donations'),
+								}
+							: undefined,
 					}}
 				>
 					{/* Historial */}

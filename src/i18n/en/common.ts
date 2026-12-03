@@ -14,6 +14,7 @@ export const common: Strings['common'] = {
 		success: 'Done',
 		error: "Couldn't complete it",
 		warning: 'Heads up',
+		info: 'Information',
 	},
 	toastHint: 'Tap to close the notice',
 	cameraNoticeHint: 'Tap to hide this notice.',

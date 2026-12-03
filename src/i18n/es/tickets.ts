@@ -6,7 +6,7 @@ export const tickets = {
 	pricesSubtitle: 'Consulta los precios de entrada al zoológico.',
 	boxOfficeTitle: 'Compra en taquilla',
 	boxOfficeMessage:
-		'Por ahora los boletos se compran en la taquilla del zoológico. Pronto podrás comprarlos en la app.',
+		'Los boletos se compran en la taquilla del zoológico. Si al comprar muestras tu código QR del Panel, se guardan en Mis entradas.',
 	loadingTypes: 'Cargando boletos…',
 	typesError: 'No pudimos cargar los boletos',
 	noTypesTitle: 'No hay boletos disponibles',
@@ -25,6 +25,8 @@ export const tickets = {
 	mineError: 'No pudimos cargar tus entradas',
 	noActiveTitle: 'No tienes compras activas',
 	noActiveMessage: 'Cuando compres una entrada aparecerá aquí.',
+	noActiveBoxOfficeMessage:
+		'Muestra tu código QR del Panel al comprar en taquilla y tus entradas aparecerán aquí.',
 	noHistoryTitle: 'No tienes historial',
 	noHistoryMessage: 'Tus compras anteriores aparecerán aquí.',
 	activePurchases: 'Compras activas',

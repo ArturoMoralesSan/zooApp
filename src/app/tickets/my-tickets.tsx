@@ -1,4 +1,5 @@
 import { useStrings } from '@/hooks/useStrings'
+import { usePaymentStatus } from '@/hooks/usePaymentStatus'
 import { useSessionRedirect } from '@/hooks/useSessionRedirect'
 import { useScrollBottomSpace } from '@/theme/layout'
 import { useMyTickets } from '@/hooks/useTickets'
@@ -28,6 +29,7 @@ export default function MyTicketsScreen() {
 
 	const myTickets = useMyTickets()
 	const tickets = useMemo(() => myTickets.data ?? [], [myTickets.data])
+	const { ticketsEnabled } = usePaymentStatus()
 	const [tab, setTab] = useState<MyTicketsTab>('active')
 	const [selectedPurchase, setSelectedPurchase] = useState<Purchase | null>(
 		null,
@@ -136,9 +138,13 @@ export default function MyTicketsScreen() {
 							? {
 									icon: Ticket01Icon,
 									title: s.tickets.noActiveTitle,
-									message: s.tickets.noActiveMessage,
+									message: ticketsEnabled
+										? s.tickets.noActiveMessage
+										: s.tickets.noActiveBoxOfficeMessage,
 									action: {
-										title: s.tickets.buyTitle,
+										title: ticketsEnabled
+											? s.tickets.buyTitle
+											: s.tickets.pricesTitle,
 										onPress: () => router.push('/tickets'),
 									},
 								}

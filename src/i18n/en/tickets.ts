@@ -7,7 +7,7 @@ export const tickets: Strings['tickets'] = {
 	pricesSubtitle: 'See the zoo entry prices.',
 	boxOfficeTitle: 'Buy at the box office',
 	boxOfficeMessage:
-		"For now tickets are sold at the zoo's box office. Soon you'll be able to buy them in the app.",
+		"Tickets are sold at the zoo's box office. If you show your QR code from the Panel when you buy, they're saved in My tickets.",
 	loadingTypes: 'Loading tickets…',
 	typesError: "We couldn't load the tickets",
 	noTypesTitle: 'No tickets available',
@@ -25,6 +25,8 @@ export const tickets: Strings['tickets'] = {
 	mineError: "We couldn't load your tickets",
 	noActiveTitle: 'No active purchases',
 	noActiveMessage: 'When you buy a ticket it will show up here.',
+	noActiveBoxOfficeMessage:
+		'Show your QR code from the Panel when you buy at the box office and your tickets will show up here.',
 	noHistoryTitle: 'No history yet',
 	noHistoryMessage: 'Your past purchases will show up here.',
 	activePurchases: 'Active purchases',

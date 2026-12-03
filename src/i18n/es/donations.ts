@@ -4,8 +4,7 @@ export const donations = {
 	supportTitle: 'Apoya al zoológico',
 	supportSubtitle: 'Tu donación ayuda a conservar y proteger nuestra fauna.',
 	unavailableTitle: 'Donaciones no disponibles',
-	unavailableMessage:
-		'Por ahora no es posible donar desde la app. Pronto estará disponible.',
+	unavailableMessage: 'No es posible donar desde la app.',
 	makeDifference: 'Haz la diferencia',
 	makeDifferenceMessage:
 		'Cada aportación contribuye al cuidado de los animales y a la conservación del zoológico.',
@@ -66,7 +65,7 @@ export const donations = {
 	loading: 'Cargando tus donaciones…',
 	loadError: 'No pudimos cargar tus donaciones',
 	emptyTitle: 'No tienes donaciones',
-	emptyMessage: 'Cuando realices una donación aparecerá aquí.',
+	emptyMessage: 'Aquí verás las donaciones ligadas a tu cuenta.',
 	donate: 'Hacer una donación',
 	history: 'Historial',
 	notSpecified: 'No especificado',
