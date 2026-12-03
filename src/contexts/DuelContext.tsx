@@ -9,15 +9,17 @@ import {
 } from 'react'
 
 import { getStrings } from '@/i18n'
-import { startDuel, submitDuel, type DuelStartResult } from '@/services/duels'
-import { getDuelCoordinates } from '@/services/location'
+import {
+	startDuelHere,
+	submitDuelHere,
+	type DuelStartResult,
+} from '@/services/duels'
 import type { DuelStart, DuelSubmitResponse } from '@/types/cards'
 import {
 	createDebugDuel,
 	DEBUG_DUEL_CODE,
 	gradeDebugDuel,
 	ZOODECK_QUIZ_DEBUG,
-	ZOODECK_VISIT_CHECKS,
 } from '@/utils/zoodeckDebug'
 
 // The fake duel of the debug mode, graded locally (see zoodeckDebug).
@@ -78,7 +80,7 @@ export function DuelProvider({ children }: DuelProviderProps) {
 					kind: 'started',
 					duel: createDebugDuel(result?.data.attempts?.left),
 				}
-			: await startDuel(code, await getDuelCoordinates(ZOODECK_VISIT_CHECKS))
+			: await startDuelHere(code)
 
 		if (started.kind === 'started') {
 			begin(code, started.duel)
@@ -101,11 +103,7 @@ export function DuelProvider({ children }: DuelProviderProps) {
 			}))
 			const response = isDebugDuel(code)
 				? gradeDebugDuel(duel, picked)
-				: await submitDuel(
-						duel.attempt_id,
-						picked,
-						await getDuelCoordinates(ZOODECK_VISIT_CHECKS),
-					)
+				: await submitDuelHere(duel.attempt_id, picked)
 
 			setResult(response)
 

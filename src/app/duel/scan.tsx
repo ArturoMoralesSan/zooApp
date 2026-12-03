@@ -31,7 +31,7 @@ import { useSessionRedirect } from '@/hooks/useSessionRedirect'
 import { useZooDeckMap } from '@/hooks/useZooDeckMap'
 import { isNetworkError } from '@/services/api'
 import {
-	startDuel,
+	startDuelHere,
 	type Coordinates,
 	type DuelStartResult,
 } from '@/services/duels'
@@ -40,7 +40,6 @@ import { notifyOffline } from '@/services/offline-notice'
 import colors from '@/theme/colors'
 import { formatUnlockTime } from '@/utils/cards'
 import { focalPointPosition } from '@/utils/focalPosition'
-import { ZOODECK_VISIT_CHECKS } from '@/utils/zoodeckDebug'
 
 type ScanState =
 	| { kind: 'scanning' }
@@ -72,6 +71,11 @@ export default function ScanScreen() {
 
 	useSessionRedirect()
 
+	// The server says whether duels check the visit; only then is the location
+	// needed.
+	const { data: zoodeck, refresh: refreshEnforced } = useZooDeckMap(null)
+	const enforced = zoodeck?.visit?.enforced === true
+
 	// The visit (location, zone, ticket) is checked on arrival with the same
 	// rules as POST /duels, so nobody scans a plate only to be turned away.
 	// Asking here also keeps the permission prompt out of the middle of a scan.
@@ -82,15 +86,13 @@ export default function ScanScreen() {
 		position?.accuracy,
 		// The raw fix, as POST /duels gets it: a rounded one could turn away
 		// someone at the edge the server would accept.
-		{ enabled: ZOODECK_VISIT_CHECKS && located, exact: true },
+		{ enabled: enforced && located, exact: true },
 	)
 	const visit = visitCheck.data?.visit
 	// Without an answer (offline, error, still loading) scanning stays on:
 	// the server checks again on every scan.
 	const blockedBy =
-		ZOODECK_VISIT_CHECKS && visit?.enforced && visit.reason
-			? visit.reason
-			: null
+		enforced && visit?.enforced && visit.reason ? visit.reason : null
 
 	const locate = useCallback(async (fresh = false) => {
 		setPosition(await getDuelCoordinates(true, fresh))
@@ -101,15 +103,23 @@ export default function ScanScreen() {
 	// be the same (same key), so the answer is refreshed too.
 	const { refresh: refreshVisit } = visitCheck
 	const focusedBefore = useRef(false)
+	const locatedBefore = useRef(false)
 
 	useFocusEffect(
 		useCallback(() => {
-			if (!ZOODECK_VISIT_CHECKS) return
+			if (focusedBefore.current) void refreshEnforced()
+			focusedBefore.current = true
+		}, [refreshEnforced]),
+	)
+
+	useFocusEffect(
+		useCallback(() => {
+			if (!enforced) return
 
 			void locate()
-			if (focusedBefore.current) void refreshVisit()
-			focusedBefore.current = true
-		}, [locate, refreshVisit]),
+			if (locatedBefore.current) void refreshVisit()
+			locatedBefore.current = true
+		}, [enforced, locate, refreshVisit]),
 	)
 
 	const resume = () => {
@@ -134,10 +144,7 @@ export default function ScanScreen() {
 		setState({ kind: 'loading' })
 
 		try {
-			const result = await startDuel(
-				code,
-				await getDuelCoordinates(ZOODECK_VISIT_CHECKS),
-			)
+			const result = await startDuelHere(code)
 
 			setState({ ...result, code })
 		} catch (error) {
