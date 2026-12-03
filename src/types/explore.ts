@@ -13,6 +13,7 @@ export type ExploreEvent = {
 	end_at: string | null
 	image: string | null
 	capacity: number | null
+	is_featured: boolean
 	zone: ExploreZone | null
 }
 
@@ -21,6 +22,11 @@ export type EventsResponse = {
 	data: {
 		events: ExploreEvent[]
 	}
+}
+
+export type EventResponse = {
+	success: boolean
+	data: ExploreEvent
 }
 
 export type ExploreResponse = {

@@ -11,6 +11,7 @@ import { settings } from './settings'
 import { deck } from './deck'
 import { donations } from './donations'
 import { duel } from './duel'
+import { events } from './events'
 import { explore } from './explore'
 import { map } from './map'
 import { mizoo } from './mizoo'
@@ -31,6 +32,7 @@ export const en: Strings = {
 	deck,
 	pack,
 	explore,
+	events,
 	mizoo,
 	species,
 	map,
