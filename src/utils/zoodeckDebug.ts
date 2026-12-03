@@ -1,7 +1,5 @@
 import { Image } from 'react-native'
 
-import cardTestImage from '@/assets/models/card_test.png'
-import modelTest from '@/assets/models/model_test.glb'
 import colors from '@/theme/colors'
 import type {
 	DuelAnswer,
@@ -20,13 +18,6 @@ import type { PointsAward } from '@/types/points'
 export const ZOODECK_QUIZ_DEBUG =
 	__DEV__ && process.env.EXPO_PUBLIC_ZOODECK_QUIZ_DEBUG === '1'
 
-// EXPO_PUBLIC_ZOODECK_VISIT_CHECKS=0 lets duels be tested away from the zoo:
-// the app stops asking for location for duels and visit reasons (location,
-// outside the zoo, no ticket) no longer disable anything. The server still
-// decides with its own APP_ZOODECK_ENFORCE_VALIDATIONS flag.
-export const ZOODECK_VISIT_CHECKS =
-	!__DEV__ || process.env.EXPO_PUBLIC_ZOODECK_VISIT_CHECKS !== '0'
-
 // Dev only (EXPO_PUBLIC_ZOODECK_FORCE_360=1): the 360° view replaces AR on
 // a phone that supports it, to test the fallback.
 export const ZOODECK_FORCE_360 =
@@ -38,12 +29,30 @@ export const ZOODECK_FORCE_360 =
 export const ZOODECK_NO_AR =
 	__DEV__ && process.env.EXPO_PUBLIC_ZOODECK_NOAR_SUPPORT === '1'
 
+// Dev only (EXPO_PUBLIC_ZOODECK_NO_GYRO=1): the 360° view behaves as on a
+// phone without a gyroscope (fixed camera). It doesn't turn AR off.
+export const ZOODECK_NO_GYRO =
+	__DEV__ && process.env.EXPO_PUBLIC_ZOODECK_NO_GYRO === '1'
+
 // Stands in for the scanned QR; the duel session uses it to spot the debug
 // duel.
 export const DEBUG_DUEL_CODE = 'zoodeck-debug'
 
+// Debug assets. A release bundle folds `__DEV__` to false before Metro
+// collects dependencies, so these requires vanish and the files never ship.
+// They must stay requires inside this ternary: a top-level import would
+// always be bundled.
+const DEBUG_MODEL: number | null = __DEV__
+	? // eslint-disable-next-line @typescript-eslint/no-require-imports -- must be a require so release builds drop it
+		require('@/assets/models/debug/hipo.glb')
+	: null
+const DEBUG_IMAGE: number | null = __DEV__
+	? require('@/assets/models/debug/hipo-card.webp')
+	: null
+
 // Bundled assets served by Metro, as URLs like the API's.
-const assetUrl = (asset: number) => Image.resolveAssetSource(asset).uri
+const assetUrl = (asset: number | null) =>
+	asset === null ? '' : Image.resolveAssetSource(asset).uri
 
 export const DEBUG_CARD: OwnedCard = {
 	id: -1,
@@ -51,10 +60,10 @@ export const DEBUG_CARD: OwnedCard = {
 	name: 'Animal de prueba',
 	rarity: 'rara',
 	category_name: 'Depuración',
-	thumbnail_image: assetUrl(cardTestImage),
-	card_image_url: assetUrl(cardTestImage),
+	thumbnail_image: assetUrl(DEBUG_IMAGE),
+	card_image_url: assetUrl(DEBUG_IMAGE),
 	stats: { astucia: 50, rapidez: 50, fuerza: 50 },
-	model_url: assetUrl(modelTest),
+	model_url: assetUrl(DEBUG_MODEL),
 }
 
 const MAX_ATTEMPTS = 3

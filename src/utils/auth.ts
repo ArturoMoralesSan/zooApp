@@ -29,7 +29,12 @@ export function validateRegisterForm(
 
 	if (!password) {
 		localErrors.password = s.auth.passwordRequired
-	} else if (password.length < 8) {
+	} else if (
+		// Igual que la regla de /api/register: mínimo 8, con letras y números.
+		password.length < 8 ||
+		!/\p{L}/u.test(password) ||
+		!/\d/.test(password)
+	) {
 		localErrors.password = s.auth.passwordTooShort
 	}
 

@@ -39,13 +39,6 @@ export default function TabLayout() {
 					title: s.explore.tabs.panel,
 				}}
 			/>
-
-			<Tabs.Screen
-				name='ar'
-				options={{
-					href: null,
-				}}
-			/>
 		</Tabs>
 	)
 }

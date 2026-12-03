@@ -15,8 +15,12 @@ jest.mock('expo-router', () => ({
 	useNavigation: () => ({ setOptions: () => {} }),
 }))
 
+// A phone with a gyroscope.
+jest.mock('expo-device', () => ({ hasPlatformFeatureAsync: async () => true }))
+
 type SceneProps = {
 	yaw: number
+	fixedCamera: boolean
 	scenario: boolean
 	liveShadow: boolean
 	onReady: () => void
@@ -31,24 +35,25 @@ const mockNavigator = {
 	mounted: false,
 	props: null as SceneProps | null,
 	shadowsEnabled: undefined as boolean | undefined,
+	// Which navigator: the gyroscope's or the plain 3D one.
+	kind: null as 'vr' | '3d' | null,
 }
 
 jest.mock('@reactvision/react-viro', () => {
 	const { useEffect } = jest.requireActual<typeof import('react')>('react')
 
-	return {
-		// Viewer360Scene registers its materials on import.
-		ViroMaterials: { createMaterials: () => {} },
-		ViroVRSceneNavigator: ({
+	const navigator = (kind: 'vr' | '3d') =>
+		function Navigator({
 			viroAppProps,
 			shadowsEnabled,
 		}: {
 			viroAppProps: SceneProps
 			shadowsEnabled?: boolean
-		}) => {
+		}) {
 			mockSceneYaws.push(viroAppProps.yaw)
 			mockNavigator.props = viroAppProps
 			mockNavigator.shadowsEnabled = shadowsEnabled
+			mockNavigator.kind = kind
 
 			useEffect(() => {
 				mockNavigator.mounts += 1
@@ -60,7 +65,13 @@ jest.mock('@reactvision/react-viro', () => {
 			}, [])
 
 			return null
-		},
+		}
+
+	return {
+		// Viewer360Scene registers its materials on import.
+		ViroMaterials: { createMaterials: () => {} },
+		ViroVRSceneNavigator: navigator('vr'),
+		Viro3DSceneNavigator: navigator('3d'),
 	}
 })
 
@@ -93,8 +104,9 @@ test('a drag keeps its turn when the release resets the gesture', async () => {
 	expect(mockSceneYaws.at(-1)).toBe(120 * YAW_PER_PX)
 })
 
-test('stuck head tracking creates the view again, at most twice', async () => {
+test('stuck head tracking creates the view again twice, then fixes the camera', async () => {
 	jest.useFakeTimers()
+	const onFixedCameraChange = jest.fn()
 	mockNavigator.mounts = 0
 	await render(
 		<Viewer360
@@ -102,6 +114,7 @@ test('stuck head tracking creates the view again, at most twice', async () => {
 			graphics={GRAPHICS_PRESETS.high}
 			onModelLoaded={jest.fn()}
 			onModelError={jest.fn()}
+			onFixedCameraChange={onFixedCameraChange}
 		/>,
 	)
 	expect(mockNavigator.mounts).toBe(1)
@@ -114,13 +127,19 @@ test('stuck head tracking creates the view again, at most twice', async () => {
 		await act(async () => jest.advanceTimersByTime(1000))
 		expect(mockNavigator.mounted).toBe(true)
 		expect(mockNavigator.mounts).toBe(mounts)
+		expect(mockNavigator.kind).toBe('vr')
 	}
 
-	// A third report leaves the view as it is: no restart loop.
+	expect(onFixedCameraChange).toHaveBeenLastCalledWith(false)
+
+	// A third report gives up on the gyroscope: released first as well.
 	await act(async () => mockNavigator.props?.onTrackingStuck())
+	expect(mockNavigator.mounted).toBe(false)
 	await act(async () => jest.advanceTimersByTime(1000))
 	expect(mockNavigator.mounted).toBe(true)
-	expect(mockNavigator.mounts).toBe(3)
+	expect(mockNavigator.kind).toBe('3d')
+	expect(mockNavigator.props?.fixedCamera).toBe(true)
+	expect(onFixedCameraChange).toHaveBeenLastCalledWith(true)
 
 	jest.useRealTimers()
 })
@@ -187,7 +206,11 @@ test('a cover hides the view until the scene is ready, then fades out', async ()
 	expect(screen.getByLabelText(cover)).toBeOnTheScreen()
 	expect(onCoverChange).toHaveBeenLastCalledWith(true)
 
-	// Never for good: a phone lying flat never places the animal.
+	// Never for good: a phone lying flat never places the animal. The time
+	// counts from the new view, not from the first one.
+	await act(async () => jest.advanceTimersByTime(1000))
+	await act(async () => jest.advanceTimersByTime(19000))
+	expect(screen.getByLabelText(cover)).toBeOnTheScreen()
 	await act(async () => jest.advanceTimersByTime(20000))
 	await act(async () => jest.advanceTimersByTime(1000))
 	expect(screen.queryByLabelText(cover)).toBeNull()

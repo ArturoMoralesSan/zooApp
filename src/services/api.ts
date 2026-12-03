@@ -6,7 +6,8 @@ const ENV_URL: string | undefined = process.env.EXPO_PUBLIC_API_URL
 
 if (!ENV_URL) throw new Error('EXPO_PUBLIC_API_URL no está definida')
 
-const API_URL = `${ENV_URL}/api`
+// Sin la barra final: "https://host/" daría "//api/…" y Laravel responde 404.
+const API_URL = `${ENV_URL.replace(/\/+$/, '')}/api`
 
 export type ApiErrors = Record<string, string[]>
 

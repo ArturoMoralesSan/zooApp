@@ -9,7 +9,7 @@ import { SectionTitle } from '@/components/ui/SectionTitle'
 import { TextField } from '@/components/ui/TextField'
 import FixedFooter from '@/components/FixedFooter'
 import { ScreenHeader } from '@/components/ui/TabHeader'
-import { Notice } from '@/components/ui/Notice'
+import { EmptyState } from '@/components/ui/EmptyState'
 import { usePaymentStatus } from '@/hooks/usePaymentStatus'
 import {
 	CreditCardIcon,
@@ -35,8 +35,8 @@ export default function DonationsIndexScreen() {
 	const [selectedAmount, setSelectedAmount] = useState<number | null>(null)
 	const [customAmount, setCustomAmount] = useState('')
 	const [isCustomSelected, setIsCustomSelected] = useState(false)
-	// Explore only opens this screen when donations are on; a stale link
-	// still can't continue to the summary.
+	// Explore only opens this screen when donations are on; a stale link gets
+	// no form.
 	const { donationsEnabled } = usePaymentStatus()
 
 	const parsedCustomAmount = Number(customAmount.replace(',', '.'))
@@ -72,7 +72,7 @@ export default function DonationsIndexScreen() {
 	}
 
 	const continueDonation = () => {
-		if (!hasAmount || !donationsEnabled) return
+		if (!hasAmount) return
 
 		router.push({
 			pathname: '/donations/summary',
@@ -80,6 +80,21 @@ export default function DonationsIndexScreen() {
 				amount: amount.toFixed(2),
 			},
 		})
+	}
+
+	if (!donationsEnabled) {
+		return (
+			<ScreenBackground>
+				<TopBar onBack={() => router.back()} title={s.donations.supportTitle} />
+
+				<EmptyState
+					icon={HeartIcon}
+					title={s.donations.unavailableTitle}
+					message={s.donations.unavailableMessage}
+					className='mx-5 mt-2'
+				/>
+			</ScreenBackground>
+		)
 	}
 
 	return (
@@ -103,15 +118,6 @@ export default function DonationsIndexScreen() {
 					subtitle={s.donations.supportSubtitle}
 					onLayout={onTitleLayout}
 				/>
-
-				{!donationsEnabled && (
-					<Notice
-						tone='warning'
-						title={s.donations.unavailableTitle}
-						message={s.donations.unavailableMessage}
-						className='mb-4'
-					/>
-				)}
 
 				{/* TARJETA INFORMATIVA */}
 				{/* One-off A-38 banner: text on Bosque with a large outline heart. */}
@@ -218,7 +224,7 @@ export default function DonationsIndexScreen() {
 				amount={formatCurrency(s, amount)}
 				buttonTitle={s.donations.continue}
 				onButtonPress={continueDonation}
-				disabled={!hasAmount || !donationsEnabled}
+				disabled={!hasAmount}
 			/>
 		</ScreenBackground>
 	)
