@@ -46,8 +46,14 @@ export const auth = {
 		optional: 'Opcional',
 		marketing: 'Quiero recibir promociones, eventos y novedades del zoológico.',
 		statistics: 'Permito usar estadísticas de mi uso de la app para mejorarla.',
-		legalNotice:
-			'Al crear tu cuenta aceptas los Términos y condiciones y el Aviso de privacidad.',
+		// The whole sentence with the two links in place (rendered inline).
+		legalNotice: <T>(terms: T, privacy: T): (string | T)[] => [
+			'Al crear tu cuenta aceptas los ',
+			terms,
+			' y el ',
+			privacy,
+			'.',
+		],
 		terms: 'Términos y condiciones',
 		privacy: 'Aviso de privacidad',
 	},
