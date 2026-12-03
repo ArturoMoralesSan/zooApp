@@ -47,8 +47,13 @@ export const auth: Strings['auth'] = {
 		optional: 'Optional',
 		marketing: "I'd like to get the zoo's offers, events and news.",
 		statistics: 'I allow statistics about how I use the app, to improve it.',
-		legalNotice:
-			'By creating your account you accept the Terms and conditions and the Privacy notice.',
+		legalNotice: <T>(terms: T, privacy: T): (string | T)[] => [
+			'By creating your account you accept the ',
+			terms,
+			' and the ',
+			privacy,
+			'.',
+		],
 		terms: 'Terms and conditions',
 		privacy: 'Privacy notice',
 	},
