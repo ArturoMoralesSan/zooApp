@@ -1,7 +1,7 @@
 import { Text, View } from 'react-native'
 
 import { Checkbox } from '@/components/ui/Checkbox'
-import { TextLink } from '@/components/ui/TextLink'
+import { InlineLink } from '@/components/ui/InlineLink'
 import { useStrings } from '@/hooks/useStrings'
 import { openLegalPage } from '@/services/legal'
 
@@ -55,17 +55,20 @@ export function RegisterConsents({
 				onChange={(statistics) => set({ statistics })}
 			/>
 
-			<Text className='text-meta mt-4'>{s.auth.register.legalNotice}</Text>
-			<View className='flex-row flex-wrap gap-x-4'>
-				<TextLink
-					label={s.auth.register.terms}
-					onPress={() => void openLegalPage('terms')}
-				/>
-				<TextLink
-					label={s.auth.register.privacy}
-					onPress={() => void openLegalPage('privacy')}
-				/>
-			</View>
+			<Text className='text-meta mt-4 leading-6'>
+				{s.auth.register.legalNotice(
+					<InlineLink
+						key='terms'
+						label={s.auth.register.terms}
+						onPress={() => void openLegalPage('terms')}
+					/>,
+					<InlineLink
+						key='privacy'
+						label={s.auth.register.privacy}
+						onPress={() => void openLegalPage('privacy')}
+					/>,
+				)}
+			</Text>
 		</View>
 	)
 }
