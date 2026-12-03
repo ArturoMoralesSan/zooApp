@@ -5,7 +5,6 @@ import { ScrollView, Text, View } from 'react-native'
 
 import { useStrings } from '@/hooks/useStrings'
 import { LicenseSheet } from '@/components/about/LicenseSheet'
-import { EmptyState } from '@/components/ui/EmptyState'
 import { ListCard } from '@/components/ui/ListCard'
 import { QueryView } from '@/components/ui/QueryView'
 import { ScreenBackground } from '@/components/ui/ScreenBackground'
@@ -16,11 +15,12 @@ import { useCreditSectionName, useCredits } from '@/hooks/useCredits'
 import { useScrolled } from '@/hooks/useScrolled'
 import { useScrollBottomSpace } from '@/theme/layout'
 import { groupByLicense, type LicenseGroup } from '@/utils/credits'
+import { softwareByLicense } from '@/utils/softwareLicenses'
 
 type Tab = 'content' | 'software'
 
 // The licences behind the app: the content's (from the same credits
-// response, grouped by licence) and, later, the open-source software's.
+// response, grouped by licence) and the open-source software's.
 export default function LicensesScreen() {
 	const s = useStrings()
 	const { scrolled, pastTitle, onScroll, onTitleLayout } = useScrolled()
@@ -96,11 +96,24 @@ export default function LicensesScreen() {
 						)}
 					</QueryView>
 				) : (
-					<EmptyState
-						icon={SourceCodeIcon}
-						title={s.common.comingSoon}
-						message={s.about.softwareSoon}
-					/>
+					<View className='gap-3'>
+						<Text className='text-meta'>{s.about.tapSoftwareLicense}</Text>
+
+						{softwareByLicense().map(({ license, libraries }) => (
+							<ListCard
+								key={license}
+								icon={SourceCodeIcon}
+								title={license}
+								description={s.about.libraries(libraries.length)}
+								onPress={() =>
+									router.push({
+										pathname: '/about/software',
+										params: { license },
+									})
+								}
+							/>
+						))}
+					</View>
 				)}
 			</ScrollView>
 

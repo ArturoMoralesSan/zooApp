@@ -48,8 +48,9 @@ export const about: Strings['about'] = {
 	noLicenses: 'No licences to show yet',
 	tapLicense: 'Tap a licence to see what it allows and which works use it.',
 	works: (count) => (count === 1 ? '1 work' : `${count} works`),
-	softwareSoon:
-		"Here you'll see the licences of the open-source libraries the app uses.",
+	tapSoftwareLicense:
+		'Tap a licence to see the open-source libraries that use it.',
+	libraries: (count) => (count === 1 ? '1 library' : `${count} libraries`),
 	readLicense: 'Read the full licence',
 	worksWithLicense: (count) =>
 		count === 1
