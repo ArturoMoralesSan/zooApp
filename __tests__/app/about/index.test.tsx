@@ -36,10 +36,16 @@ test('hides the team section while there are no names', async () => {
 })
 
 test('shows the team section once it has names', async () => {
-	TEAM.splice(0, TEAM.length, { name: 'Persona de Prueba', role: 'app' })
+	TEAM.splice(0, TEAM.length, {
+		name: 'Persona de Prueba',
+		roles: ['app', 'ar'],
+	})
 	await renderWithProviders(<AboutScreen />)
 
 	expect(screen.getByText('Equipo')).toBeTruthy()
 	expect(screen.getByText('Persona de Prueba')).toBeTruthy()
 	expect(screen.getByText('Desarrollo de la app')).toBeTruthy()
+	expect(
+		screen.getByText('Modelos 3D, animación y realidad aumentada'),
+	).toBeTruthy()
 })

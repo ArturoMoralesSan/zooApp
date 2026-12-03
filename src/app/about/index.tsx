@@ -76,12 +76,14 @@ export default function AboutScreen() {
 						/>
 						<Card>
 							{TEAM.map((member, index) => (
-								<Fragment key={`${member.role}-${index}`}>
+								<Fragment key={member.name}>
 									{index > 0 && <Divider />}
 									<Text className='text-h3 text-tinta'>{member.name}</Text>
-									<Text className='text-meta mt-1'>
-										{s.about.roles[member.role]}
-									</Text>
+									{member.roles.map((role) => (
+										<Text key={role} className='text-meta mt-1'>
+											{s.about.roles[role]}
+										</Text>
+									))}
 								</Fragment>
 							))}
 						</Card>

@@ -13,7 +13,7 @@ export const about: Strings['about'] = {
 		app: 'App development',
 		server: 'Server and admin panel development',
 		design: 'Design',
-		ar: '3D models and augmented reality',
+		ar: '3D models, animation and augmented reality',
 	},
 	creditsAndLicenses: 'Credits and licences',
 	contentCredits: 'Content credits',
