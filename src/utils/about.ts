@@ -4,10 +4,7 @@ export type TeamMember = {
 	role: keyof Strings['about']['roles']
 }
 
-// Placeholder team for the About draft, until the real names are given.
-export const TEAM: TeamMember[] = [
-	{ name: 'Nombre Apellido', role: 'app' },
-	{ name: 'Nombre Apellido', role: 'server' },
-	{ name: 'Nombre Apellido', role: 'design' },
-	{ name: 'Nombre Apellido', role: 'ar' },
-]
+// Empty until the real names are given: About hides the Equipo section while
+// it is. To show it, add one entry per person:
+// { name: 'Nombre Apellido', role: 'app' },
+export const TEAM: TeamMember[] = []
