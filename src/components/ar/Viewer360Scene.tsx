@@ -37,6 +37,9 @@ export type Viewer360SceneProps = {
 	yaw: number
 	// Each new value moves the animal in front of where the phone points.
 	centerKey: number
+	// The camera never turns (no gyroscope): the animal is placed as soon as
+	// it's measured, straight ahead.
+	fixedCamera: boolean
 	// Equirectangular image around the user; the savanna's sky by default.
 	background?: ImageSourcePropType
 	// "Calidad gráfica": the savanna and its sky (off: the plain ground disc
@@ -61,6 +64,12 @@ type Viewer360SceneNavigatorProps = {
 // The camera sits at the origin looking down -Z; the ground is this far
 // below it, about where a standing visitor holds the phone.
 const EYE_HEIGHT = 1.4
+// Lower with a fixed camera: it can't be tilted down at the animal, which
+// would stand at the bottom of the screen, behind the duel's panel.
+const FIXED_EYE_HEIGHT = 0.7
+// Nor can it be tilted up: a tall animal (the ostrich) stands further back,
+// so its head stays below the duel's question.
+const FIXED_DISTANCE_PER_HEIGHT = 1.6
 // The animal stands at least this far away, further if it's big, so it
 // fits in view without the user stepping back.
 const MIN_DISTANCE = 2.5
@@ -83,7 +92,7 @@ const IDLE_ANIMATION = { name: 'idle', run: true, loop: true }
 // and rocks around it. Its ground has the shadows of SUN_DIRECTION baked
 // in, so the scenario, the sky and the sun all turn with the animal's
 // heading and keep their places relative to it.
-const SCENARIO_POSITION: Vec3 = [0, -EYE_HEIGHT, 0]
+//
 // Where the sunlight travels at heading 0: from behind the user, on the
 // right, 32° above the horizon (the sky image's own sun).
 const SUN_DIRECTION: Vec3 = [-0.543, -0.528, -0.653]
@@ -111,6 +120,7 @@ const NO_SCENE_PROPS: Viewer360SceneProps = {
 	modelUrl: null,
 	yaw: 0,
 	centerKey: 0,
+	fixedCamera: false,
 	scenario: true,
 	liveShadow: true,
 	onModelLoaded: noop,
@@ -163,6 +173,7 @@ export function Viewer360Scene(props?: Viewer360SceneNavigatorProps) {
 		modelUrl,
 		yaw,
 		centerKey,
+		fixedCamera,
 		background = savannaSky,
 		scenario: withScenario,
 		liveShadow,
@@ -177,8 +188,11 @@ export function Viewer360Scene(props?: Viewer360SceneNavigatorProps) {
 	// GVR's own recenter isn't reliable without a headset (it can leave the
 	// view facing away), so the animal turns to the camera instead.
 	const [heading, setHeading] = useState(0)
-	// Shown only once placed in front of the user (see below).
-	const [placed, setPlaced] = useState(false)
+	// The phone has pointed somewhere, so the heading is real (see below).
+	const [facing, setFacing] = useState(false)
+	// The animal shows only once placed in front of the user.
+	const placed = facing || (fixedCamera && dimensions !== null)
+	const eyeHeight = fixedCamera ? FIXED_EYE_HEIGHT : EYE_HEIGHT
 	// Until the scenario shows (or if it can't load, or it's off) the plain
 	// ground disc stands in for it; the animal never waits for it.
 	const [scenario, setScenario] = useState<
@@ -198,19 +212,23 @@ export function Viewer360Scene(props?: Viewer360SceneNavigatorProps) {
 	const distance = dimensions
 		? Math.min(
 				MAX_DISTANCE,
-				Math.max(MIN_DISTANCE, dimensions.size * DISTANCE_PER_SIZE),
+				Math.max(
+					MIN_DISTANCE,
+					dimensions.size * DISTANCE_PER_SIZE,
+					fixedCamera ? dimensions.height * FIXED_DISTANCE_PER_HEIGHT : 0,
+				),
 			)
 		: MIN_DISTANCE
 	const ground = useMemo(() => circle(distance + GROUND_MARGIN), [distance])
 	const shadowSize = blobSize(dimensions?.footprint ?? 1)
 	const sunShadow = useMemo(() => {
-		const animal = rotateAroundY([0, -EYE_HEIGHT, -distance], heading)
+		const animal = rotateAroundY([0, -eyeHeight, -distance], heading)
 
 		return {
 			from: shadowCameraFrom(animal, sunDirection),
 			box: shadowBox(dimensions?.size ?? 0),
 		}
-	}, [distance, heading, sunDirection, dimensions])
+	}, [distance, eyeHeight, heading, sunDirection, dimensions])
 
 	const faceCamera = async () => {
 		try {
@@ -259,7 +277,7 @@ export function Viewer360Scene(props?: Viewer360SceneNavigatorProps) {
 				if (!hasHeading(camera.forward)) return
 
 				setHeading(headingOf(camera.forward, camera.up))
-				setPlaced(true)
+				setFacing(true)
 			} catch {
 				// Tries again on the next tick.
 			}
@@ -322,7 +340,7 @@ export function Viewer360Scene(props?: Viewer360SceneNavigatorProps) {
 				<ViroPolygon
 					vertices={ground}
 					holes={NO_HOLES}
-					position={[0, -EYE_HEIGHT, 0]}
+					position={[0, -eyeHeight, 0]}
 					rotation={FLAT}
 					materials={['view360Ground']}
 					shadowCastingBitMask={NO_SHADOW}
@@ -334,7 +352,7 @@ export function Viewer360Scene(props?: Viewer360SceneNavigatorProps) {
 					<Viro3DObject
 						source={savannaScenario}
 						type='GLB'
-						position={SCENARIO_POSITION}
+						position={[0, -eyeHeight, 0]}
 						scale={[1, 1, 1]}
 						visible={placed && scenarioLoaded}
 						shadowCastingBitMask={NO_SHADOW}
@@ -344,7 +362,7 @@ export function Viewer360Scene(props?: Viewer360SceneNavigatorProps) {
 				)}
 
 				{modelUrl && (
-					<ViroNode position={[0, -EYE_HEIGHT, -distance]}>
+					<ViroNode position={[0, -eyeHeight, -distance]}>
 						<ViroQuad
 							width={shadowSize}
 							height={shadowSize}
