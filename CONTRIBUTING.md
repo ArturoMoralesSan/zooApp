@@ -67,6 +67,8 @@ Screenshots or a short screen recording help for UI changes. PRs are merged with
 
 Releases are built from an up-to-date `main` with EAS (`eas build -p android --profile production`, then `eas submit -p android --latest`); the steps are in the [README](README.md#building-and-releasing). Raise `version` in `app.json` in its own commit before building; `versionCode` is raised by EAS. A new environment variable the app needs must also be added on expo.dev (`eas env:create`), or release builds won't have it.
 
+After adding, removing or upgrading packages, run `npm run licenses` and commit the result: it rewrites `assets/licenses/software.json`, the list behind Acerca de → Licencias → Software. It needs the generated `android/` folder and an internet connection, and takes a minute or two. If it stops because a library has no licence text, add the library to the tables at the top of `scripts/licenses.js`. The native libraries inside ViroReact are listed there by hand: check them when upgrading it.
+
 ## Code standards
 
 Match the surrounding code: same naming, comment density and idioms. Comments explain _why_, briefly; don't narrate what the code does.

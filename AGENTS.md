@@ -23,6 +23,7 @@ Expo SDK 57 · React Native 0.86 · expo-router (file routes in `src/app/`) · T
 | Dev server        | `npx expo start` (`-c` clears the cache)                                                          |
 | Native build      | `npx expo run:android`, only after adding a native module or changing `app.json` plugins          |
 | Add a package     | `npx expo install <pkg>`, so the version matches SDK 57                                           |
+| Licence list      | `npm run licenses` after adding, removing or upgrading a package; commit the JSON it writes       |
 | Release build     | `eas build -p android --profile production`, then `eas submit -p android --latest`; ask first     |
 
 Restart Metro with `-c` after changing `tailwind.config.js`, `metro.config.js`, `src/theme/colors.js` or `.env`. Everything else hot-reloads.
@@ -56,7 +57,7 @@ src/
     duel/              _layout (DuelProvider): scan → play → review, debug
     points/            season: what the active points season changes
     settings/          index (preferences), view (Vista de los animales), graphics (Calidad gráfica), storage (measures what the app keeps, frees temp files, links to each download)
-    about/             index (team), credits (content credits per card and species photo), licenses (grouped by licence)
+    about/             index (team), credits (content credits per card and species photo), licenses (grouped by licence), software and library (open-source licences)
     profile/           index (profile + Privacidad consents), delete-account
     map.tsx +not-found.tsx
   components/
@@ -78,6 +79,7 @@ docs/design/           Design PDFs (design-system.pdf, mobile-app.pdf)
 docs/store/            Play Store listing assets (512 icon)
 __tests__/             Jest tests, mirroring src/ paths (smoke/, services/, contexts/…)
 jest/                  Jest setup and in-memory mocks of native modules (mocks/)
+scripts/               licenses.js: writes assets/licenses/software.json, never edit that by hand
 test-utils/            Test helpers: MSW server, render with providers, router mock, pack, factories
 ```
 

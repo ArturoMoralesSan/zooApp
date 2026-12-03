@@ -171,6 +171,7 @@ eas submit -p android --latest
 
 - **Environment variables**: EAS never sees `.env`. Each build reads the variables of its environment on expo.dev (`eas env:list --environment production`); all three point `EXPO_PUBLIC_API_URL` at the production backend. The ZooDeck debug flags are never set there.
 - **Version**: `version` in `app.json` is the name users see (`1.0.0`); raise it for each release. `versionCode` lives on EAS (`appVersionSource: "remote"`).
+- **Open-source licences**: run `npm run licenses` and commit `assets/licenses/software.json` if packages changed since the last release (see [CONTRIBUTING](CONTRIBUTING.md#releases)).
 - **Signing**: EAS keeps the upload keystore and Google Play holds the app signing key (Play App Signing). Keep a backup from `eas credentials` somewhere the zoo controls.
 - **Google Play**: `eas submit` sends the build to the Internal testing track as a draft, using a Google Cloud service account with release rights in Play Console. Promote it to other tracks from Play Console. The very first AAB has to be uploaded by hand, since the Play API can't create the app.
 
@@ -200,7 +201,7 @@ eas submit -p android --latest
 - **AR lighting from the room**: match the animal's light to ARCore's estimate. Viro runs ARCore in HDR mode and doesn't pass the estimate to JS, so it needs a change in Viro's native code.
 - **Duel timer**: a time limit per question, starting once the animal is placed in AR (or the 360° view has loaded), so looking for a surface never counts.
 - **Help**: complete the Panel's help section.
-- **About and credits**: the screens (Panel → Acerca de ZooApp) are a draft. The content credits and licences come from `GET /api/v1/credits`; the screens still need the open-source software licences and the real team names (the team section stays hidden until `TEAM` in `src/utils/about.ts` has them).
+- **About and credits**: the screens (Panel → Acerca de ZooApp) are a draft. The content credits and licences come from `GET /api/v1/credits`; the screens still need the real team names (the team section stays hidden until `TEAM` in `src/utils/about.ts` has them).
 - **Achievements and rewards**: MiZoo sections backed by the API (achievements earned by playing, rewards redeemed with points).
 - **iOS release**: configure, test and publish the iOS build.
 
