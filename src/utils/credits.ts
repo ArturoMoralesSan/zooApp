@@ -3,29 +3,47 @@ import type {
 	CreditAsset,
 	CreditLicense,
 	CreditsSection,
+	SpeciesCreditImage,
 } from '@/types/credits'
 import type { Strings } from '@/i18n'
 
-export type AssetGroup = {
+export type CreditGroup = {
+	key: string
 	asset: CreditAsset
+	// What the credits are of: the asset ("Ilustración") or, for a species,
+	// the photo ("Galería").
 	label: string
+	image: SpeciesCreditImage | null
 	credits: Credit[]
 }
 
-// A card's credits by asset, in the server's order (artwork, thumbnail,
-// model; origin first inside each).
-export function groupByAsset(credits: Credit[]): AssetGroup[] {
-	const groups: AssetGroup[] = []
+function imageOf(credit: Credit): SpeciesCreditImage | null {
+	return 'image' in credit ? (credit.image as SpeciesCreditImage) : null
+}
+
+// What a credit is of, for lists that mix cards and species.
+export function creditLabel(credit: Credit): string {
+	return imageOf(credit)?.type_label ?? credit.asset_label
+}
+
+// A section's credits by asset (cards) or by photo (species), in the
+// server's order: origin first, then "Basado en" and "Incluye".
+export function groupCredits(credits: Credit[]): CreditGroup[] {
+	const groups: CreditGroup[] = []
 
 	for (const credit of credits) {
+		const image = imageOf(credit)
+		const key = image ? `image-${image.id}` : credit.asset
 		const last = groups.at(-1)
 
-		if (last?.asset === credit.asset) {
+		if (last?.key === key) {
 			last.credits.push(credit)
 		} else {
 			groups.push({
+				key,
 				asset: credit.asset,
-				label: credit.asset_label,
+				label: creditLabel(credit),
+				image,
 				credits: [credit],
 			})
 		}
@@ -34,7 +52,7 @@ export function groupByAsset(credits: Credit[]): AssetGroup[] {
 	return groups
 }
 
-export type LicenseUse = { credit: Credit; cardName: string }
+export type LicenseUse = { credit: Credit; owner: string }
 
 export type LicenseGroup = {
 	key: string
@@ -42,11 +60,11 @@ export type LicenseGroup = {
 	uses: LicenseUse[]
 }
 
-// Every licence in use and the works under it, most used first. `cardName`
-// lets the caller hide the names of cards not won yet.
+// Every licence in use and the works under it, most used first. `owner`
+// names the card or species, so the caller can hide cards not won yet.
 export function groupByLicense(
 	sections: CreditsSection[],
-	cardName: (section: CreditsSection) => string,
+	owner: (section: CreditsSection) => string,
 ): LicenseGroup[] {
 	const groups = new Map<string, LicenseGroup>()
 
@@ -68,7 +86,7 @@ export function groupByLicense(
 				group.license = credit.license
 			}
 
-			group.uses.push({ credit, cardName: cardName(section) })
+			group.uses.push({ credit, owner: owner(section) })
 			groups.set(key, group)
 		}
 	}

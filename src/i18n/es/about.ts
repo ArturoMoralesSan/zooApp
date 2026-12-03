@@ -18,7 +18,7 @@ export const about = {
 	creditsAndLicenses: 'Créditos y licencias',
 	contentCredits: 'Créditos del contenido',
 	contentCreditsDescription:
-		'Quién hizo las imágenes y modelos 3D de las tarjetas',
+		'Quién hizo las tarjetas y las fotos de las especies',
 	licenses: 'Licencias',
 	licensesDescription: 'Bajo qué licencias se usa cada obra',
 	legal: 'Legal',
@@ -29,14 +29,14 @@ export const about = {
 	// Credits
 	filters: {
 		all: 'Todo',
-		images: 'Imágenes',
-		models: 'Modelos 3D',
+		cards: 'Tarjetas',
+		species: 'Especies',
 	},
 	loadingCredits: 'Cargando créditos…',
 	creditsError: 'No pudimos cargar los créditos',
 	noCredits: 'Aún no hay créditos que mostrar',
 	creditsSubtitle:
-		'Quién hizo las imágenes y los modelos 3D de las tarjetas, y con qué licencia.',
+		'Quién hizo las imágenes y los modelos 3D de las tarjetas y las fotos de las especies, y con qué licencia.',
 	winToSee: 'Gánala en un duelo para ver su nombre.',
 	creditCount: (count: number) =>
 		count === 1 ? '1 crédito' : `${count} créditos`,
