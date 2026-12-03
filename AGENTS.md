@@ -33,12 +33,11 @@ Restart Metro with `-c` after changing `tailwind.config.js`, `metro.config.js`, 
 
 - `EXPO_PUBLIC_API_URL`: backend base URL, without `/api`. Required: `api.ts` throws at startup without it.
 - `EXPO_PUBLIC_ZOODECK_QUIZ_DEBUG=1`: fake duel with no QR or backend quiz (`/duel/debug`).
-- `EXPO_PUBLIC_ZOODECK_VISIT_CHECKS=0`: skips the in-zoo location/ticket checks so duels can be tested anywhere. The server has its own flag.
 - `EXPO_PUBLIC_ZOODECK_FORCE_360=1`: dev only, shows the 360° view instead of AR.
 - `EXPO_PUBLIC_ZOODECK_NOAR_SUPPORT=1`: dev only, the phone behaves as one without ARCore. `FORCE_360` wins over it.
 - `EXPO_PUBLIC_ZOODECK_NO_GYRO=1`: dev only, the 360° view behaves as on a phone without a gyroscope (fixed camera). It doesn't turn AR off: combine it with one of the two above.
 
-The flags are read in `src/utils/zoodeckDebug.ts`; all five are dev only (`__DEV__`), so release builds ignore them. Don't change `.env` without telling the user; Metro must restart with `-c` afterwards.
+The flags are read in `src/utils/zoodeckDebug.ts`; all four are dev only (`__DEV__`), so release builds ignore them. The duels' visit checks (inside the zoo, ticket) have no app flag: the server turns them on with `APP_ZOODECK_ENFORCE_VALIDATIONS` and the app follows `visit.enforced`. Don't change `.env` without telling the user; Metro must restart with `-c` afterwards.
 
 - `.env.local` (gitignored) overrides `.env`: the local backend goes there (`http://localhost:8000` + `adb reverse tcp:8000 tcp:8000`).
 - EAS builds never see `.env`: they read the EAS environment of their profile (`eas env:list --environment <name>`). A new variable the app needs goes there too; never set the debug flags there.

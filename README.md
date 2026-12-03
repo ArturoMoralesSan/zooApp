@@ -122,7 +122,6 @@ npx expo start
 | ---------------------------------- | -------- | ------------------------------------------------------------------------------------------------------- |
 | `EXPO_PUBLIC_API_URL`              | yes      | Backend base URL, e.g. `http://192.168.1.20:8000` (no trailing `/api`). The app won't start without it. |
 | `EXPO_PUBLIC_ZOODECK_QUIZ_DEBUG`   | no       | `1` (dev only) enables a fake duel that needs no QR code or backend quiz.                               |
-| `EXPO_PUBLIC_ZOODECK_VISIT_CHECKS` | no       | `0` (dev only) disables the "you must be at the zoo" checks, so duels can be tested anywhere.           |
 | `EXPO_PUBLIC_ZOODECK_FORCE_360`    | no       | `1` (dev only) shows the 360° view instead of AR, to test it on any phone.                              |
 | `EXPO_PUBLIC_ZOODECK_NOAR_SUPPORT` | no       | `1` (dev only) makes any phone behave as one without ARCore (360° view, no AR selfie).                  |
 | `EXPO_PUBLIC_ZOODECK_NO_GYRO`      | no       | `1` (dev only) makes the 360° view behave as on a phone without a gyroscope (fixed camera).             |

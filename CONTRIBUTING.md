@@ -469,7 +469,7 @@ The app is tested on a real Android phone with the development build.
 - **Local backend**: put its URL in `.env.local` and forward the port over USB (`adb reverse tcp:8000 tcp:8000`); see the [README](README.md#environment-variables).
 - **States to check** for any screen with data: loading, error, empty, and offline.
 - **Offline**: turn off Wi-Fi and mobile data (or `adb shell svc wifi disable && adb shell svc data disable`, then `enable`). If Metro runs over USB, run `adb reverse tcp:8081 tcp:8081` first so the phone still reaches it. Always turn the network back on.
-- **Duels away from the zoo**: set `EXPO_PUBLIC_ZOODECK_VISIT_CHECKS=0`, or `EXPO_PUBLIC_ZOODECK_QUIZ_DEBUG=1` for a fake duel without QR or backend (see the [README](README.md#environment-variables)).
+- **Duels away from the zoo**: use a backend with `APP_ZOODECK_ENFORCE_VALIDATIONS=0` (the app follows it), or `EXPO_PUBLIC_ZOODECK_QUIZ_DEBUG=1` for a fake duel without QR or backend (see the [README](README.md#environment-variables)).
 - **AR** needs an ARCore phone; the emulator can't test it. Use `EXPO_PUBLIC_ZOODECK_FORCE_360=1` to test the 360° fallback, or `EXPO_PUBLIC_ZOODECK_NOAR_SUPPORT=1` to test the whole app as on a phone without ARCore (set `FORCE_360` to `0`, it wins). Add `EXPO_PUBLIC_ZOODECK_NO_GYRO=1` to see the 360° view with the fixed camera of a phone without a gyroscope.
 - **Measuring the UI**: `adb shell uiautomator dump` gives element bounds in px; dp = px ÷ (`adb shell wm density` ÷ 160). Compare with the design measurements.
 
