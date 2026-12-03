@@ -79,7 +79,8 @@
     "lint": "expo lint",
     "test": "jest",
     "test:ci": "jest --ci --coverage --maxWorkers=2",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "licenses": "node scripts/licenses.js"
   },
   "private": true,
   "allowScripts": {

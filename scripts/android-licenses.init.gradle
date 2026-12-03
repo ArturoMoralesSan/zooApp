@@ -1,0 +1,59 @@
+// Used by scripts/licenses.js: writes the libraries in the release app, with
+// the licences their POMs declare, to the file given with -PlicensesOut.
+import groovy.json.JsonOutput
+import groovy.xml.XmlSlurper
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+import org.gradle.maven.MavenModule
+import org.gradle.maven.MavenPomArtifact
+
+gradle.projectsEvaluated {
+	// Init scripts also run for the included builds (React Native's plugins).
+	def app = gradle.rootProject.findProject(':app')
+	if (app == null) return
+
+	app.tasks.register('listLicenses') {
+		doLast {
+			def readPom = { String group, String name, String version ->
+				def result = app.dependencies.createArtifactResolutionQuery()
+					.forModule(group, name, version)
+					.withArtifacts(MavenModule, MavenPomArtifact)
+					.execute()
+				def file = result.resolvedComponents
+					.collectMany { it.getArtifacts(MavenPomArtifact) }
+					.find { it.hasProperty('file') }?.file
+				file ? new XmlSlurper(false, false).parse(file) : null
+			}
+
+			// A POM without licences inherits its parent's.
+			def licensesOf
+			licensesOf = { pom ->
+				if (pom == null) return []
+				def own = pom.licenses.license.collect {
+					[name: it.name.text().trim(), url: it.url.text().trim()]
+				}
+				if (own || pom.parent.isEmpty()) return own
+				licensesOf(readPom(
+					pom.parent.groupId.text().trim(),
+					pom.parent.artifactId.text().trim(),
+					pom.parent.version.text().trim(),
+				))
+			}
+
+			def libraries = app.configurations.releaseRuntimeClasspath.incoming
+				.resolutionResult.allComponents*.id
+				.findAll { it instanceof ModuleComponentIdentifier }
+				.collect { id ->
+					def pom = readPom(id.group, id.module, id.version)
+					[
+						group: id.group,
+						name: id.module,
+						version: id.version,
+						url: pom?.url?.text()?.trim() ?: null,
+						licenses: licensesOf(pom),
+					]
+				}
+
+			new File(app.property('licensesOut')).text = JsonOutput.toJson(libraries)
+		}
+	}
+}
