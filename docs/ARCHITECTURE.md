@@ -229,6 +229,8 @@ Every text the user sees comes from [`src/i18n/`](../src/i18n/): `es/` holds the
 
 The zoo map uses MapLibre (`@maplibre/maplibre-react-native`). Screens: `src/app/map.tsx` (visitor map) and `src/app/deck/map.tsx` (ZooDeck map with duel locations). Layers and markers are in `src/components/map/`, camera logic in `useMapCamera`, data in `services/map.ts` + `useMapData` / `useZooDeckMap`, location in `useUserLocation`.
 
+**Visit checks.** The server decides whether a duel needs the visitor to be inside the zoo (and to have a ticket), and `GET /map/species` says so in `visit.enforced`. While it's off, the scanner never asks for location and nothing is blocked. While it's on, the scanner asks on arrival and checks the visit before scanning. Starting and submitting a duel ([`startDuelHere`, `submitDuelHere`](../src/services/duels.ts)) ask for location only if the server answers `location_required`, so a setting changed mid-visit still works.
+
 ## AR and 3D
 
 - **Library**: ViroReact (`@reactvision/react-viro`), configured through its config plugin in `app.json` (`xRMode: ["AR"]`). It needs a development build and a phone with ARCore.
