@@ -9,6 +9,7 @@ import type {
 import type { VisitReason } from '@/types/map'
 
 import { api, ApiError } from './api'
+import { getDuelCoordinates } from './location'
 
 // What scanning a QR leads to. Only network errors and unexpected statuses
 // are thrown; the expected refusals come back as a result to show.
@@ -74,6 +75,40 @@ export async function startDuel(
 		}
 
 		throw error
+	}
+}
+
+// Whether a duel needs the visitor's location is the server's decision
+// (APP_ZOODECK_ENFORCE_VALIDATIONS): the first try sends the location only if
+// it's already allowed, and the permission is asked for only when the server
+// answers location_required. That refusal uses no attempt.
+export async function startDuelHere(code: string): Promise<DuelStartResult> {
+	const result = await startDuel(code, await getDuelCoordinates(false))
+
+	if (result.kind !== 'visit' || result.reason !== 'location_required') {
+		return result
+	}
+
+	const coordinates = await getDuelCoordinates(true)
+
+	return coordinates ? startDuel(code, coordinates) : result
+}
+
+// Same rule as startDuelHere.
+export async function submitDuelHere(
+	attemptId: number,
+	answers: DuelAnswer[],
+): Promise<DuelSubmitResponse> {
+	try {
+		return await submitDuel(attemptId, answers, await getDuelCoordinates(false))
+	} catch (error) {
+		if (visitReason(error) !== 'location_required') throw error
+
+		const coordinates = await getDuelCoordinates(true)
+
+		if (!coordinates) throw error
+
+		return submitDuel(attemptId, answers, coordinates)
 	}
 }
 

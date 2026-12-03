@@ -59,6 +59,8 @@ export default function Explorar() {
 	const [activeEventIndex, setActiveEventIndex] = useState(0)
 	const [comingSoon, setComingSoon] = useState<string | null>(null)
 	const hideComingSoon = useCallback(() => setComingSoon(null), [])
+	const [donationsToast, setDonationsToast] = useState(false)
+	const hideDonationsToast = useCallback(() => setDonationsToast(false), [])
 	const [seasonToast, setSeasonToast] = useState(false)
 	const hideSeasonToast = useCallback(() => setSeasonToast(false), [])
 
@@ -212,7 +214,7 @@ export default function Explorar() {
 							</View>
 						</View>
 
-						{/* DONACIÓN: FONDO CONFIGURABLE */}
+						{/* DONACIÓN: without donations in the app it only says so */}
 						<ListCard
 							className='mb-3'
 							tone='dark'
@@ -222,9 +224,9 @@ export default function Explorar() {
 							onPress={() =>
 								donationsEnabled
 									? router.push('/donations')
-									: setComingSoon(s.explore.donateSoon)
+									: setDonationsToast(true)
 							}
-							showChevron
+							showChevron={donationsEnabled}
 						/>
 					</View>
 				)}
@@ -236,6 +238,14 @@ export default function Explorar() {
 				title={s.common.comingSoon}
 				message={comingSoon ?? ''}
 				onHide={hideComingSoon}
+			/>
+
+			<Toast
+				visible={donationsToast}
+				type='info'
+				title={s.donations.unavailableTitle}
+				message={s.donations.unavailableMessage}
+				onHide={hideDonationsToast}
 			/>
 
 			<SeasonDismissedToast visible={seasonToast} onHide={hideSeasonToast} />

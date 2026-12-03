@@ -5,8 +5,7 @@ export const donations: Strings['donations'] = {
 	supportTitle: 'Support the zoo',
 	supportSubtitle: 'Your donation helps care for and protect our wildlife.',
 	unavailableTitle: 'Donations unavailable',
-	unavailableMessage:
-		"Donating from the app isn't possible yet. It will be available soon.",
+	unavailableMessage: "Donating from the app isn't possible.",
 	makeDifference: 'Make a difference',
 	makeDifferenceMessage:
 		'Every contribution helps care for the animals and preserve the zoo.',
@@ -64,7 +63,7 @@ export const donations: Strings['donations'] = {
 	loading: 'Loading your donations…',
 	loadError: "We couldn't load your donations",
 	emptyTitle: 'No donations yet',
-	emptyMessage: 'When you make a donation it will show up here.',
+	emptyMessage: "You'll see the donations linked to your account here.",
 	donate: 'Make a donation',
 	history: 'History',
 	notSpecified: 'Not specified',

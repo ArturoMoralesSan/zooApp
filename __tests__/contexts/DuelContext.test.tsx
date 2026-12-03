@@ -53,9 +53,9 @@ describe('a duel session', () => {
 	test("submit sends the answers with the visit's coordinates", async () => {
 		const bodies: unknown[] = []
 
-		// With the visit checks on, submitting asks for the permission.
+		// Allowed when the scanner opened, with the visit checks on.
 		jest
-			.mocked(Location.requestForegroundPermissionsAsync)
+			.mocked(Location.getForegroundPermissionsAsync)
 			.mockResolvedValueOnce(permission(true))
 		server.use(
 			http.post(`${API}/duels/9/submit`, async ({ request }) => {
