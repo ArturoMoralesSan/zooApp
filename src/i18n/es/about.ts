@@ -13,7 +13,7 @@ export const about = {
 		app: 'Desarrollo de la app',
 		server: 'Desarrollo del servidor y panel',
 		design: 'Diseño',
-		ar: 'Modelos 3D y realidad aumentada',
+		ar: 'Modelos 3D, animación y realidad aumentada',
 	},
 	creditsAndLicenses: 'Créditos y licencias',
 	contentCredits: 'Créditos del contenido',
