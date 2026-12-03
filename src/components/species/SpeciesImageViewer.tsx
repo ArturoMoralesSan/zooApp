@@ -3,7 +3,19 @@ import { Button } from '@/components/ui/Button'
 import { IconButton } from '@/components/ui/IconButton'
 import { Cancel01Icon } from '@hugeicons/core-free-icons'
 import type { SpeciesDetail, SpeciesImage } from '@/types/species'
-import { Image, Modal, Pressable, ScrollView, Text, View } from 'react-native'
+import { useEffect, useRef } from 'react'
+import {
+	FlatList,
+	Image,
+	Modal,
+	type NativeScrollEvent,
+	type NativeSyntheticEvent,
+	Pressable,
+	ScrollView,
+	Text,
+	useWindowDimensions,
+	View,
+} from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useOverlayStatusBar } from '@/hooks/useOverlayStatusBar'
 
@@ -17,7 +29,7 @@ type SpeciesImageViewerProps = {
 }
 
 // A-12: full-screen Tinta viewer with "i de n", close, thumbnails and a
-// "Cerrar" button.
+// "Cerrar" button. Swiping the photo sideways moves to the next or previous one.
 export function SpeciesImageViewer({
 	selectedImage,
 	images,
@@ -28,7 +40,24 @@ export function SpeciesImageViewer({
 	const s = useStrings()
 	const shown = useOverlayStatusBar(selectedImage !== null)
 	const insets = useSafeAreaInsets()
+	const { width } = useWindowDimensions()
 	const index = images.findIndex((image) => image.url === selectedImage?.url)
+	const pager = useRef<FlatList<SpeciesImage>>(null)
+
+	// A thumbnail tap (or reopening on another photo) moves the pager there;
+	// after a swipe the pager is already on it, so nothing moves.
+	useEffect(() => {
+		if (index >= 0) {
+			pager.current?.scrollToOffset({ offset: index * width, animated: true })
+		}
+	}, [index, width])
+
+	const handleSwipeEnd = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+		const page = Math.round(event.nativeEvent.contentOffset.x / width)
+		const image = images[page]
+
+		if (image && page !== index) onSelect(image)
+	}
 
 	return (
 		<Modal
@@ -59,13 +88,33 @@ export function SpeciesImageViewer({
 					/>
 				</View>
 
-				<View className='-mx-5 flex-1 justify-center'>
+				<View className='-mx-5 flex-1'>
 					{selectedImage && (
-						<Image
-							source={{ uri: selectedImage.url }}
-							className='h-[70%] w-full'
-							resizeMode='contain'
-							accessibilityLabel={selectedImage.alt_text || species.common_name}
+						<FlatList
+							ref={pager}
+							testID='species-image-pager'
+							data={images}
+							keyExtractor={(image) => String(image.id)}
+							horizontal
+							pagingEnabled
+							showsHorizontalScrollIndicator={false}
+							initialScrollIndex={Math.max(index, 0)}
+							getItemLayout={(_, i) => ({
+								length: width,
+								offset: width * i,
+								index: i,
+							})}
+							onMomentumScrollEnd={handleSwipeEnd}
+							renderItem={({ item }) => (
+								<View className='justify-center' style={{ width }}>
+									<Image
+										source={{ uri: item.url }}
+										className='h-[70%] w-full'
+										resizeMode='contain'
+										accessibilityLabel={item.alt_text || species.common_name}
+									/>
+								</View>
+							)}
 						/>
 					)}
 				</View>
