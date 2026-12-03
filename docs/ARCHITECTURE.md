@@ -77,7 +77,7 @@ src/app/
   duel/                _layout (DuelProvider), scan → play → review, debug
   points/              season (what the active points season changes)
   settings/            index (preferences: AR placement and graphics are saved, the rest a draft), view (Vista de los animales: AR or 360° for cards and duels), graphics (Calidad gráfica), storage (measures what the app keeps on the phone and frees the temporary files, `services/storage.ts`)
-  about/               index (team, legal texts), credits (content credits per card and species photo, `GET /v1/credits`), licenses (by licence)
+  about/               index (team, legal texts), credits (content credits per card and species photo, `GET /v1/credits`), licenses (by licence: content and software), software (the libraries under one licence), library (its licence text)
   profile/             index (profile, consents), delete-account (Perfil → Eliminar cuenta)
   map.tsx +not-found.tsx
 ```
@@ -126,6 +126,8 @@ export async function getSpecies(): Promise<Species[]> {
 	return response.data.species || []
 }
 ```
+
+The open-source software licences aren't an API domain either: `scripts/licenses.js` (`npm run licenses`) writes them to `assets/licenses/software.json` from what the release app contains (the JS bundle's packages, the autolinked native modules, the Android libraries and those inside ViroReact), so they work offline. `utils/softwareLicenses.ts` loads the file only when its screens open.
 
 `legal.ts` is not an API domain: the privacy notice and the terms live on the landing site, so the Instituto can change them without an app release. `openLegalPage('privacy' | 'terms')` opens them in a Custom Tab (`expo-web-browser`, in the app's task so Back returns to the screen) and shows the offline notice instead when there's no connection.
 
