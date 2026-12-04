@@ -1,5 +1,8 @@
 import { jest } from '@jest/globals'
-import { Component } from 'react'
+import { Component, createElement, type ReactNode } from 'react'
+import { View } from 'react-native'
+
+import type { BoundingBox } from '@/utils/arPlacement'
 
 // ViroReact and expo-camera for useArAvailability. Mock them per file,
 // lazily (without a factory, importing ViroReact fails: it ships JSX):
@@ -11,6 +14,7 @@ import { Component } from 'react'
 //   )
 //   jest.mock('expo-camera', () => ... .expoCameraMock)
 //
+// Tests that render a scene itself also spread in viroSceneStubs.
 // Screens with an AR view also take ViroARSceneNavigatorStub (spread it in
 // with viroMock as ViroARSceneNavigator).
 type Support = { isARSupported: boolean }
@@ -70,3 +74,71 @@ export class ViroARSceneNavigatorStub extends Component<StubProps> {
 		return null
 	}
 }
+
+// What the scene stubs answer: the model's box, and where the phone is.
+export const sceneWorld = {
+	box: null as BoundingBox | null,
+	camera: {
+		position: [0, 0, 0],
+		forward: [0, 0, -1],
+		up: [0, 1, 0],
+	},
+}
+
+type NodeProps = Record<string, unknown> & { children?: ReactNode }
+type NodeState = { props: NodeProps; native: NodeProps }
+
+// A Viro component as a host view with its name as testID and its props as
+// the native side has them: the last write wins, a render's or
+// setNativeProps'.
+function nodeStub(name: string) {
+	return class extends Component<NodeProps, NodeState> {
+		static displayName = name
+
+		state: NodeState = { props: this.props, native: {} }
+
+		static getDerivedStateFromProps(props: NodeProps, state: NodeState) {
+			const native = Object.fromEntries(
+				Object.entries(state.native).filter(
+					([key]) => props[key] === state.props[key],
+				),
+			)
+
+			return { props, native }
+		}
+
+		setNativeProps = (native: NodeProps) =>
+			this.setState((state) => ({ native: { ...state.native, ...native } }))
+
+		getBoundingBoxAsync = async () => ({ boundingBox: sceneWorld.box })
+
+		getCameraOrientationAsync = async () => sceneWorld.camera
+
+		reset = () => {}
+
+		render() {
+			return createElement(View, {
+				...this.props,
+				...this.state.native,
+				testID: name,
+			})
+		}
+	}
+}
+
+export const viroSceneStubs = Object.fromEntries(
+	[
+		'Viro360Image',
+		'Viro3DObject',
+		'ViroAmbientLight',
+		'ViroARPlaneSelector',
+		'ViroARScene',
+		'ViroDirectionalLight',
+		'ViroImage',
+		'ViroNode',
+		'ViroPolygon',
+		'ViroQuad',
+		'ViroScene',
+		'ViroSkyBox',
+	].map((name) => [name, nodeStub(name)]),
+)

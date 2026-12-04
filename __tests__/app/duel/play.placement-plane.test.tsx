@@ -57,7 +57,11 @@ function Play() {
 
 const base = makeDuelStart()
 const duel = makeDuelStart({
-	card: { ...base.card, model_url: 'https://example.test/lobo.glb' },
+	card: {
+		...base.card,
+		model_url: 'https://example.test/lobo.glb',
+		model_altitude: 1.5,
+	},
 })
 
 // One scenario: useArAvailability keeps ARCore's answer in the module.
@@ -79,6 +83,7 @@ test('plane placement (the default): tap, load, then A-20, as before', async () 
 	await act(async () => result.current.begin('QR-1', duel))
 
 	await waitFor(() => expect(scene()?.placement).toBe('plane'))
+	expect(scene()?.altitude).toBe(1.5)
 	// The saved graphics level reaches the scene.
 	expect(scene()?.graphics).toEqual(GRAPHICS_PRESETS.high)
 	expect(

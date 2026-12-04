@@ -14,6 +14,7 @@ import {
 	isFloorHit,
 	movedEnough,
 	nextFloorY,
+	raised,
 	smooth,
 	STEADY_MS,
 	steadyTolerance,
@@ -248,4 +249,9 @@ test('a jump or a reset starts the wait again', () => {
 	timer.reset()
 	expect(timer.isSteady(5000)).toBe(false)
 	expect(timer.update([0.3, -1, -1], 5000)).toBe(STEADY_MS)
+})
+
+test('a flying animal goes over its floor point', () => {
+	expect(raised([1, -1.4, -2], 2.5)).toEqual([1, 1.1, -2])
+	expect(raised([1, -1.4, -2], 0)).toEqual([1, -1.4, -2])
 })

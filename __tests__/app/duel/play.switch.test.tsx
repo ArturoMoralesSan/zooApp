@@ -53,11 +53,20 @@ jest.mock(
 )
 
 // The 360° view without its native view: the animal loads right away.
+const mockAltitude360 = jest.fn()
+
 jest.mock('@/components/ar/Viewer360', () => {
 	const { useEffect } = jest.requireActual<typeof import('react')>('react')
 
 	return {
-		Viewer360: ({ onModelLoaded }: { onModelLoaded: () => void }) => {
+		Viewer360: ({
+			altitude,
+			onModelLoaded,
+		}: {
+			altitude: number
+			onModelLoaded: () => void
+		}) => {
+			mockAltitude360(altitude)
 			useEffect(() => onModelLoaded(), [onModelLoaded])
 
 			return null
@@ -79,7 +88,11 @@ function Play() {
 
 const base = makeDuelStart()
 const duel = makeDuelStart({
-	card: { ...base.card, model_url: 'https://example.test/lobo.glb' },
+	card: {
+		...base.card,
+		model_url: 'https://example.test/lobo.glb',
+		model_altitude: 1.5,
+	},
 })
 
 // One scenario: useArAvailability keeps ARCore's answer in the module.
@@ -103,6 +116,7 @@ test('a duel opens in 360°, and before the quiz the switch moves it to AR and b
 		screen.getByRole('radio', { name: '360°' }).props.accessibilityState,
 	).toMatchObject({ checked: true })
 	expect(arSceneProps).not.toHaveBeenCalled()
+	expect(mockAltitude360).toHaveBeenLastCalledWith(1.5)
 
 	// AR: place the animal first, and the choice is saved for duels only.
 	await fireEvent.press(screen.getByRole('radio', { name: 'AR' }))
@@ -111,6 +125,8 @@ test('a duel opens in 360°, and before the quiz the switch moves it to AR and b
 	expect(await SecureStore.getItemAsync('zooapp_pref_duel_view')).toBe('ar')
 	expect(await SecureStore.getItemAsync('zooapp_pref_animal_view')).toBeNull()
 
+	// The same height in both views.
+	expect(scene()?.altitude).toBe(1.5)
 	await act(async () => scene()?.onPlaced())
 	await act(async () => scene()?.onModelLoaded())
 	expect(screen.getByText('Empezar duelo')).toBeTruthy()

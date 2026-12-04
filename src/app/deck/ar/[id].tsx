@@ -100,9 +100,12 @@ export default function CardArScreen() {
 	)
 	// Fixed once known, so a later copy change can't reset the placement.
 	const [modelUrl, setModelUrl] = useState<string | null>(null)
+	// How high it flies, fixed with it: a refresh can't move a placed animal.
+	const [altitude, setAltitude] = useState(0)
 
 	if (modelUrl === null && model.uri && !model.loading) {
 		setModelUrl(model.uri)
+		setAltitude(card?.model_altitude ?? 0)
 	}
 
 	// Read once per AR session, so the mode never changes mid-session.
@@ -303,6 +306,7 @@ export default function CardArScreen() {
 	const sceneProps = useMemo<ModelPlacementSceneProps>(
 		() => ({
 			modelUrl,
+			altitude,
 			placement: placement ?? 'plane',
 			graphics: graphics ?? GRAPHICS_PRESETS.high,
 			resetKey,
@@ -313,7 +317,7 @@ export default function CardArScreen() {
 				setPhase(placement === 'auto' ? 'searching' : 'placed'),
 			onModelError: () => setPhase('error'),
 		}),
-		[modelUrl, placement, graphics, resetKey, arExit.closing],
+		[modelUrl, altitude, placement, graphics, resetKey, arExit.closing],
 	)
 
 	const on360Loaded = useCallback(() => setView360('loaded'), [])
@@ -351,6 +355,7 @@ export default function CardArScreen() {
 				<Viewer360
 					ref={viewer360Ref}
 					modelUrl={modelUrl}
+					altitude={altitude}
 					graphics={graphics}
 					onModelLoaded={on360Loaded}
 					onModelError={on360Error}

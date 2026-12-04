@@ -5,6 +5,7 @@ import * as SecureStore from 'expo-secure-store'
 
 import SelfieScreen from '@/app/deck/selfie/[id]'
 
+import { arSceneProps } from '../../../test-utils/ar'
 import { makeOwnedCard } from '../../../test-utils/factories'
 import { serveCards } from '../../../test-utils/pack'
 import { renderWithProviders } from '../../../test-utils/render'
@@ -57,6 +58,7 @@ test('the selfie takes a photo to review, retakes it and goes back to the card',
 				name: 'Mapache',
 				category_name: 'Selva',
 				model_url: 'https://example.test/mapache.glb',
+				model_altitude: 2.5,
 			}),
 		]),
 	)
@@ -70,6 +72,12 @@ test('the selfie takes a photo to review, retakes it and goes back to the card',
 	expect(await screen.findByText('Selfie con Mapache')).toBeTruthy()
 	// The AR view opens and the animal loads: the controls appear.
 	await fireEvent.press(await screen.findByLabelText('Tomar foto', VIRO_WAIT))
+
+	// No floor in the selfie: a flying animal starts where any other does.
+	expect(arSceneProps.mock.lastCall?.[0]).toMatchObject({
+		position: [0.3, -0.25],
+	})
+	expect(arSceneProps.mock.lastCall?.[0]).not.toHaveProperty('altitude')
 
 	// The shot shows in the zoo frame (A-31).
 	expect(await screen.findByText('¿Te gusta tu foto?')).toBeTruthy()

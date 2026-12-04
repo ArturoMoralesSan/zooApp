@@ -40,20 +40,25 @@ jest.mock(
 		).expoCameraMock,
 )
 // The 360° view of a phone without a gyroscope: the animal loads right away.
+const mockAltitude360 = jest.fn()
+
 jest.mock('@/components/ar/Viewer360', () => {
 	const { useEffect } = jest.requireActual<typeof import('react')>('react')
 
 	return {
 		// Loaded, and its loading cover already faded out.
 		Viewer360: ({
+			altitude,
 			onModelLoaded,
 			onCoverChange,
 			onFixedCameraChange,
 		}: {
+			altitude: number
 			onModelLoaded: () => void
 			onCoverChange?: (covered: boolean) => void
 			onFixedCameraChange?: (fixed: boolean) => void
 		}) => {
+			mockAltitude360(altitude)
 			useEffect(() => {
 				onModelLoaded()
 				onCoverChange?.(false)
@@ -79,6 +84,7 @@ test('with a fixed camera only the drag is explained, with nothing to recenter',
 				id: 5,
 				name: 'Mapache',
 				model_url: 'https://example.test/mapache.glb',
+				model_altitude: 2.5,
 			}),
 		]),
 	)
@@ -89,6 +95,7 @@ test('with a fixed camera only the drag is explained, with nothing to recenter',
 	expect(
 		await screen.findByText(/Vista 360°: arrastra para girar a Mapache\./),
 	).toBeTruthy()
+	expect(mockAltitude360).toHaveBeenLastCalledWith(2.5)
 	expect(screen.queryByText(/mueve el teléfono/)).toBeNull()
 	expect(screen.queryByLabelText('Centrar vista')).toBeNull()
 })

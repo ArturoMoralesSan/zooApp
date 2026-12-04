@@ -18,7 +18,8 @@ type ArLightsProps = {
 	// map and shaders are then set up while the camera opens, not in a frozen
 	// frame as the animal appears.
 	liveShadow: boolean
-	// Where the animal stands and its size; null until it's placed.
+	// Where the animal's base is (in the air if it flies) and its size; null
+	// until it's placed.
 	animal: { target: Vec3; size: number } | null
 }
 

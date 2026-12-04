@@ -38,6 +38,8 @@ export type Viewer360Handle = {
 
 type Viewer360Props = {
 	modelUrl: string | null
+	// Metres from the ground to the model's base (birds).
+	altitude: number
 	// Read once per session: the savanna and the live shadow.
 	graphics: GraphicsEffects
 	onModelLoaded: () => void
@@ -79,6 +81,7 @@ const noop = () => {}
 // the same scene shows in Viro's plain 3D view with a fixed camera.
 export function Viewer360({
 	modelUrl,
+	altitude,
 	graphics,
 	onModelLoaded,
 	onModelError,
@@ -204,6 +207,7 @@ export function Viewer360({
 	const sceneProps = useMemo<Viewer360SceneProps>(
 		() => ({
 			modelUrl,
+			altitude,
 			yaw: drag.yaw,
 			centerKey,
 			fixedCamera,
@@ -222,6 +226,7 @@ export function Viewer360({
 		}),
 		[
 			modelUrl,
+			altitude,
 			drag.yaw,
 			centerKey,
 			fixedCamera,

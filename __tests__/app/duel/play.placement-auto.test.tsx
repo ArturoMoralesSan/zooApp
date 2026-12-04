@@ -82,6 +82,8 @@ test('auto placement: A-20 waits for the animal to land, and the 360° offer sti
 	await act(async () => result.current.begin('QR-1', duel))
 
 	await waitFor(() => expect(scene()?.placement).toBe('auto'))
+	// An older server doesn't send the altitude: on the floor.
+	expect(scene()?.altitude).toBe(0)
 	// The saved graphics level reaches the scene.
 	expect(scene()?.graphics).toEqual(GRAPHICS_PRESETS.saver)
 	expect(screen.getByText('Cargando a Lobo gris…')).toBeTruthy()

@@ -25,6 +25,7 @@ import {
 	floorPoint,
 	movedEnough,
 	nextFloorY,
+	raised,
 	smooth,
 	STEADY_MS,
 	steadyTolerance,
@@ -41,6 +42,9 @@ import { GRAPHICS_PRESETS } from '@/utils/settings'
 export type ModelPlacementSceneProps = {
 	// GLB already at real scale (1 unit = 1 m, origin at the bottom center).
 	modelUrl: string | null
+	// Metres from the floor to the model's base (birds). Only the animal
+	// rises: what's placed, the ring and the shadows stay on the floor.
+	altitude: number
 	// 'plane' (default): the user taps a detected plane; 'auto'
 	// (experimental): the animal floats ahead and lands on the floor at the
 	// screen centre.
@@ -92,6 +96,7 @@ const NO_ANIMATION = { name: 'idle', run: false, loop: true }
 
 const NO_SCENE_PROPS: ModelPlacementSceneProps = {
 	modelUrl: null,
+	altitude: 0,
 	placement: 'plane',
 	graphics: GRAPHICS_PRESETS.high,
 	onPlaced: noop,
@@ -119,6 +124,7 @@ export function ModelPlacementScene(props?: ModelPlacementSceneNavigatorProps) {
 // drifted with it). `resetKey` re-shows the planes to place it again.
 function PlanePlacement({
 	modelUrl,
+	altitude,
 	graphics,
 	resetKey = 0,
 	onPlaneFound = noop,
@@ -202,7 +208,10 @@ function PlanePlacement({
 				liveShadow={graphics.arLiveShadow}
 				animal={
 					placement && dimensions
-						? { target: placement.position, size: dimensions.size }
+						? {
+								target: raised(placement.position, altitude),
+								size: dimensions.size,
+							}
 						: null
 				}
 			/>
@@ -228,6 +237,7 @@ function PlanePlacement({
 					{dimensions && (
 						<ArShadow
 							dimensions={dimensions}
+							altitude={altitude}
 							blob={graphics.arBlob}
 							receiver={graphics.arLiveShadow}
 						/>
@@ -236,6 +246,7 @@ function PlanePlacement({
 						ref={modelRef}
 						source={source}
 						type='GLB'
+						position={[0, altitude, 0]}
 						scale={[1, 1, 1]}
 						animation={IDLE_ANIMATION}
 						onLoadEnd={() => void measure()}
@@ -333,13 +344,14 @@ const createLive = (): Live => ({
 // hit test at the screen centre finds upward planes: the lowest is the
 // floor. A ring marks the floor hit, or between hits (they blink at the
 // edge of the mapped plane) where the view's centre meets the floor near
-// the last one, and the animal stands on it. Once it holds still for
+// the last one, and the animal stands on it (or flies over it). Once it holds still for
 // STEADY_MS the animal lands, faces the camera and stays pinned to that
 // world point.
 // `resetKey` sends it back to floating. One model node stays mounted the
 // whole time: moving it under another parent would reload the GLB.
 function AutoPlacement({
 	modelUrl,
+	altitude,
 	graphics,
 	resetKey = 0,
 	closing = false,
@@ -434,9 +446,9 @@ function AutoPlacement({
 		state.placed = true
 		if (state.timeout) clearTimeout(state.timeout)
 		state.timeout = null
-		state.shown = state.hit
+		state.shown = raised(state.hit, altitude)
 		showRing(false)
-		moveModel(state.hit, yawToward(state.hit, state.camera))
+		moveModel(state.shown, yawToward(state.hit, state.camera))
 		setLanded({
 			position: state.hit,
 			light: lightFromCamera(state.hit, state.camera),
@@ -516,11 +528,12 @@ function AutoPlacement({
 
 		// Floating follows the camera exactly: its pose is already smooth, and
 		// smoothing left the animal trailing when the events stopped. It
-		// glides from floating onto the floor.
+		// glides from floating onto the floor, or over it if it flies.
+		const spot = point && raised(point, altitude)
 		const shown =
-			point && state.shown
-				? smooth(state.shown, point, elapsed, FLOOR_HALF_LIFE)
-				: (point ??
+			spot && state.shown
+				? smooth(state.shown, spot, elapsed, FLOOR_HALF_LIFE)
+				: (spot ??
 					floatPosition(
 						cameraOrientation,
 						state.size.distance,
@@ -569,7 +582,10 @@ function AutoPlacement({
 				liveShadow={graphics.arLiveShadow}
 				animal={
 					landed && dimensions
-						? { target: landed.position, size: dimensions.size }
+						? {
+								target: raised(landed.position, altitude),
+								size: dimensions.size,
+							}
 						: null
 				}
 			/>
@@ -580,6 +596,7 @@ function AutoPlacement({
 				<ArShadow
 					ref={shadowRef}
 					dimensions={dimensions}
+					altitude={altitude}
 					blob={graphics.arBlob}
 					receiver={graphics.arLiveShadow && placed}
 					position={landed?.position}

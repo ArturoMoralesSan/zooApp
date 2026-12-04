@@ -28,11 +28,21 @@ import {
 	shadowBox,
 	shadowCameraFrom,
 } from '@/utils/shadow'
-import { isUntrackedPose, rotateAroundY, type Vec3 } from '@/utils/view360'
+import {
+	animalDistance,
+	isUntrackedPose,
+	MIN_DISTANCE,
+	rotateAroundY,
+	shownAltitude,
+	type Vec3,
+} from '@/utils/view360'
 
 export type Viewer360SceneProps = {
 	// GLB at real scale (1 unit = 1 m, origin at the bottom center).
 	modelUrl: string | null
+	// Metres from the ground to the model's base (birds). Only the animal
+	// rises; the fixed camera may show it lower (shownAltitude).
+	altitude: number
 	// Degrees around Y, from the drag gesture.
 	yaw: number
 	// Each new value moves the animal in front of where the phone points.
@@ -67,14 +77,6 @@ const EYE_HEIGHT = 1.4
 // Lower with a fixed camera: it can't be tilted down at the animal, which
 // would stand at the bottom of the screen, behind the duel's panel.
 const FIXED_EYE_HEIGHT = 0.7
-// Nor can it be tilted up: a tall animal (the ostrich) stands further back,
-// so its head stays below the duel's question.
-const FIXED_DISTANCE_PER_HEIGHT = 1.6
-// The animal stands at least this far away, further if it's big, so it
-// fits in view without the user stepping back.
-const MIN_DISTANCE = 2.5
-const MAX_DISTANCE = 6
-const DISTANCE_PER_SIZE = 1.2
 // Ground disc around the user, reaching past the animal.
 const GROUND_MARGIN = 2.5
 const GROUND_SEGMENTS = 48
@@ -118,6 +120,7 @@ const noop = () => {}
 
 const NO_SCENE_PROPS: Viewer360SceneProps = {
 	modelUrl: null,
+	altitude: 0,
 	yaw: 0,
 	centerKey: 0,
 	fixedCamera: false,
@@ -171,6 +174,7 @@ function headingOf(forward: number[], up: number[]) {
 export function Viewer360Scene(props?: Viewer360SceneNavigatorProps) {
 	const {
 		modelUrl,
+		altitude,
 		yaw,
 		centerKey,
 		fixedCamera,
@@ -209,26 +213,25 @@ export function Viewer360Scene(props?: Viewer360SceneNavigatorProps) {
 	// and a new source would load the GLB again.
 	const source = useMemo(() => ({ uri: modelUrl ?? '' }), [modelUrl])
 
+	const flying = shownAltitude(
+		altitude,
+		dimensions?.height ?? 0,
+		eyeHeight,
+		fixedCamera,
+	)
 	const distance = dimensions
-		? Math.min(
-				MAX_DISTANCE,
-				Math.max(
-					MIN_DISTANCE,
-					dimensions.size * DISTANCE_PER_SIZE,
-					fixedCamera ? dimensions.height * FIXED_DISTANCE_PER_HEIGHT : 0,
-				),
-			)
+		? animalDistance(dimensions, flying, eyeHeight, fixedCamera)
 		: MIN_DISTANCE
 	const ground = useMemo(() => circle(distance + GROUND_MARGIN), [distance])
 	const shadowSize = blobSize(dimensions?.footprint ?? 1)
 	const sunShadow = useMemo(() => {
-		const animal = rotateAroundY([0, -eyeHeight, -distance], heading)
+		const animal = rotateAroundY([0, flying - eyeHeight, -distance], heading)
 
 		return {
 			from: shadowCameraFrom(animal, sunDirection),
 			box: shadowBox(dimensions?.size ?? 0),
 		}
-	}, [distance, eyeHeight, heading, sunDirection, dimensions])
+	}, [distance, flying, eyeHeight, heading, sunDirection, dimensions])
 
 	const faceCamera = async () => {
 		try {
@@ -378,6 +381,7 @@ export function Viewer360Scene(props?: Viewer360SceneNavigatorProps) {
 							ref={modelRef}
 							source={source}
 							type='GLB'
+							position={[0, flying, 0]}
 							scale={[1, 1, 1]}
 							rotation={[0, yaw, 0]}
 							visible={placed}
