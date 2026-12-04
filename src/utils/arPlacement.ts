@@ -60,6 +60,12 @@ export function distance(a: Vec3, b: Vec3) {
 	return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
 }
 
+// The model's base over a floor point: the card's altitude, so birds seem to
+// fly.
+export function raised([x, y, z]: Vec3, altitude: number): Vec3 {
+	return [x, y + altitude, z]
+}
+
 // Writes to Viro are skipped below a centimetre: invisible, and each one
 // crosses the bridge.
 export function movedEnough(from: Vec3 | null, to: Vec3, min = 0.01) {

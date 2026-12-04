@@ -10,6 +10,8 @@ import type { Vec3 } from '@/utils/view360'
 type ArShadowProps = {
 	ref?: Ref<ViroNode>
 	dimensions: Dimensions
+	// How high the animal flies: its shadow lands further away.
+	altitude: number
 	// The soft contact blob ("Sombra bajo las patas").
 	blob: boolean
 	// The invisible floor that shows the live shadow on the real one.
@@ -32,19 +34,20 @@ ViroMaterials.createMaterials({
 	},
 })
 
-// What grounds the animal on the real floor, centred on its feet: the
+// What grounds the animal on the real floor, centred below it: the
 // soft contact blob and the shadow receiver, each when its effect is on.
 // Neither casts.
 export function ArShadow({
 	ref,
 	dimensions,
+	altitude,
 	blob,
 	receiver,
 	position,
 	visible,
 }: ArShadowProps) {
 	const blobSide = blobSize(dimensions.footprint)
-	const floor = receiverSize(dimensions)
+	const floor = receiverSize(dimensions, altitude)
 
 	return (
 		<ViroNode ref={ref} position={position} visible={visible}>

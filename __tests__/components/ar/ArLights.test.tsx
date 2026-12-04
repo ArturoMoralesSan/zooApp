@@ -2,6 +2,7 @@ import { beforeEach, expect, jest, test } from '@jest/globals'
 import { render } from '@testing-library/react-native'
 
 import { ArLights, DEFAULT_LIGHT_DIRECTION } from '@/components/ar/ArLights'
+import { raised } from '@/utils/arPlacement'
 import { shadowBox, shadowCameraFrom } from '@/utils/shadow'
 import type { Vec3 } from '@/utils/view360'
 
@@ -67,4 +68,20 @@ test('never casts when the level has no live shadow', async () => {
 	expect(mockSun).toHaveBeenLastCalledWith(
 		expect.objectContaining({ castsShadow: false }),
 	)
+})
+
+test('the shadow camera rises with a flying animal', async () => {
+	const { rerender } = await render(
+		lights(true, { target: [1, -1.4, -2], size: 1 }),
+	)
+	const position = () =>
+		(mockSun.mock.lastCall?.[0] as { shadowOrthographicPosition: Vec3 })
+			.shadowOrthographicPosition
+	const [x, y, z] = position()
+
+	await rerender(lights(true, { target: raised([1, -1.4, -2], 2.5), size: 1 }))
+
+	expect(position()[0]).toBeCloseTo(x)
+	expect(position()[1]).toBeCloseTo(y + 2.5)
+	expect(position()[2]).toBeCloseTo(z)
 })

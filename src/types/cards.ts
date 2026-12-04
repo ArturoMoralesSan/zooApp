@@ -29,6 +29,9 @@ export type OwnedCard = {
 	card_image_url: string | null
 	stats: CardStats
 	model_url: string | null
+	// Metres from the ground to the model's base (0 to 5): birds seem to fly.
+	// Missing on older servers and cached responses: 0, on the ground.
+	model_altitude?: number
 	// Missing on servers without offline packs.
 	pack?: CardPack
 }
@@ -56,6 +59,9 @@ export type DuelCard = {
 	thumbnail_focal?: FocalPoint | null
 	stats: CardStats
 	model_url: string | null
+	// Metres from the ground to the model's base (0 to 5): birds seem to fly.
+	// Missing on older servers and cached responses: 0, on the ground.
+	model_altitude?: number
 	// Only `model` and `thumbnail`: the card image's key arrives on a win.
 	pack?: CardPack
 }

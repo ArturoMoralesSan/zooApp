@@ -99,9 +99,12 @@ export default function DuelPlayScreen() {
 	// Fixed once known: a new URI (e.g. the URL replaced by a local copy)
 	// would reload the model and reset the placement.
 	const [modelUrl, setModelUrl] = useState<string | null>(null)
+	// How high it flies, fixed with it: a refresh can't move a placed animal.
+	const [altitude, setAltitude] = useState(0)
 
 	if (modelUrl === null && model.uri && !model.loading) {
 		setModelUrl(model.uri)
+		setAltitude(duel?.card.model_altitude ?? 0)
 	}
 	const thumbnail = useCardAsset(
 		undefined,
@@ -152,6 +155,7 @@ export default function DuelPlayScreen() {
 	const sceneProps = useMemo<ModelPlacementSceneProps>(
 		() => ({
 			modelUrl,
+			altitude,
 			placement: placement ?? 'plane',
 			graphics: graphics ?? GRAPHICS_PRESETS.high,
 			closing: arExit.closing,
@@ -173,7 +177,7 @@ export default function DuelPlayScreen() {
 				setPhase((current) => (current === 'placing' ? 'ready' : current))
 			},
 		}),
-		[modelUrl, placement, graphics, arExit.closing],
+		[modelUrl, altitude, placement, graphics, arExit.closing],
 	)
 
 	const view360Exit = useViroExit(
@@ -398,6 +402,7 @@ export default function DuelPlayScreen() {
 			{exiting || view === null || graphics === null ? null : view === '360' ? (
 				<Viewer360
 					modelUrl={modelUrl}
+					altitude={altitude}
 					graphics={graphics}
 					onModelLoaded={sceneProps.onModelLoaded}
 					onModelError={sceneProps.onModelError}

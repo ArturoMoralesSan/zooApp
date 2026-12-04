@@ -83,9 +83,15 @@ const radians = (degrees: number) => (degrees * Math.PI) / 180
 
 // Side of the invisible floor that catches the live shadow in AR: the
 // footprint turned any way, plus how far the tilted light throws the
-// animal's top past it, on every side.
-export function receiverSize({ footprint, height }: Dimensions) {
-	return footprint * Math.SQRT2 + height * Math.tan(radians(LIGHT_TILT)) * 2
+// animal's top past it, on every side. The higher it flies, the further its
+// shadow lands.
+export function receiverSize(
+	{ footprint, height }: Dimensions,
+	altitude: number,
+) {
+	const top = altitude + height
+
+	return footprint * Math.SQRT2 + top * Math.tan(radians(LIGHT_TILT)) * 2
 }
 
 // The AR light's direction (where the light travels), fixed when the

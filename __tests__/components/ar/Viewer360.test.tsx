@@ -8,7 +8,15 @@ import {
 
 import { Viewer360 } from '@/components/ar/Viewer360'
 import { YAW_PER_PX } from '@/components/deck/CardViewerFrame'
+import {
+	Viewer360Scene,
+	type Viewer360SceneProps,
+} from '@/components/ar/Viewer360Scene'
 import { GRAPHICS_PRESETS } from '@/utils/settings'
+import { shadowCameraFrom } from '@/utils/shadow'
+import type { Vec3 } from '@/utils/view360'
+
+import { sceneWorld } from '../../../test-utils/ar'
 
 // The view relocks the screen's orientation through the navigation.
 jest.mock('expo-router', () => ({
@@ -19,6 +27,7 @@ jest.mock('expo-router', () => ({
 jest.mock('expo-device', () => ({ hasPlatformFeatureAsync: async () => true }))
 
 type SceneProps = {
+	altitude: number
 	yaw: number
 	fixedCamera: boolean
 	scenario: boolean
@@ -68,6 +77,9 @@ jest.mock('@reactvision/react-viro', () => {
 		}
 
 	return {
+		...jest.requireActual<typeof import('../../../test-utils/ar')>(
+			'../../../test-utils/ar',
+		).viroSceneStubs,
 		// Viewer360Scene registers its materials on import.
 		ViroMaterials: { createMaterials: () => {} },
 		ViroVRSceneNavigator: navigator('vr'),
@@ -80,6 +92,7 @@ test('a drag keeps its turn when the release resets the gesture', async () => {
 	await render(
 		<Viewer360
 			modelUrl='https://example.test/mapache.glb'
+			altitude={0}
 			graphics={GRAPHICS_PRESETS.high}
 			onModelLoaded={jest.fn()}
 			onModelError={jest.fn()}
@@ -111,6 +124,7 @@ test('stuck head tracking creates the view again twice, then fixes the camera', 
 	await render(
 		<Viewer360
 			modelUrl='https://example.test/mapache.glb'
+			altitude={0}
 			graphics={GRAPHICS_PRESETS.high}
 			onModelLoaded={jest.fn()}
 			onModelError={jest.fn()}
@@ -148,6 +162,7 @@ test('the graphics level reaches the scene and the navigator', async () => {
 	const { rerender } = await render(
 		<Viewer360
 			modelUrl='https://example.test/mapache.glb'
+			altitude={0}
 			graphics={GRAPHICS_PRESETS.high}
 			onModelLoaded={jest.fn()}
 			onModelError={jest.fn()}
@@ -164,6 +179,7 @@ test('the graphics level reaches the scene and the navigator', async () => {
 	await rerender(
 		<Viewer360
 			modelUrl='https://example.test/mapache.glb'
+			altitude={0}
 			graphics={GRAPHICS_PRESETS.saver}
 			onModelLoaded={jest.fn()}
 			onModelError={jest.fn()}
@@ -183,6 +199,7 @@ test('a cover hides the view until the scene is ready, then fades out', async ()
 	await render(
 		<Viewer360
 			modelUrl='https://example.test/mapache.glb'
+			altitude={0}
 			graphics={GRAPHICS_PRESETS.high}
 			onModelLoaded={jest.fn()}
 			onModelError={jest.fn()}
@@ -217,3 +234,119 @@ test('a cover hides the view until the scene is ready, then fades out', async ()
 
 	jest.useRealTimers()
 })
+
+test('the altitude reaches the scene', async () => {
+	await render(
+		<Viewer360
+			modelUrl='https://example.test/aguila.glb'
+			altitude={2.5}
+			graphics={GRAPHICS_PRESETS.high}
+			onModelLoaded={jest.fn()}
+			onModelError={jest.fn()}
+		/>,
+	)
+
+	expect(mockNavigator.props).toMatchObject({ altitude: 2.5 })
+})
+
+const SUN: Vec3 = [-0.543, -0.528, -0.653]
+
+// The scene itself, with a bird 1 m wide and 0.5 m tall, once it's placed
+// ahead (-Z).
+async function placeInScene(altitude: number, fixedCamera: boolean) {
+	jest.useFakeTimers()
+	sceneWorld.box = {
+		minX: -0.5,
+		maxX: 0.5,
+		minY: 0,
+		maxY: 0.5,
+		minZ: -0.2,
+		maxZ: 0.2,
+	}
+
+	const props: Viewer360SceneProps = {
+		modelUrl: 'https://example.test/aguila.glb',
+		altitude,
+		yaw: 0,
+		centerKey: 0,
+		fixedCamera,
+		scenario: true,
+		liveShadow: true,
+		onModelLoaded: jest.fn(),
+		onModelError: jest.fn(),
+		onReady: jest.fn(),
+		onTrackingStuck: jest.fn(),
+	}
+
+	const view = await render(
+		<Viewer360Scene sceneNavigator={{ viroAppProps: props }} />,
+	)
+	const objects = () => screen.getAllByTestId('Viro3DObject')
+
+	// The savanna comes first, then the animal.
+	await act(async () => objects()[1].props.onLoadEnd())
+	await act(async () => jest.advanceTimersByTime(300))
+	jest.useRealTimers()
+
+	const [savanna, animal] = objects()
+	const blob = screen.getByTestId('ViroQuad')
+	const sun = screen.getByTestId('ViroDirectionalLight')
+
+	expect(animal.props.visible).toBe(true)
+
+	const result = {
+		// Where it stands on the ground, and the animal and blob over it.
+		spot: animal.parent?.props.position as Vec3,
+		animal: animal.props.position as Vec3,
+		blobSpot: blob.parent?.props.position as Vec3,
+		blob: blob.props.position as Vec3,
+		savanna: savanna.props.position as Vec3,
+		sun: sun.props.shadowOrthographicPosition as Vec3,
+		box: sun.props.shadowOrthographicSize as number,
+	}
+
+	await view.unmount()
+
+	return result
+}
+
+const expectVector = (actual: Vec3, expected: Vec3) =>
+	expected.forEach((value, i) => expect(actual[i]).toBeCloseTo(value))
+
+test.each([
+	['the gyroscope', false, 1.4],
+	['the fixed camera', true, 0.7],
+])(
+	'with %s an animal on the ground stands as it always has',
+	async (_, fixed, eyes) => {
+		const scene = await placeInScene(0, fixed)
+
+		expect(scene.spot).toEqual([0, -eyes, -2.5])
+		expect(scene.animal).toEqual([0, 0, 0])
+		expectVector(scene.sun, shadowCameraFrom([0, -eyes, -2.5], SUN))
+		expect(scene.box).toBe(3)
+	},
+)
+
+test.each([
+	// altitude, fixed camera, eye height, altitude shown, distance
+	[3, false, 1.4, 3, 1.7 * 2.1],
+	[5, false, 1.4, 5, 6],
+	[1.5, true, 0.7, 1.5, 3.2],
+	// Limited: the fixed camera can't look up at it.
+	[5, true, 0.7, 6 / 2.3 + 0.2, 6],
+])(
+	'at %s m (fixed camera: %s) only the animal and its shadow camera rise',
+	async (altitude, fixed, eyes, shown, distance) => {
+		const scene = await placeInScene(altitude, fixed)
+
+		expectVector(scene.spot, [0, -eyes, -distance])
+		expectVector(scene.animal, [0, shown, 0])
+		expectVector(scene.blobSpot, [0, -eyes, -distance])
+		expect(scene.blob[1]).toBeLessThan(0.01)
+		expect(scene.savanna).toEqual([0, -eyes, 0])
+		expectVector(scene.sun, shadowCameraFrom([0, shown - eyes, -distance], SUN))
+		// The box still only fits the animal.
+		expect(scene.box).toBe(3)
+	},
+)
