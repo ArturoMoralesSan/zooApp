@@ -1,4 +1,5 @@
 import {
+	DiplomaIcon,
 	HeartIcon,
 	HelpCircleIcon,
 	InformationCircleIcon,
@@ -18,8 +19,11 @@ import { ListCard } from '@/components/ui/ListCard'
 import { SectionTitle } from '@/components/ui/SectionTitle'
 import { TabHeader } from '@/components/ui/TabHeader'
 import Toast, { type ToastType } from '@/components/ui/Toast'
-import { useNetworkStatus } from '@/hooks/useNetworkStatus'
+import { checkOffline, useNetworkStatus } from '@/hooks/useNetworkStatus'
+import { useDataRefresh } from '@/hooks/useDataRefresh'
+import { useDiplomaStatus } from '@/hooks/useDiplomaStatus'
 import { usePaymentStatus } from '@/hooks/usePaymentStatus'
+import { downloadDiploma, shareDiploma } from '@/services/diploma'
 import { useProfile } from '@/hooks/useProfile'
 import { isNetworkError } from '@/services/api'
 import { notifyOffline } from '@/services/offline-notice'
@@ -76,7 +80,37 @@ export default function Panel() {
 	// "Mis donaciones" shows only while the server allows donating.
 	const { donationsEnabled } = usePaymentStatus()
 
+	// The diploma shows only once the visitor has earned it (enough level or
+	// donations); while the status loads or fails it stays hidden.
+	const { data: diploma } = useDiplomaStatus()
+	const canClaimDiploma = diploma?.enabled === true && diploma.eligible
+	const { refreshDiploma } = useDataRefresh()
+	const [downloadingDiploma, setDownloadingDiploma] = useState(false)
+
 	useSessionRedirect()
+
+	const handleDiploma = async () => {
+		if (await checkOffline()) {
+			notifyOffline(s.explore.diplomaOffline)
+			return
+		}
+
+		setDownloadingDiploma(true)
+
+		try {
+			await shareDiploma(await downloadDiploma())
+		} catch {
+			setToast({
+				type: 'error',
+				title: s.explore.diplomaTitle,
+				message: s.explore.diplomaFailed,
+			})
+			// It may have been turned off or no longer apply: hide it if so.
+			void refreshDiploma()
+		} finally {
+			setDownloadingDiploma(false)
+		}
+	}
 
 	const handleShowQr = () => {
 		if (!user?.qr_token && (isOffline || isNetworkError(profileError))) {
@@ -173,6 +207,24 @@ export default function Panel() {
 						description={s.explore.myQrDescription}
 						onPress={handleShowQr}
 					/>
+
+					{canClaimDiploma && (
+						<ListCard
+							className='mb-3'
+							tone='hoja'
+							icon={DiplomaIcon}
+							title={
+								downloadingDiploma
+									? s.explore.diplomaDownloading
+									: s.explore.diplomaTitle
+							}
+							description={s.explore.diplomaDescription}
+							// No handler while downloading, so it can't be pressed twice.
+							onPress={
+								downloadingDiploma ? undefined : () => void handleDiploma()
+							}
+						/>
+					)}
 				</View>
 
 				{/* MI ACTIVIDAD */}

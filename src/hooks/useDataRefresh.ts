@@ -2,6 +2,7 @@ import { useSWRConfig } from 'swr'
 
 import { userKeys } from '@/services/auth'
 import { cardsKeys } from '@/services/cards'
+import { diplomaKeys } from '@/services/diploma'
 import { donationsKeys } from '@/services/donations'
 import { syncPack } from '@/services/packSync'
 import { profileKeys } from '@/services/profile'
@@ -29,12 +30,15 @@ export function useDataRefresh() {
 
 			return cards
 		},
-		// Pass the user returned by a write to show it right away.
+		// Pass the user returned by a write to show it right away. Points can
+		// raise the level, and a level can earn the diploma.
 		refreshProfile: (user?: User) =>
 			Promise.all([
 				user ? mutate(profileKeys.detail, user) : mutate(profileKeys.detail),
 				mutate(userKeys.current),
+				mutate(diplomaKeys.status),
 			]),
+		refreshDiploma: () => mutate(diplomaKeys.status),
 		// Store the user returned by login/register without refetching it.
 		setCurrentUser: (user: User) =>
 			mutate(userKeys.current, user, { revalidate: false }),

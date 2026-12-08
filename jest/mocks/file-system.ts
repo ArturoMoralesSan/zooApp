@@ -147,8 +147,12 @@ export class File {
 		return data
 	}
 
-	static async downloadFileAsync(url: string, destination: File) {
-		const response = await fetch(url)
+	static async downloadFileAsync(
+		url: string,
+		destination: File,
+		options?: { headers?: Record<string, string> },
+	) {
+		const response = await fetch(url, { headers: options?.headers })
 
 		if (!response.ok) throw new Error(`HTTP ${response.status}`)
 

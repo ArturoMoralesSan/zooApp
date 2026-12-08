@@ -5,6 +5,7 @@ import { http, HttpResponse } from 'msw'
 
 import Panel from '@/app/(tabs)/panel'
 
+import { serveDiplomaStatus } from '../../../test-utils/diploma'
 import { servePaymentStatus } from '../../../test-utils/payments'
 import { renderWithProviders } from '../../../test-utils/render'
 import { API, server } from '../../../test-utils/server'
@@ -30,6 +31,7 @@ async function renderPanel(donationsEnabled: boolean) {
 	await SecureStore.setItemAsync('zooapp_token', 'token-de-prueba')
 	server.use(
 		servePaymentStatus(donationsEnabled),
+		serveDiplomaStatus(false),
 		http.get(`${API}/profile`, () => {
 			answered = true
 
