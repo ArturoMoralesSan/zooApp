@@ -31,6 +31,7 @@ ZooApp is an Android app built with Expo development builds. Its interface is in
 - **Recognition diploma**: once the visitor reaches the level or the donated total the zoo sets (`GET /diploma`), Panel → Mi cuenta offers "Reclamar mi diploma", which downloads the PDF (`GET /diploma/download`) and opens the share sheet to view, save or send it.
 - **Legal**: sign-up asks the visitor to declare their age (13 or older, or with a guardian's authorization) and offers the privacy notice's optional uses of their data (promotions, usage statistics), off by default. The privacy notice and the terms, hosted on the landing site, open in an in-app browser from sign-up, Perfil and Acerca de.
 - **Privacy in Perfil**: two switches change the optional consents at any time, and **Perfil → Eliminar cuenta** deletes the account for good after the password is confirmed, then clears the session and everything of the account kept on the phone, and login confirms it with a toast. The public page `/eliminar-cuenta` on the backend points to that same label.
+- **Password recovery**: "¿Olvidaste tu contraseña?" asks the server to email a 6-digit code (`POST /password/forgot`) and opens the backend's reset page in an in-app browser, where the code and the new password are entered. That page's "Volver a la app" button (`zooapp://login?passwordReset=1`) closes it and login confirms with a toast; the same link opens the app when the page was reached from the email. Resetting closes every session of the account.
 
 ## Tech stack
 
