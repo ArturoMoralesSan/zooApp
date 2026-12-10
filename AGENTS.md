@@ -132,6 +132,10 @@ Never put non-route files under `src/app/`: expo-router turns them into routes. 
 - Logout and account deletion delete the user's decrypted cards and clear the SWR cache (`AuthContext`). Keep both when touching auth or cards.
 - Changes here can delete downloaded files on the user's phone; ask before changing the storage layout.
 
+**Password recovery**
+
+- `services/passwordReset.ts`: `POST /password/forgot` mails a code; the reset itself happens on the backend's web page, opened with `openAuthSessionAsync` and closed by its `zooapp://login?passwordReset=1` link. Keep that URL in sync with the server's `APP_MOBILE_PASSWORD_RESET_URL`; login shows the toast for `passwordReset=1`.
+
 **Legal texts**
 
 - The privacy notice and the terms live on the landing site: link to them with `openLegalPage()` (`services/legal.ts`), never copy their text into the app.

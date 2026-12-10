@@ -29,7 +29,12 @@ export default function Login() {
 	const s = useStrings()
 	// Set by Perfil → Eliminar cuenta, the only way to know it worked. The
 	// toast follows the param, so it also shows when login is already mounted.
-	const { accountDeleted } = useLocalSearchParams<{ accountDeleted?: string }>()
+	// passwordReset: set by "Recuperar contraseña" and by the reset page's
+	// zooapp://login?passwordReset=1 link.
+	const { accountDeleted, passwordReset } = useLocalSearchParams<{
+		accountDeleted?: string
+		passwordReset?: string
+	}>()
 
 	const [email, setEmail] = useState('')
 	const [password, setPassword] = useState('')
@@ -125,6 +130,14 @@ export default function Login() {
 				title={s.auth.login.accountDeletedTitle}
 				message={s.auth.login.accountDeletedMessage}
 				onHide={() => router.setParams({ accountDeleted: undefined })}
+			/>
+
+			<Toast
+				visible={passwordReset === '1'}
+				type='success'
+				title={s.auth.login.passwordResetTitle}
+				message={s.auth.login.passwordResetMessage}
+				onHide={() => router.setParams({ passwordReset: undefined })}
 			/>
 
 			<View pointerEvents='none' className='absolute inset-0 bg-blanco/10' />

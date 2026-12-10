@@ -38,4 +38,13 @@ test('a normal login shows no confirmation', async () => {
 	await renderWithProviders(<LoginScreen />, { auth: true })
 
 	expect(screen.queryByText('Cuenta eliminada')).toBeNull()
+	expect(screen.queryByText('Contraseña actualizada')).toBeNull()
+})
+
+test('login confirms that the password was reset', async () => {
+	searchParams.mockReturnValue({ passwordReset: '1' })
+
+	await renderWithProviders(<LoginScreen />, { auth: true })
+
+	expect(await screen.findByText('Contraseña actualizada')).toBeTruthy()
 })
