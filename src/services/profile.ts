@@ -8,6 +8,7 @@ import type {
 } from '@/types/user'
 
 import { API_URL, api, NetworkError } from './api'
+import { expireSession } from './session-expiry'
 import { getToken } from './token'
 
 export const profileKeys = {
@@ -77,6 +78,8 @@ export async function updateAvatar(file: Blob): Promise<AvatarResponse> {
 		}
 
 		if (response.status === 401) {
+			if (token) await expireSession(token)
+
 			throw new Error(getStrings().profile.sessionExpired)
 		}
 

@@ -48,3 +48,11 @@ test('login confirms that the password was reset', async () => {
 
 	expect(await screen.findByText('Contraseña actualizada')).toBeTruthy()
 })
+
+test('login explains that the session expired', async () => {
+	searchParams.mockReturnValue({ sessionExpired: '1' })
+
+	await renderWithProviders(<LoginScreen />, { auth: true })
+
+	expect(await screen.findByText('Tu sesión expiró')).toBeTruthy()
+})

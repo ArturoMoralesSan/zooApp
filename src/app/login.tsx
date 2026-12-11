@@ -30,11 +30,14 @@ export default function Login() {
 	// Set by Perfil → Eliminar cuenta, the only way to know it worked. The
 	// toast follows the param, so it also shows when login is already mounted.
 	// passwordReset: set by "Recuperar contraseña" and by the reset page's
-	// zooapp://login?passwordReset=1 link.
-	const { accountDeleted, passwordReset } = useLocalSearchParams<{
-		accountDeleted?: string
-		passwordReset?: string
-	}>()
+	// zooapp://login?passwordReset=1 link. sessionExpired: set by
+	// AuthProvider when the server rejects the session (401).
+	const { accountDeleted, passwordReset, sessionExpired } =
+		useLocalSearchParams<{
+			accountDeleted?: string
+			passwordReset?: string
+			sessionExpired?: string
+		}>()
 
 	const [email, setEmail] = useState('')
 	const [password, setPassword] = useState('')
@@ -138,6 +141,14 @@ export default function Login() {
 				title={s.auth.login.passwordResetTitle}
 				message={s.auth.login.passwordResetMessage}
 				onHide={() => router.setParams({ passwordReset: undefined })}
+			/>
+
+			<Toast
+				visible={sessionExpired === '1'}
+				type='warning'
+				title={s.auth.login.sessionExpiredTitle}
+				message={s.auth.login.sessionExpiredMessage}
+				onHide={() => router.setParams({ sessionExpired: undefined })}
 			/>
 
 			<View pointerEvents='none' className='absolute inset-0 bg-blanco/10' />

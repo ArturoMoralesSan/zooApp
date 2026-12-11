@@ -19,6 +19,8 @@ export const auth: Strings['auth'] = {
 		failed: "Couldn't log in.",
 		accountDeletedTitle: 'Account deleted',
 		accountDeletedMessage: 'Your account and its data were deleted.',
+		sessionExpiredTitle: 'Your session expired',
+		sessionExpiredMessage: 'Log in again to continue.',
 		passwordResetTitle: 'Password updated',
 		passwordResetMessage: 'Log in with your new password.',
 		title: 'Welcome to ZooApp!',

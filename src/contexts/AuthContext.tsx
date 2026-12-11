@@ -1,9 +1,17 @@
-import { createContext, useContext, type ReactNode } from 'react'
+import { router } from 'expo-router'
+import {
+	createContext,
+	useContext,
+	useEffect,
+	useEffectEvent,
+	type ReactNode,
+} from 'react'
 
 import { useCurrentUser } from '@/hooks/useCurrentUser'
 import { useDataRefresh } from '@/hooks/useDataRefresh'
 import { isNetworkError } from '@/services/api'
 import { resetPackUser } from '@/services/packSync'
+import { subscribeSessionExpired } from '@/services/session-expiry'
 import type { RegisterData } from '@/types/auth'
 
 import {
@@ -78,6 +86,18 @@ export function AuthProvider({ children }: AuthProviderProps) {
 			await clearCache()
 		}
 	}
+
+	// api() already removed the token; the rest goes as on logout, from any
+	// screen, back to a login that says why.
+	const onSessionExpired = useEffectEvent(() => {
+		void clearLocalData().finally(() => {
+			if (router.canDismiss()) router.dismissAll()
+
+			router.replace({ pathname: '/login', params: { sessionExpired: '1' } })
+		})
+	})
+
+	useEffect(() => subscribeSessionExpired(() => onSessionExpired()), [])
 
 	const logout = async () => {
 		try {

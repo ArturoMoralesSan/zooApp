@@ -12,7 +12,7 @@
 //   doesn't reach it; writes go through useSWRConfig() in src/hooks instead.
 import type { ReactNode } from 'react'
 import { isOfflineState } from '@/hooks/useNetworkStatus'
-import { isNetworkError } from '@/services/api'
+import { ApiError, isNetworkError } from '@/services/api'
 import { notifyOffline } from '@/services/offline-notice'
 import NetInfo from '@react-native-community/netinfo'
 import { AppState, type AppStateStatus } from 'react-native'
@@ -51,12 +51,17 @@ function initReconnect(callback: () => void) {
 }
 
 const onErrorRetry: SWRConfiguration['onErrorRetry'] = async (
-	_error,
+	error,
 	_key,
 	config,
 	revalidate,
 	{ retryCount },
 ) => {
+	// An expired session: api() already sent the user to the login.
+	if (error instanceof ApiError && error.status === 401) {
+		return
+	}
+
 	// Still offline: reconnect revalidates. A network error once back online
 	// (a request caught mid-transition) is retried like any other.
 	if (isOfflineState(await NetInfo.fetch())) {

@@ -1,5 +1,6 @@
 import { getLanguage, getStrings } from '@/i18n'
 
+import { expireSession } from './session-expiry'
 import { getToken } from './token'
 
 const ENV_URL: string | undefined = process.env.EXPO_PUBLIC_API_URL
@@ -68,22 +69,30 @@ export async function request(
 	new Headers(options.headers).forEach((value, key) => headers.set(key, value))
 
 	// Callers that pass their own Authorization keep it.
-	if (!headers.has('Authorization')) {
-		const token = await getToken()
+	const token = headers.has('Authorization') ? null : await getToken()
 
-		if (token) {
-			headers.set('Authorization', `Bearer ${token}`)
-		}
+	if (token) {
+		headers.set('Authorization', `Bearer ${token}`)
 	}
 
+	let response: Response
+
 	try {
-		return await fetch(`${API_URL}${endpoint}`, {
+		response = await fetch(`${API_URL}${endpoint}`, {
 			...options,
 			headers,
 		})
 	} catch {
 		throw new NetworkError()
 	}
+
+	// The server no longer accepts the stored token (expired or revoked).
+	// Logout ends the session itself, so its 401 doesn't count.
+	if (response.status === 401 && token && endpoint !== '/logout') {
+		await expireSession(token)
+	}
+
+	return response
 }
 
 export async function api<T>(
