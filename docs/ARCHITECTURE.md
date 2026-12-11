@@ -99,7 +99,7 @@ SafeAreaProvider → KeyboardProvider → DataProvider (SWR) → AuthProvider
 
 [src/services/api.ts](../src/services/api.ts) is the only place that calls `fetch`, except the avatar upload in `services/profile.ts` (multipart), which throws the same `NetworkError`.
 
-- `request(endpoint, options)` prefixes `EXPO_PUBLIC_API_URL + '/api'`, sets the JSON headers and adds `Authorization: Bearer <token>` from SecureStore.
+- `request(endpoint, options)` prefixes `EXPO_PUBLIC_API_URL + '/api'`, sets the JSON headers and adds `Authorization: Bearer <token>` from SecureStore. A 401 to a request that sent the stored token means the session expired or was revoked: `expireSession` ([src/services/session-expiry.ts](../src/services/session-expiry.ts)) removes the token once, however many requests fail together, and tells `AuthContext` (see below). `/logout` and requests without a stored token (a wrong password at login) don't count.
 - `api<T>(endpoint, options)` calls `request` and parses the JSON body. A success with no body (204) resolves to `undefined`.
 - Errors are typed:
   - `NetworkError`: the request never reached the server (`isNetworkError(e)` tells them apart). Nothing else counts as offline: a `TypeError` from the app's own code is a bug, not a lost connection.
@@ -179,14 +179,17 @@ There is no global store. State lives in three places:
 
 On logout, and after the server deletes the account (`DELETE /account`, which also revokes the token), `useDataRefresh().clearCache()` drops every cached response so nothing leaks into the next account, even if deleting the cards fails, and the user's decrypted cards are deleted. When an account signs in, any other account's decrypted cards still on the phone (a delete that failed at logout) are deleted too.
 
+An expired session (a 401, see the API client) is handled the same way: `AuthContext` deletes the user's data on the phone and the cache, closes every screen and opens `/login?sessionExpired=1`, which shows "Tu sesión expiró". SWR doesn't retry 401s.
+
 ## Offline support
 
 - **Detection**: [src/hooks/useNetworkStatus.ts](../src/hooks/useNetworkStatus.ts) (`useNetworkStatus`, `checkOffline`, `isOfflineState`, `isCellularState`) on top of NetInfo.
 - **Feedback**: `OfflineBanner` is mounted once in the root layout. Any code can call `notifyOffline(message?)` ([src/services/offline-notice.ts](../src/services/offline-notice.ts)) to explain why an action didn't happen.
 - **Cached reads**: SWR keeps the last data in memory and revalidates on reconnect.
+- **Saved reads**: the profile (with the personal QR's `qr_token`) and the user's tickets are also saved in `cards/{userId}/` (`profile.json`, `tickets.json`, through `packStore`'s `readUserData`/`writeUserData`), and `getProfile`/`getMyTickets` return them when the request never reaches the server, so both QR codes open at the gate without signal, even after a restart. Logout and an expired session delete them with the rest of the folder. Panel keeps the last profile when a refresh fails.
 - **Offline card pack** (ZooDeck): the zoo may have poor coverage, so the cards' 3D models and images can be downloaded ahead of the visit.
   - [`packSync.ts`](../src/services/packSync.ts) downloads the encrypted catalog file by file (resumable, respecting cellular settings), then decrypts the files of the cards the user owns.
-  - [`packStore.ts`](../src/services/packStore.ts) defines the on-device layout in the documents directory: shared encrypted `packs/{id}.bin` files and per-user decrypted copies in `cards/{userId}/`.
+  - [`packStore.ts`](../src/services/packStore.ts) defines the on-device layout in the documents directory: shared encrypted `packs/{id}.bin` files and per-user decrypted copies in `cards/{userId}/` (with the saved card list, profile and tickets).
   - [`packCrypto.ts`](../src/services/packCrypto.ts) verifies and decrypts AES-GCM `.bin` files.
   - Screens read progress through `usePackStatus()`; `OfflinePackSync` in the root layout runs the sync, and `deck/offline.tsx` shows its state.
 
