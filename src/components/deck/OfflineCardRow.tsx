@@ -1,5 +1,5 @@
 import { ArrowDown01Icon, SquareLock02Icon } from '@hugeicons/core-free-icons'
-import { Fragment } from 'react'
+import { Fragment, memo } from 'react'
 import { Pressable, Text, View } from 'react-native'
 
 import { useStrings } from '@/hooks/useStrings'
@@ -16,16 +16,35 @@ import { formatBytes } from '@/utils/format'
 import { cardPackState } from '@/utils/offlinePack'
 
 type OfflineCardRowProps = {
+	id: number
 	// Owned cards show their name and photo; the rest stay hidden.
 	card: OwnedCard | null
 	files: PackFileStatus[]
 	active: boolean
 	expanded: boolean
-	onToggle: () => void
+	onToggle: (id: number, open: boolean) => void
 }
 
 // One card of the pack: its overall state, expandable to its files.
-export function OfflineCardRow({
+// Memoized: while downloading, only the card whose files moved re-renders.
+export const OfflineCardRow = memo(OfflineCardRowView, sameRow)
+
+// packSync keeps an unchanged file's object, so comparing them one by one
+// tells whether this card's files moved. The parent rebuilds the arrays.
+function sameRow(a: OfflineCardRowProps, b: OfflineCardRowProps) {
+	return (
+		a.id === b.id &&
+		a.card === b.card &&
+		a.active === b.active &&
+		a.expanded === b.expanded &&
+		a.onToggle === b.onToggle &&
+		a.files.length === b.files.length &&
+		a.files.every((file, i) => file === b.files[i])
+	)
+}
+
+function OfflineCardRowView({
+	id,
 	card,
 	files,
 	active,
@@ -44,7 +63,7 @@ export function OfflineCardRow({
 		>
 			<Pressable
 				{...focusProps}
-				onPress={onToggle}
+				onPress={() => onToggle(id, !expanded)}
 				accessibilityRole='button'
 				accessibilityLabel={`${title}, ${state.label}`}
 				accessibilityHint={

@@ -5,7 +5,7 @@ import { markHintShown, wasHintShown } from '@/services/hints'
 import { syncPack } from '@/services/packSync'
 
 import { useNetworkStatus } from './useNetworkStatus'
-import { usePackStatus } from './usePackStatus'
+import { usePackValue } from './usePackStatus'
 
 type Hints = { intro: boolean; mobile: boolean }
 
@@ -13,7 +13,6 @@ type Hints = { intro: boolean; mobile: boolean }
 // first visit with nothing downloaded, then (on mobile data) a notice to
 // download it at home. Neither shows offline or once the user asked for it.
 export function useOfflinePackPrompts() {
-	const status = usePackStatus()
 	const { isOffline, isCellular } = useNetworkStatus()
 	const [focused, setFocused] = useState(false)
 	// Read once per mount: the notice stays up for the rest of this visit
@@ -35,14 +34,16 @@ export function useOfflinePackPrompts() {
 		]).then(([intro, mobile]) => setHints({ intro, mobile }))
 	}, [])
 
-	const nothingDownloaded =
-		status.loaded &&
-		status.hasManifest &&
-		status.totalCount > 0 &&
-		status.doneCount === 0 &&
-		!status.enabled &&
-		// A background check (possibly slow on mobile data) doesn't hide it.
-		status.activity !== 'downloading'
+	const nothingDownloaded = usePackValue(
+		(status) =>
+			status.loaded &&
+			status.hasManifest &&
+			status.totalCount > 0 &&
+			status.doneCount === 0 &&
+			!status.enabled &&
+			// A background check (possibly slow on mobile data) doesn't hide it.
+			status.activity !== 'downloading',
+	)
 
 	const canPrompt = hints !== null && !isOffline && nothingDownloaded
 	const introVisible = canPrompt && focused && !hints.intro
