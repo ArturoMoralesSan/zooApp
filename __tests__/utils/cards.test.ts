@@ -7,6 +7,7 @@ import {
 	cardSubtitle,
 	formatUnlockTime,
 	isLocked,
+	ownedFirst,
 	rarityLabel,
 } from '@/utils/cards'
 
@@ -53,5 +54,20 @@ describe('formatUnlockTime', () => {
 		expect(normalizeSpaces(formatUnlockTime(s, '2026-11-05T18:30:00Z'))).toBe(
 			'5 de noviembre, 12:30 p.m.',
 		)
+	})
+})
+
+describe('ownedFirst', () => {
+	test('puts unlocked cards first and keeps the server order in each group', () => {
+		const cards = [
+			{ id: 1, encountered: false },
+			{ id: 2, encountered: true },
+			{ id: 3, encountered: false },
+			{ id: 4, encountered: true },
+		]
+
+		expect(ownedFirst(cards).map((card) => card.id)).toEqual([2, 4, 1, 3])
+		// The cached list itself isn't reordered.
+		expect(cards.map((card) => card.id)).toEqual([1, 2, 3, 4])
 	})
 })

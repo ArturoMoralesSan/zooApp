@@ -35,6 +35,7 @@ import { syncPack } from '@/services/packSync'
 import colors from '@/theme/colors'
 import { getTabBarExtraSpace } from '@/theme/layout'
 import { formatBytes } from '@/utils/format'
+import { ownedFirst } from '@/utils/cards'
 import { ZOODECK_QUIZ_DEBUG } from '@/utils/zoodeckDebug'
 
 const PRIMARY = colors.esmeralda
@@ -150,7 +151,7 @@ export default function ZooDeck() {
 					>
 						{(data) => (
 							<CardGrid
-								cards={data.slice(0, COLLECTION_PREVIEW)}
+								cards={ownedFirst(data).slice(0, COLLECTION_PREVIEW)}
 								columns={3}
 								gapClassName='gap-2'
 								renderCard={(card) => (

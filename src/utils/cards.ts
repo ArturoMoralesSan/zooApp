@@ -28,3 +28,14 @@ export function formatUnlockTime(s: Strings, lockedUntil: string): string {
 		formatEventTime(s, lockedUntil),
 	)
 }
+
+// Unlocked cards first, each group in the server's order: a short preview
+// must show what the visitor has, not the first cards of the catalog.
+export function ownedFirst<T extends { encountered: boolean }>(
+	cards: T[],
+): T[] {
+	return [
+		...cards.filter((card) => card.encountered),
+		...cards.filter((card) => !card.encountered),
+	]
+}
