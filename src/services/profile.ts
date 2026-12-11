@@ -7,7 +7,8 @@ import type {
 	User,
 } from '@/types/user'
 
-import { API_URL, api, NetworkError } from './api'
+import { API_URL, api, isNetworkError, NetworkError } from './api'
+import { getLastUserId, readUserData, writeUserData } from './packStore'
 import { expireSession } from './session-expiry'
 import { getToken } from './token'
 
@@ -16,10 +17,33 @@ export const profileKeys = {
 	avatar: '/profile/avatar',
 }
 
+const PROFILE_FILE = 'profile.json'
+
+// Saved on the phone, so the personal QR (qr_token) still opens offline.
 export async function getProfile(): Promise<User> {
-	const response = await api<ProfileResponse>(profileKeys.detail)
+	let response: ProfileResponse
+
+	try {
+		response = await api<ProfileResponse>(profileKeys.detail)
+	} catch (error) {
+		const stored = isNetworkError(error) ? await readStoredProfile() : null
+
+		if (stored) return stored
+
+		throw error
+	}
+
+	// Under its own id: right after login the pack may not know the user yet.
+	if (response.user)
+		writeUserData(response.user.id, PROFILE_FILE, response.user)
 
 	return response.user
+}
+
+async function readStoredProfile() {
+	const userId = await getLastUserId()
+
+	return userId === null ? null : readUserData<User>(userId, PROFILE_FILE)
 }
 
 export async function updateProfile(

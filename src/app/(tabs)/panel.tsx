@@ -72,8 +72,9 @@ export default function Panel() {
 		setToast({ type: 'warning', title: s.common.comingSoon, message })
 
 	const { data: profile, error: profileError } = useProfile()
-	// On a failed load the panel falls back to its generic texts, as before.
-	const user = profileError ? null : (profile ?? null)
+	// A failed refresh keeps the last profile (saved on the phone too), so
+	// the QR still opens offline. Never loaded: the generic texts.
+	const user = profile ?? null
 
 	const { isOffline } = useNetworkStatus()
 

@@ -8,7 +8,8 @@ import type {
 	TicketTypesResponse,
 } from '@/types/tickets'
 
-import { api } from './api'
+import { api, isNetworkError } from './api'
+import { getLastUserId, readUserData, writeUserData } from './packStore'
 
 export const ticketsKeys = {
 	types: '/tickets/types',
@@ -24,11 +25,33 @@ export async function getTicketTypes(): Promise<TicketType[]> {
 	return Array.isArray(response?.data) ? response.data : []
 }
 
-export async function getMyTickets(): Promise<Ticket[]> {
-	const response = await api<MyTicketsResponse>(ticketsKeys.mine)
-	const data = Array.isArray(response) ? response : response.data
+const TICKETS_FILE = 'tickets.json'
 
-	return Array.isArray(data) ? data : []
+// Saved on the phone, so the tickets and their QR codes show offline at the
+// gate. Kept under the last signed-in user (see packStore).
+export async function getMyTickets(): Promise<Ticket[]> {
+	const userId = await getLastUserId()
+	let response: MyTicketsResponse
+
+	try {
+		response = await api<MyTicketsResponse>(ticketsKeys.mine)
+	} catch (error) {
+		const stored =
+			isNetworkError(error) && userId !== null
+				? await readUserData<Ticket[]>(userId, TICKETS_FILE)
+				: null
+
+		if (stored) return stored
+
+		throw error
+	}
+
+	const data = Array.isArray(response) ? response : response.data
+	const tickets = Array.isArray(data) ? data : []
+
+	if (userId !== null) writeUserData(userId, TICKETS_FILE, tickets)
+
+	return tickets
 }
 
 // The order comes back either wrapped in `data` or bare.

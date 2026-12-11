@@ -31,7 +31,7 @@ export const explore: Strings['explore'] = {
 	speciesDescription: "Discover the zoo's species.",
 	donate: 'Support the zoo',
 	donateDescription: 'Your donation helps care for and protect our animals.',
-	qrOffline: 'Connect to the internet to see your QR code.',
+	qrOffline: 'Connect to the internet once to save your QR code on this phone.',
 	qrTitle: 'QR code',
 	qrFailed: "Couldn't get your QR code.",
 	logout: 'Log out',
