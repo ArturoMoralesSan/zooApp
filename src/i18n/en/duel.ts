@@ -9,7 +9,8 @@ export const duel: Strings['duel'] = {
 	loadingCollection: 'Loading your collection…',
 	collectionError: "We couldn't load your collection",
 	noCardsTitle: 'No cards yet',
-	noCardsMessage: "Soon you'll be able to challenge the zoo's animals.",
+	noCardsMessage:
+		"Scan the QR code on an enclosure's plate to challenge the animal and win its card.",
 	debugTitle: 'Test duel',
 	debugDescription: 'Fake quiz with no QR or AR that ends in the 3D view.',
 	scanQr: 'Scan QR',

@@ -7,7 +7,8 @@ export const mizoo = {
 	loadingCollection: 'Cargando tu colección…',
 	collectionError: 'No pudimos cargar tu colección',
 	noCardsTitle: 'Aún no hay tarjetas',
-	noCardsMessage: 'Pronto podrás capturar a los animales del zoológico.',
+	noCardsMessage:
+		'Escanea el QR de la placa de un recinto y gana tu primera tarjeta.',
 	species: 'Especies',
 	speciesCount: (count: number) => `${count} especies en el zoológico`,
 	loadingSpecies: 'Cargando especies…',

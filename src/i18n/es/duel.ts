@@ -10,7 +10,8 @@ export const duel = {
 	loadingCollection: 'Cargando tu colección…',
 	collectionError: 'No pudimos cargar tu colección',
 	noCardsTitle: 'Aún no hay tarjetas',
-	noCardsMessage: 'Pronto podrás retar a los animales del zoológico.',
+	noCardsMessage:
+		'Escanea el QR de la placa de un recinto para retar al animal y ganar su tarjeta.',
 	debugTitle: 'Duelo de prueba',
 	debugDescription: 'Quiz falso sin QR ni AR que termina en la vista 3D.',
 	scanQr: 'Escanear QR',

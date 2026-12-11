@@ -1,7 +1,6 @@
 import {
 	DiplomaIcon,
 	HeartIcon,
-	HelpCircleIcon,
 	InformationCircleIcon,
 	QrCodeIcon,
 	Settings01Icon,
@@ -68,8 +67,6 @@ export default function Panel() {
 		message: string
 	} | null>(null)
 	const hideToast = useCallback(() => setToast(null), [])
-	const setComingSoon = (message: string) =>
-		setToast({ type: 'warning', title: s.common.comingSoon, message })
 
 	const { data: profile, error: profileError } = useProfile()
 	// A failed refresh keeps the last profile (saved on the phone too), so
@@ -271,14 +268,6 @@ export default function Panel() {
 						title={s.explore.about}
 						description={s.explore.aboutDescription}
 						onPress={() => router.push('/about')}
-					/>
-
-					<ListCard
-						className='mb-3'
-						icon={HelpCircleIcon}
-						title={s.explore.help}
-						description={s.explore.helpDescription}
-						onPress={() => setComingSoon(s.explore.helpSoon)}
 					/>
 				</View>
 

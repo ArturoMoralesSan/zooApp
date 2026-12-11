@@ -1,4 +1,8 @@
-import { Cards01Icon, UserGroupIcon } from '@hugeicons/core-free-icons'
+import {
+	Cards01Icon,
+	QrCodeIcon,
+	UserGroupIcon,
+} from '@hugeicons/core-free-icons'
 import { router } from 'expo-router'
 import { useState } from 'react'
 import { RefreshControl, ScrollView, View } from 'react-native'
@@ -161,6 +165,11 @@ export default function MiZoo() {
 							icon: Cards01Icon,
 							title: s.mizoo.noCardsTitle,
 							message: s.mizoo.noCardsMessage,
+							action: {
+								title: s.duel.scanQr,
+								icon: QrCodeIcon,
+								onPress: () => router.push('/duel/scan'),
+							},
 						}}
 					>
 						{(list) => (
