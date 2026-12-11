@@ -51,6 +51,13 @@ const tones = {
 		chevron: 'bg-esmeralda',
 		chevronIcon: colors.blanco,
 	},
+	aviso: {
+		title: 'text-aviso-text',
+		description: 'text-aviso-text',
+		iconBox: 'warning',
+		chevron: 'bg-aviso-text',
+		chevronIcon: colors.aviso,
+	},
 	dark: {
 		title: 'text-blanco',
 		description: 'text-hoja',

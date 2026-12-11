@@ -2,7 +2,7 @@ import { FocusRing, useFocusRing } from '@/components/ui/FocusRing'
 import type { ReactNode } from 'react'
 import { Pressable, View } from 'react-native'
 
-export type CardTone = 'default' | 'dark' | 'hoja' | 'surface'
+export type CardTone = 'default' | 'dark' | 'hoja' | 'aviso' | 'surface'
 
 type CardProps = {
 	children: ReactNode
@@ -19,6 +19,8 @@ const tones = {
 	default: { bg: 'bg-niebla', border: 'border-card-border' },
 	dark: { bg: 'bg-bosque', border: 'border-bosque' },
 	hoja: { bg: 'bg-hoja', border: 'border-card-border' },
+	// Something needs the user's attention (same colors as Notice's warning).
+	aviso: { bg: 'bg-aviso', border: 'border-aviso-text/25' },
 	surface: { bg: 'bg-blanco', border: 'border-card-border' },
 }
 
@@ -26,6 +28,7 @@ const pressedTones = {
 	default: 'active:bg-hoja',
 	dark: 'active:bg-tinta',
 	hoja: 'active:bg-card-border',
+	aviso: 'active:bg-aviso-text/10',
 	surface: 'active:bg-niebla',
 }
 

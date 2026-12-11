@@ -4,7 +4,8 @@ import type { IconSvgElement } from '@hugeicons/react-native'
 import { View } from 'react-native'
 
 export type IconBoxSize = 'sm' | 'md' | 'lg'
-export type IconBoxTone = 'soft' | 'solid' | 'accent' | 'surface' | 'danger'
+export type IconBoxTone =
+	'soft' | 'solid' | 'accent' | 'surface' | 'danger' | 'warning'
 
 type IconBoxProps = {
 	icon: IconSvgElement
@@ -29,6 +30,7 @@ const tones = {
 		icon: colors.esmeralda,
 	},
 	danger: { box: 'bg-error-bg', icon: colors.error },
+	warning: { box: 'bg-aviso-text', icon: colors.aviso },
 }
 
 // Radius 12 square that holds an icon.

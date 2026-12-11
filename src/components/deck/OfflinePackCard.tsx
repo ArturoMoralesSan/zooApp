@@ -11,8 +11,9 @@ type OfflinePackCardProps = {
 }
 
 // ZooDeck's "Paquete sin conexión" row: the pack's state in one line, and
-// the way into its detail screen. Stands out (Hoja, solid icon) while it
-// needs the user; quiet once everything is on the phone.
+// the way into its detail screen. A warning (Aviso) while it needs the
+// user, so it isn't missed after the intro modal; quiet once everything is
+// on the phone.
 export function OfflinePackCard({ className = '' }: OfflinePackCardProps) {
 	const s = useStrings()
 	const status = usePackStatus()
@@ -21,15 +22,9 @@ export function OfflinePackCard({ className = '' }: OfflinePackCardProps) {
 	return (
 		<ListCard
 			className={className}
-			tone={summary.highlighted ? 'hoja' : 'default'}
+			tone={summary.highlighted ? 'aviso' : 'default'}
 			icon={summary.icon}
-			iconTone={
-				summary.kind === 'noSpace'
-					? 'danger'
-					: summary.highlighted
-						? 'solid'
-						: undefined
-			}
+			iconTone={summary.kind === 'noSpace' ? 'danger' : undefined}
 			title={s.pack.title}
 			description={summary.text}
 			onPress={() => router.push('/deck/offline')}
