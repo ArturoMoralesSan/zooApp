@@ -129,7 +129,7 @@ Never put non-route files under `src/app/`: expo-router turns them into routes. 
 **Offline card pack (ZooDeck)**
 
 - `services/packSync.ts` downloads the encrypted pack and decrypts the user's own cards; `packStore.ts` owns the on-device layout; screens read it through `usePackStatus()`.
-- Logout and account deletion delete the user's decrypted cards and clear the SWR cache (`AuthContext`). Keep both when touching auth or cards.
+- Logout, account deletion and an expired session (a 401, `services/session-expiry.ts`) delete the user's folder (decrypted cards, saved profile and tickets) and clear the SWR cache (`AuthContext`). Keep both when touching auth, cards, profile or tickets.
 - Changes here can delete downloaded files on the user's phone; ask before changing the storage layout.
 
 **Password recovery**
