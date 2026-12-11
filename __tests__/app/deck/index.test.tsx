@@ -34,10 +34,11 @@ const UNDISCOVERED = 'Tarjeta sin descubrir'
 test('the collection shows owned cards first, all cards on demand, and searches owned ones', async () => {
 	await SecureStore.setItemAsync('zooapp_token', 'token-de-prueba')
 	server.use(
+		// The server's order puts an undiscovered card first.
 		serveCards([
+			makeUnownedCard({ id: 2 }),
 			makeOwnedCard({ id: 1, name: 'Lobo gris' }),
 			makeOwnedCard({ id: 3, name: 'Jaguar', category_name: null }),
-			makeUnownedCard({ id: 2 }),
 		]),
 	)
 
@@ -55,7 +56,12 @@ test('the collection shows owned cards first, all cards on demand, and searches 
 	expect(
 		screen.getByRole('tab', { name: 'Todos · 3', selected: true }),
 	).toBeTruthy()
-	expect(screen.getByLabelText(UNDISCOVERED)).toBeTruthy()
+	// Owned cards come first, in the server's order.
+	expect(
+		screen
+			.getAllByLabelText(/^(Lobo gris|Jaguar|Tarjeta sin descubrir)/)
+			.map((tile) => tile.props.accessibilityLabel),
+	).toEqual(['Lobo gris, Rara · Mamíferos', 'Jaguar, Rara', UNDISCOVERED])
 
 	// A search only matches owned cards: undiscovered ones have no name.
 	const search = screen.getByPlaceholderText('Buscar tarjeta')
