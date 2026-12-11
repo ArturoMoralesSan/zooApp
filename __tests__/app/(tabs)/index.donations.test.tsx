@@ -42,19 +42,17 @@ async function renderExplore(donationsEnabled: boolean) {
 	await screen.findByText(
 		donationsEnabled ? 'Comprar boletos' : 'Precios de boletos',
 	)
-	await fireEvent.press(await screen.findByText('Apoya al zoológico'))
 }
 
-test('with donations off the card only says they are unavailable', async () => {
+test('with donations off the donation card is hidden', async () => {
 	await renderExplore(false)
 
-	expect(await screen.findByText('Donaciones no disponibles')).toBeTruthy()
-	expect(screen.queryByText('Próximamente')).toBeNull()
-	expect(routerSpies.push).not.toHaveBeenCalled()
+	expect(screen.queryByText('Apoya al zoológico')).toBeNull()
 })
 
 test('with donations on the card opens them', async () => {
 	await renderExplore(true)
+	await fireEvent.press(await screen.findByText('Apoya al zoológico'))
 
 	expect(routerSpies.push).toHaveBeenCalledWith('/donations')
 })

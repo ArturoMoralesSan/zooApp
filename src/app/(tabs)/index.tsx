@@ -27,7 +27,6 @@ import { SeasonDismissedToast } from '@/components/points/SeasonDismissedToast'
 import { EventCarouselDots } from '@/components/explore/EventCarouselDots'
 import { TabHeader } from '@/components/ui/TabHeader'
 import { TextLink } from '@/components/ui/TextLink'
-import Toast from '@/components/ui/Toast'
 import { useAuth } from '@/contexts/AuthContext'
 import { useExplore } from '@/hooks/useExplore'
 import { usePaymentStatus } from '@/hooks/usePaymentStatus'
@@ -58,8 +57,6 @@ export default function Explorar() {
 
 	const [refreshing, setRefreshing] = useState(false)
 	const [activeEventIndex, setActiveEventIndex] = useState(0)
-	const [donationsToast, setDonationsToast] = useState(false)
-	const hideDonationsToast = useCallback(() => setDonationsToast(false), [])
 	const [seasonToast, setSeasonToast] = useState(false)
 	const hideSeasonToast = useCallback(() => setSeasonToast(false), [])
 
@@ -221,31 +218,21 @@ export default function Explorar() {
 							</View>
 						</View>
 
-						{/* DONACIÓN: without donations in the app it only says so */}
-						<ListCard
-							className='mb-3'
-							tone='dark'
-							title={s.explore.donate}
-							description={s.explore.donateDescription}
-							icon={HeartIcon}
-							onPress={() =>
-								donationsEnabled
-									? router.push('/donations')
-									: setDonationsToast(true)
-							}
-							showChevron={donationsEnabled}
-						/>
+						{/* DONACIÓN: only while the server allows donating */}
+						{donationsEnabled && (
+							<ListCard
+								className='mb-3'
+								tone='dark'
+								title={s.explore.donate}
+								description={s.explore.donateDescription}
+								icon={HeartIcon}
+								onPress={() => router.push('/donations')}
+								showChevron
+							/>
+						)}
 					</View>
 				)}
 			</ScrollView>
-
-			<Toast
-				visible={donationsToast}
-				type='info'
-				title={s.donations.unavailableTitle}
-				message={s.donations.unavailableMessage}
-				onHide={hideDonationsToast}
-			/>
 
 			<SeasonDismissedToast visible={seasonToast} onHide={hideSeasonToast} />
 		</SafeAreaView>
