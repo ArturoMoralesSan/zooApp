@@ -17,6 +17,7 @@ import { useCards } from '@/hooks/useCards'
 import { useScrolled } from '@/hooks/useScrolled'
 import { useSessionRedirect } from '@/hooks/useSessionRedirect'
 import colors from '@/theme/colors'
+import { ownedFirst } from '@/utils/cards'
 import { useScrollBottomSpace } from '@/theme/layout'
 
 type DeckTab = 'owned' | 'all'
@@ -41,7 +42,8 @@ export default function DeckScreen() {
 
 	const visibleCards = useMemo(
 		() =>
-			cards.filter((card) => {
+			// "Todos" lists what the visitor has before what's left to find.
+			ownedFirst(cards).filter((card) => {
 				// Unowned cards have no name, so a search only matches owned ones.
 				if (!card.encountered) return tab === 'all' && !query
 
