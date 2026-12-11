@@ -58,8 +58,6 @@ export const explore: Strings['explore'] = {
 	settingsDescription: 'App preferences',
 	about: 'About ZooApp',
 	aboutDescription: 'Team, credits and licences',
-	helpDescription: 'FAQ and support',
-	helpSoon: 'Help will be available soon.',
 	qrModalMessage: 'Show this code at the box office to identify your account.',
 	personalCode: 'Personal code',
 	personalCodeMessage: 'This code is linked to your ZooApp account.',

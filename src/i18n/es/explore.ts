@@ -60,8 +60,6 @@ export const explore = {
 	settingsDescription: 'Preferencias de la aplicación',
 	about: 'Acerca de ZooApp',
 	aboutDescription: 'Equipo, créditos y licencias',
-	helpDescription: 'Preguntas frecuentes y soporte',
-	helpSoon: 'Ayuda estará disponible pronto.',
 	qrModalMessage:
 		'Presenta este código en taquilla para identificar tu cuenta.',
 	personalCode: 'Código personal',

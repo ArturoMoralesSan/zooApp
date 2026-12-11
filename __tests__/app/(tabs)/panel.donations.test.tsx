@@ -51,6 +51,8 @@ test('with donations off the donation history is hidden', async () => {
 	await new Promise((resolve) => setTimeout(resolve, 50))
 
 	expect(screen.queryByText('Mis donaciones')).toBeNull()
+	// M4: no "Ayuda" entry until it has content.
+	expect(screen.queryByText('Preguntas frecuentes y soporte')).toBeNull()
 })
 
 test('with donations on the donation history shows', async () => {

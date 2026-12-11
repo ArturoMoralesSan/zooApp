@@ -8,7 +8,8 @@ export const mizoo: Strings['mizoo'] = {
 	loadingCollection: 'Loading your collection…',
 	collectionError: "We couldn't load your collection",
 	noCardsTitle: 'No cards yet',
-	noCardsMessage: "Soon you'll be able to capture the zoo's animals.",
+	noCardsMessage:
+		"Scan the QR code on an enclosure's plate and win your first card.",
 	species: 'Species',
 	speciesCount: (count) => `${count} species at the zoo`,
 	loadingSpecies: 'Loading species…',
