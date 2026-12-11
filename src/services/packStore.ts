@@ -155,6 +155,20 @@ export function writeStoredCards(userId: number, data: StoredCards) {
 	}
 }
 
+// Other per-account data kept for offline use (profile, tickets): it lives
+// in the user's folder, so logout and an expired session delete it too.
+export async function readUserData<T>(userId: number, name: string) {
+	return readJson<T>(new File(userDir(userId), name))
+}
+
+export function writeUserData(userId: number, name: string, data: unknown) {
+	try {
+		writeJson(new File(userDir(userId), name), data)
+	} catch {
+		// Not critical: it just won't be there offline.
+	}
+}
+
 // Removes the encrypted files ("Liberar espacio"); screens fall back to URLs.
 export function wipePacks() {
 	try {
@@ -164,7 +178,8 @@ export function wipePacks() {
 	}
 }
 
-// The user's decrypted copies and cached card list, on logout.
+// The user's decrypted copies and saved data (cards, profile, tickets), on
+// logout.
 export function wipeUser(userId: number) {
 	try {
 		const dir = userDir(userId)

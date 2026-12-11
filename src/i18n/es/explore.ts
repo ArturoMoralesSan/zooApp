@@ -32,7 +32,8 @@ export const explore = {
 	donateDescription:
 		'Tu donación ayuda a cuidar y proteger a nuestros animales.',
 	// Panel
-	qrOffline: 'Conéctate a internet para ver tu código QR.',
+	qrOffline:
+		'Conéctate a internet una vez para guardar tu código QR en el teléfono.',
 	qrTitle: 'Código QR',
 	qrFailed: 'No fue posible obtener tu código QR.',
 	logout: 'Cerrar sesión',
