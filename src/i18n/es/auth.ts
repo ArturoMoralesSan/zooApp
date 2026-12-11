@@ -18,6 +18,8 @@ export const auth = {
 		failed: 'No fue posible iniciar sesión.',
 		accountDeletedTitle: 'Cuenta eliminada',
 		accountDeletedMessage: 'Tu cuenta y sus datos se eliminaron.',
+		sessionExpiredTitle: 'Tu sesión expiró',
+		sessionExpiredMessage: 'Inicia sesión de nuevo para continuar.',
 		passwordResetTitle: 'Contraseña actualizada',
 		passwordResetMessage: 'Inicia sesión con tu nueva contraseña.',
 		title: '¡Bienvenido a ZooApp!',
