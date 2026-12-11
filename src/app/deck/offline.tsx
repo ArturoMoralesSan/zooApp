@@ -109,6 +109,12 @@ export default function OfflinePackScreen() {
 			)
 	}, [cards, status.files])
 
+	const toggleCard = useCallback(
+		(id: number, open: boolean) =>
+			setOverrides((current) => ({ ...current, [id]: open })),
+		[],
+	)
+
 	const isOpen = (id: number, rank: number) =>
 		overrides[id] ?? (expandAll || rank === 0)
 
@@ -297,13 +303,12 @@ export default function OfflinePackScreen() {
 								return (
 									<OfflineCardRow
 										key={id}
+										id={id}
 										card={card}
 										files={files}
 										active={status.activity === 'downloading'}
 										expanded={open}
-										onToggle={() =>
-											setOverrides((current) => ({ ...current, [id]: !open }))
-										}
+										onToggle={toggleCard}
 									/>
 								)
 							})}

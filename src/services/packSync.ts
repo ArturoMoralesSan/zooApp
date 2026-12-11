@@ -81,7 +81,7 @@ export type CardAsset = {
 	source: AssetSource
 }
 
-const PROGRESS_INTERVAL = 250
+const PROGRESS_INTERVAL = 500
 // Free space kept on top of the download (+ its decrypted copy).
 const SPACE_MARGIN = 20 * 1024 * 1024
 
@@ -158,16 +158,39 @@ function fileState(file: PackFile): PackFileState {
 	return isUpdate(file) ? 'update' : 'queued'
 }
 
-function summarize() {
-	const manifest = index.manifest
-	const files: PackFileStatus[] = (manifest?.files ?? []).map((file) => ({
+// The files' last statuses: an unchanged file keeps its object, so a
+// progress tick only re-renders the row of the file that moved.
+let lastFiles = new Map<string, PackFileStatus>()
+
+function fileStatus(file: PackFile): PackFileStatus {
+	const state = fileState(file)
+	const progress = current?.id === file.id ? current.progress : 0
+	const last = lastFiles.get(file.id)
+
+	if (
+		last &&
+		last.state === state &&
+		last.progress === progress &&
+		last.bytes === file.bytes
+	) {
+		return last
+	}
+
+	return {
 		id: file.id,
 		card_id: file.card_id,
 		kind: file.kind,
 		bytes: file.bytes,
-		state: fileState(file),
-		progress: current?.id === file.id ? current.progress : 0,
-	}))
+		state,
+		progress,
+	}
+}
+
+function summarize() {
+	const manifest = index.manifest
+	const files = (manifest?.files ?? []).map(fileStatus)
+
+	lastFiles = new Map(files.map((file) => [file.id, file]))
 
 	const done = files.filter((file) => file.state === 'done')
 	const pending = files.filter((file) => file.state !== 'done')

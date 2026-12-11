@@ -26,7 +26,7 @@ import { TextLink } from '@/components/ui/TextLink'
 import { useAuth } from '@/contexts/AuthContext'
 import { useCards } from '@/hooks/useCards'
 import { useOfflinePackPrompts } from '@/hooks/useOfflinePackPrompts'
-import { usePackStatus } from '@/hooks/usePackStatus'
+import { usePackValue } from '@/hooks/usePackStatus'
 import { usePointSeason } from '@/hooks/usePointSeason'
 import { useScrolled } from '@/hooks/useScrolled'
 import { useSessionRedirect } from '@/hooks/useSessionRedirect'
@@ -48,7 +48,7 @@ export default function ZooDeck() {
 	const { refreshUser } = useAuth()
 
 	const cards = useCards()
-	const pack = usePackStatus()
+	const packBytes = usePackValue((status) => status.totalBytes)
 	const season = usePointSeason()
 	// No location here: the preview only frames the zones and animals, and
 	// the tab shouldn't ask for it. Same key as the duels map before its fix.
@@ -202,7 +202,7 @@ export default function ZooDeck() {
 
 			<OfflinePackIntroModal
 				visible={prompts.introVisible}
-				size={formatBytes(pack.totalBytes)}
+				size={formatBytes(packBytes)}
 				cellular={prompts.isCellular}
 				onDownload={prompts.download}
 				onLater={prompts.later}

@@ -191,7 +191,8 @@ An expired session (a 401, see the API client) is handled the same way: `AuthCon
   - [`packSync.ts`](../src/services/packSync.ts) downloads the encrypted catalog file by file (resumable, respecting cellular settings), then decrypts the files of the cards the user owns.
   - [`packStore.ts`](../src/services/packStore.ts) defines the on-device layout in the documents directory: shared encrypted `packs/{id}.bin` files and per-user decrypted copies in `cards/{userId}/` (with the saved card list, profile and tickets).
   - [`packCrypto.ts`](../src/services/packCrypto.ts) verifies and decrypts AES-GCM `.bin` files.
-  - Screens read progress through `usePackStatus()`; `OfflinePackSync` in the root layout runs the sync, and `deck/offline.tsx` shows its state.
+  - Screens read progress through `usePackStatus()`; `OfflinePackSync` in the root layout runs the sync, and `deck/offline.tsx` shows its state. Progress is emitted at most every 500 ms, and an unchanged file keeps its status object, so the detail screen's memoized card rows redraw only when their files move. Components that need one value (a size, a flag) use `usePackValue(select)` instead, which re-renders only when that value changes.
+  - ZooDeck's pack card turns Aviso (the warning colors) while the pack needs the user: nothing downloaded, missing files, updates or no space.
 
 ## Points
 
