@@ -12,7 +12,7 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { useStrings } from '@/hooks/useStrings'
 import { ScreenStatusBar } from '@/components/ui/ScreenStatusBar'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ActivityIndicator, BackHandler, View } from 'react-native'
+import { ActivityIndicator, BackHandler, Platform, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { AnimalViewSwitch } from '@/components/ar/AnimalViewSwitch'
@@ -547,7 +547,11 @@ export default function CardArScreen() {
 				visible={cameraDenied}
 				type='warning'
 				title={s.ar.cameraDeniedTitle}
-				message={s.ar.cameraDeniedMessage(name)}
+				message={
+					Platform.OS === 'ios'
+						? s.ar.cameraDeniedMessageIos(name)
+						: s.ar.cameraDeniedMessage(name)
+				}
 				onHide={() => setCameraDenied(false)}
 			/>
 		</View>

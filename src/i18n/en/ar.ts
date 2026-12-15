@@ -29,6 +29,8 @@ export const ar: Strings['ar'] = {
 	cameraDeniedTitle: 'No camera permission',
 	cameraDeniedMessage: (name) =>
 		`To see ${name} in AR, allow the camera. If you aren't asked, turn it on in Android settings.`,
+	cameraDeniedMessageIos: (name) =>
+		`To see ${name} in AR, allow the camera in Settings > ZooApp.`,
 	takePhoto: 'Take photo',
 	loading360: 'Loading the 360° view',
 	surfaceDetected: 'Surface detected',
