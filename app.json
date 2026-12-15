@@ -8,12 +8,15 @@
     "scheme": "zooapp",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon",
+      "supportsTablet": false,
+      "config": {
+        "usesNonExemptEncryption": false
+      },
       "infoPlist": {
-        "NSPhotoLibraryUsageDescription": "Allow $(PRODUCT_NAME) to access your photos",
-        "NSPhotoLibraryAddUsageDescription": "Allow $(PRODUCT_NAME) to save photos",
-        "NSCameraUsageDescription": "Allow $(PRODUCT_NAME) to use your camera",
-        "NSMicrophoneUsageDescription": "Allow $(PRODUCT_NAME) to use your microphone"
+        "NSCameraUsageDescription": "ZooApp usa la cámara para escanear los códigos QR de los recintos y mostrar a los animales en realidad aumentada.",
+        "NSLocationWhenInUseUsageDescription": "ZooApp usa tu ubicación para mostrarte en el mapa del zoológico y confirmar que estás en el zoológico durante los duelos.",
+        "NSPhotoLibraryUsageDescription": "ZooApp accede a tus fotos para que elijas tu foto de perfil.",
+        "NSPhotoLibraryAddUsageDescription": "ZooApp guarda en tu galería las fotos y selfies que tomas con los animales."
       },
       "bundleIdentifier": "digital.zooappdurango.app"
     },
@@ -63,17 +66,31 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "ZooApp usa la cámara para escanear los códigos QR de los recintos.",
+          "cameraPermission": "ZooApp usa la cámara para escanear los códigos QR de los recintos y mostrar a los animales en realidad aumentada.",
+          "microphonePermission": false,
           "recordAudioAndroid": false
         }
       ],
-      "expo-secure-store",
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": false
+        }
+      ],
       "@react-native-community/datetimepicker",
       "@maplibre/maplibre-react-native",
       "expo-image",
       "expo-web-browser",
       "expo-sharing",
-      "expo-localization"
+      "expo-localization",
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false,
+          "motionUsagePermission": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
