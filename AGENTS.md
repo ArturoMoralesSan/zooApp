@@ -234,6 +234,7 @@ Key App measurements:
 - Don't install packages or change native config without asking; both force a rebuild for the whole team.
 - Never change the app ID (`digital.zooappdurango.app` in `app.json`): Google Play locks it after the first upload.
 - `android.blockedPermissions` in `app.json` strips the microphone and gallery reads that plugins add by default (Play requires declarations for them). After adding a native package, check the merged list with `npx expo config --type introspect`.
+- iOS: every permission the app uses needs a Spanish text in `ios.infoPlist` saying what it's for (App Review rejects generic ones); plugin defaults for unused ones are turned off with `false`. Check `ios.infoPlist` in the same introspect output.
 
 ## Device testing over ADB (Android)
 
