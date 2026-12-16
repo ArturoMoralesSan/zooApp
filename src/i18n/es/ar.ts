@@ -31,6 +31,9 @@ export const ar = {
 	cameraDeniedTitle: 'Sin permiso de cámara',
 	cameraDeniedMessage: (name: string) =>
 		`Para ver a ${name} en AR, permite la cámara. Si no te lo pregunta, actívala en los ajustes de Android.`,
+	// iOS asks only once: after a refusal the camera is turned on in Settings.
+	cameraDeniedMessageIos: (name: string) =>
+		`Para ver a ${name} en AR, permite la cámara en Ajustes > ZooApp.`,
 	takePhoto: 'Tomar foto',
 	loading360: 'Cargando la vista 360°',
 	surfaceDetected: 'Superficie detectada',
