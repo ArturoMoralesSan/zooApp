@@ -31,6 +31,7 @@ export const ar: Strings['ar'] = {
 		`To see ${name} in AR, allow the camera. If you aren't asked, turn it on in Android settings.`,
 	cameraDeniedMessageIos: (name) =>
 		`To see ${name} in AR, allow the camera in Settings > ZooApp.`,
+	openSettings: 'Open Settings',
 	takePhoto: 'Take photo',
 	loading360: 'Loading the 360° view',
 	surfaceDetected: 'Surface detected',

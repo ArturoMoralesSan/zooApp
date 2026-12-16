@@ -12,7 +12,13 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { useStrings } from '@/hooks/useStrings'
 import { ScreenStatusBar } from '@/components/ui/ScreenStatusBar'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ActivityIndicator, BackHandler, Platform, View } from 'react-native'
+import {
+	ActivityIndicator,
+	BackHandler,
+	Linking,
+	Platform,
+	View,
+} from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { AnimalViewSwitch } from '@/components/ar/AnimalViewSwitch'
@@ -38,6 +44,7 @@ import { useCards } from '@/hooks/useCards'
 import { useSessionGraphics } from '@/hooks/useSessionGraphics'
 import { useSessionRedirect } from '@/hooks/useSessionRedirect'
 import { useSurfaceOffer } from '@/hooks/useSurfaceOffer'
+import { TextLink } from '@/components/ui/TextLink'
 import { useNoSwipeBack } from '@/hooks/useNoSwipeBack'
 import { useViroExit, useViroHandoff } from '@/hooks/useViroHandoff'
 import { markHintShown, wasHintShown } from '@/services/hints'
@@ -555,7 +562,17 @@ export default function CardArScreen() {
 						: s.ar.cameraDeniedMessage(name)
 				}
 				onHide={() => setCameraDenied(false)}
-			/>
+			>
+				{Platform.OS === 'ios' && (
+					<TextLink
+						label={s.ar.openSettings}
+						onPress={() => {
+							setCameraDenied(false)
+							void Linking.openSettings()
+						}}
+					/>
+				)}
+			</Toast>
 		</View>
 	)
 }

@@ -1,7 +1,7 @@
 import { Notice, type NoticeTone } from '@/components/ui/Notice'
 import { useStrings } from '@/hooks/useStrings'
 import type { IconSvgElement } from '@hugeicons/react-native'
-import { useEffect } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { Pressable, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
@@ -18,6 +18,8 @@ type ToastProps = {
 	onHide: () => void
 	// Defaults to a reading time based on the text length.
 	duration?: number
+	// An action under the text (e.g. a TextLink), as in Notice.
+	children?: ReactNode
 }
 
 // ~100ms per character (an unhurried reading pace) on top of 5s to notice
@@ -36,6 +38,7 @@ export default function Toast({
 	icon,
 	onHide,
 	duration,
+	children,
 }: ToastProps) {
 	const insets = useSafeAreaInsets()
 	const s = useStrings()
@@ -66,7 +69,9 @@ export default function Toast({
 			style={{ top: insets.top + 12 }}
 		>
 			<Pressable onPress={onHide} accessibilityHint={s.common.toastHint}>
-				<Notice tone={type} icon={icon} title={shownTitle} message={message} />
+				<Notice tone={type} icon={icon} title={shownTitle} message={message}>
+					{children}
+				</Notice>
 			</Pressable>
 		</View>
 	)

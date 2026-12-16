@@ -34,6 +34,7 @@ export const ar = {
 	// iOS asks only once: after a refusal the camera is turned on in Settings.
 	cameraDeniedMessageIos: (name: string) =>
 		`Para ver a ${name} en AR, permite la cámara en Ajustes > ZooApp.`,
+	openSettings: 'Abrir Ajustes',
 	takePhoto: 'Tomar foto',
 	loading360: 'Cargando la vista 360°',
 	surfaceDetected: 'Superficie detectada',
