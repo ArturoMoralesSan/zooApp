@@ -26,6 +26,7 @@ import { useCardAsset } from '@/hooks/useCardAsset'
 import { useCards } from '@/hooks/useCards'
 import { type ModelTransform, useModelGestures } from '@/hooks/useModelGestures'
 import { useSessionRedirect } from '@/hooks/useSessionRedirect'
+import { useNoSwipeBack } from '@/hooks/useNoSwipeBack'
 import { useViroExit, useViroHandoff } from '@/hooks/useViroHandoff'
 import { clearPhotos, deletePhoto, takeArPhoto } from '@/services/photo'
 import colors from '@/theme/colors'
@@ -50,6 +51,7 @@ const LIMITS = {
 // from the card view or from AR (`from`), and goes back there.
 export default function SelfieScreen() {
 	const s = useStrings()
+	useNoSwipeBack()
 	const { id, mode, from } = useLocalSearchParams<{
 		id: string
 		mode?: string

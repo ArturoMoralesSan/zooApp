@@ -38,6 +38,7 @@ import { useCards } from '@/hooks/useCards'
 import { useSessionGraphics } from '@/hooks/useSessionGraphics'
 import { useSessionRedirect } from '@/hooks/useSessionRedirect'
 import { useSurfaceOffer } from '@/hooks/useSurfaceOffer'
+import { useNoSwipeBack } from '@/hooks/useNoSwipeBack'
 import { useViroExit, useViroHandoff } from '@/hooks/useViroHandoff'
 import { markHintShown, wasHintShown } from '@/services/hints'
 import { clearPhotos, deletePhoto, takeArPhoto } from '@/services/photo'
@@ -62,6 +63,7 @@ type View360Status = 'loading' | 'loaded' | 'error'
 // animal shows in the 360° view.
 export default function CardArScreen() {
 	const s = useStrings()
+	useNoSwipeBack()
 	// `mode` is the card view's mode, restored when going back.
 	const { id, mode } = useLocalSearchParams<{ id: string; mode?: string }>()
 	const insets = useSafeAreaInsets()

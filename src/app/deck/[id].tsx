@@ -28,6 +28,7 @@ import { useAnimalView } from '@/hooks/useAnimalView'
 import { useArAvailability } from '@/hooks/useArAvailability'
 import { useCards } from '@/hooks/useCards'
 import { useSessionRedirect } from '@/hooks/useSessionRedirect'
+import { useNoSwipeBack } from '@/hooks/useNoSwipeBack'
 import { useViroExit } from '@/hooks/useViroHandoff'
 import colors from '@/theme/colors'
 import { markHintShown, wasHintShown } from '@/services/hints'
@@ -39,6 +40,7 @@ import { DEBUG_CARD, ZOODECK_QUIZ_DEBUG } from '@/utils/zoodeckDebug'
 // carousel of the user's other cards.
 export default function CardViewScreen() {
 	const s = useStrings()
+	useNoSwipeBack()
 	// `mode` brings back the view the user had before opening AR.
 	const { id, mode: initialMode } = useLocalSearchParams<{
 		id: string

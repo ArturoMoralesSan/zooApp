@@ -40,6 +40,7 @@ import { useDataRefresh } from '@/hooks/useDataRefresh'
 import { useNetworkStatus } from '@/hooks/useNetworkStatus'
 import { useSessionGraphics } from '@/hooks/useSessionGraphics'
 import { useSurfaceOffer } from '@/hooks/useSurfaceOffer'
+import { useNoSwipeBack } from '@/hooks/useNoSwipeBack'
 import { useViroExit } from '@/hooks/useViroHandoff'
 import { ApiError, isNetworkError } from '@/services/api'
 import { notifyOffline } from '@/services/offline-notice'
@@ -63,6 +64,7 @@ type ToastState = {
 
 export default function DuelPlayScreen() {
 	const s = useStrings()
+	useNoSwipeBack()
 	const insets = useSafeAreaInsets()
 	const { isOffline } = useNetworkStatus()
 	const { addOwnedCard, refreshCards, refreshProfile } = useDataRefresh()

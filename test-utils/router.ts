@@ -19,6 +19,11 @@ export const routerSpies = {
 	canDismiss: jest.fn(() => false),
 }
 
+const navigationStub = {
+	setOptions: () => {},
+	getParent: () => undefined,
+}
+
 export const searchParams = jest.fn((): Record<string, string> => ({}))
 
 export const expoRouterMock = {
@@ -28,5 +33,7 @@ export const expoRouterMock = {
 	// Outside a navigator the screen is always focused.
 	useFocusEffect: (effect: EffectCallback) => useEffect(effect, [effect]),
 	useIsFocused: () => true,
+	// Screen options (useNoSwipeBack, Viewer360) have no effect here.
+	useNavigation: () => navigationStub,
 	Redirect: () => null,
 }
