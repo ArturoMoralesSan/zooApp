@@ -30,7 +30,7 @@ ZooApp is an Android app built with Expo development builds. Its interface is in
 - **Panel / Profile**: the visitor's account, personal QR code, and ticket and donation history. The personal QR and the tickets open offline once they have been loaded.
 - **Session expiry**: when the server no longer accepts the session, the app deletes the account's data on the phone and returns to the login with a notice.
 - **Recognition diploma**: once the visitor reaches the level or the donated total the zoo sets (`GET /diploma`), Panel → Mi cuenta offers "Reclamar mi diploma", which downloads the PDF (`GET /diploma/download`) and opens the share sheet to view, save or send it. Below it, "Recibir mi diploma en casa" asks the zoo to mail the printed copy (`POST /diploma/shipping`) to the address and postal code saved in Perfil (both optional, also asked at sign-up), then shows whether it is pending or sent, with the tracking number.
-- **Sign in with Google**: login and sign-up show "Continuar con Google" (Google's native account picker, `@react-native-google-signin/google-signin`). The id_token goes to `POST /auth/google`: an existing account (or one with the same email) signs in; a new one first confirms the age and consents on its own screen (`social-sign-up`), with the optional address. Accounts created this way have no password, so Eliminar cuenta asks for a confirmation instead. Hidden when `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` is empty, and on iPhone until the iOS client is set.
+- **Sign in with Google**: login and sign-up show "Continuar con Google" when the server has Google set up (`GET /auth/providers`). It opens the server's sign-in page in the system browser, which comes back to `zooapp://social-auth` with a one-time code that the app exchanges for its session (`POST /auth/exchange`, protected with PKCE). An existing account (or one with the same email) signs in; a new one first confirms the age and consents on its own screen (`social-sign-up`), with the optional address. Accounts created this way have no password, so Eliminar cuenta asks for a confirmation instead. No Google client, SDK or rebuild is needed in the app.
 - **Legal**: sign-up asks the visitor to declare their age (13 or older, or with a guardian's authorization) and offers the privacy notice's optional uses of their data (promotions, usage statistics), off by default. The privacy notice and the terms, hosted on the landing site, open in an in-app browser from sign-up, Perfil and Acerca de.
 - **Privacy in Perfil**: two switches change the optional consents at any time, and **Perfil → Eliminar cuenta** deletes the account for good after the password is confirmed, then clears the session and everything of the account kept on the phone, and login confirms it with a toast. The public page `/eliminar-cuenta` on the backend points to that same label.
 - **Password recovery**: "¿Olvidaste tu contraseña?" asks the server to email a 6-digit code (`POST /password/forgot`) and opens the backend's reset page in an in-app browser, where the code and the new password are entered. That page's "Volver a la app" button (`zooapp://login?passwordReset=1`) closes it and login confirms with a toast; the same link opens the app when the page was reached from the email. Resetting closes every session of the account.
@@ -48,7 +48,6 @@ ZooApp is an Android app built with Expo development builds. Its interface is in
 | Photos     | react-native-view-shot, expo-media-library, expo-sharing           |
 | Storage    | expo-secure-store (session token), expo-file-system (offline pack) |
 | Icons      | Hugeicons                                                          |
-| Sign-in    | @react-native-google-signin/google-signin (Sign in with Google)    |
 | Languages  | Typed dictionaries in `src/i18n/`, expo-localization               |
 
 ## Prerequisites
@@ -123,15 +122,13 @@ npx expo start
 
 `.env` is ignored by git. Copy `.env-example` and fill in:
 
-| Variable                           | Required | Description                                                                                                                                                  |
-| ---------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `EXPO_PUBLIC_API_URL`              | yes      | Backend base URL, e.g. `http://192.168.1.20:8000` (no trailing `/api`). The app won't start without it.                                                      |
-| `EXPO_PUBLIC_ZOODECK_QUIZ_DEBUG`   | no       | `1` (dev only) enables a fake duel that needs no QR code or backend quiz.                                                                                    |
-| `EXPO_PUBLIC_ZOODECK_FORCE_360`    | no       | `1` (dev only) shows the 360° view instead of AR, to test it on any phone.                                                                                   |
-| `EXPO_PUBLIC_ZOODECK_NOAR_SUPPORT` | no       | `1` (dev only) makes any phone behave as one without ARCore (360° view, no AR selfie).                                                                       |
-| `EXPO_PUBLIC_ZOODECK_NO_GYRO`      | no       | `1` (dev only) makes the 360° view behave as on a phone without a gyroscope (fixed camera).                                                                  |
-| `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` | no       | Google Cloud "Web application" client ID (the one the server lists in `GOOGLE_APP_CLIENT_IDS`). Empty: no Google button. Set it in the EAS environments too. |
-| `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` | no       | Google Cloud iOS client ID. Without it the Google button stays hidden on iPhone.                                                                             |
+| Variable                           | Required | Description                                                                                             |
+| ---------------------------------- | -------- | ------------------------------------------------------------------------------------------------------- |
+| `EXPO_PUBLIC_API_URL`              | yes      | Backend base URL, e.g. `http://192.168.1.20:8000` (no trailing `/api`). The app won't start without it. |
+| `EXPO_PUBLIC_ZOODECK_QUIZ_DEBUG`   | no       | `1` (dev only) enables a fake duel that needs no QR code or backend quiz.                               |
+| `EXPO_PUBLIC_ZOODECK_FORCE_360`    | no       | `1` (dev only) shows the 360° view instead of AR, to test it on any phone.                              |
+| `EXPO_PUBLIC_ZOODECK_NOAR_SUPPORT` | no       | `1` (dev only) makes any phone behave as one without ARCore (360° view, no AR selfie).                  |
+| `EXPO_PUBLIC_ZOODECK_NO_GYRO`      | no       | `1` (dev only) makes the 360° view behave as on a phone without a gyroscope (fixed camera).             |
 
 Restart Metro with `npx expo start -c` after changing `.env`: the values are written into the bundle.
 
@@ -210,7 +207,7 @@ eas submit -p android --latest
 - **Help**: complete the Panel's help section.
 - **About and credits**: the screens (Panel → Acerca de ZooApp) are a draft. The content credits and licences come from `GET /api/v1/credits`; the screens still need the real team names (the team section stays hidden until `TEAM` in `src/utils/about.ts` has them).
 - **Achievements and rewards**: MiZoo sections backed by the API (achievements earned by playing, rewards redeemed with points).
-- **iOS release**: configure, test and publish the iOS build. Sign in with Google on iPhone also needs an iOS client in Google Cloud, `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` and the library's config plugin with its `iosUrlScheme` in `app.json`; App Review then also requires Sign in with Apple.
+- **iOS release**: configure, test and publish the iOS build. Offering Sign in with Google on iPhone makes App Review also require Sign in with Apple (the server's browser flow already supports Apple).
 
 ## License
 

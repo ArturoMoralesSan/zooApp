@@ -1,7 +1,7 @@
 import { AuthOrDivider } from '@/components/auth/AuthOrDivider'
 import { Button } from '@/components/ui/Button'
 import { useStrings } from '@/hooks/useStrings'
-import { isGoogleSignInAvailable } from '@/services/googleSignIn'
+import { useSocialProviders } from '@/hooks/useSocialProviders'
 
 type GoogleButtonProps = {
 	onPress: () => void
@@ -10,15 +10,16 @@ type GoogleButtonProps = {
 }
 
 // "o" divider + "Continuar con Google" (Google's brand rules: white, its
-// color logo). Nothing at all when the app has no Google client configured.
+// color logo). Nothing at all until the server says Google is set up.
 export function GoogleButton({
 	onPress,
 	loading,
 	className = '',
 }: GoogleButtonProps) {
 	const s = useStrings()
+	const { google } = useSocialProviders()
 
-	if (!isGoogleSignInAvailable()) return null
+	if (!google) return null
 
 	return (
 		<>

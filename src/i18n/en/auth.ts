@@ -67,7 +67,10 @@ export const auth: Strings['auth'] = {
 		or: 'or',
 		offline: 'Connect to the internet to continue with Google.',
 		failed: "Couldn't continue with Google. Please try again.",
-		notConfigured: 'Google sign-in is not set up in this version.',
+		emailRequired:
+			"Your Google account didn't share a verified email. Sign up with your email and password.",
+		alreadyLinked:
+			'Your account already has another Google account linked. Sign in with that one.',
 		signUpTitle: 'Finish signing up',
 		signUpSubtitle:
 			'Your name and email come from your Google account. Just confirm your age.',

@@ -1,11 +1,12 @@
 import type { SocialProvider } from '@/types/auth'
 
 // A social sign-in that still needs the sign-up declarations. It lives only in
-// memory: the id_token is a credential, it lasts an hour, and the consents
-// screen is the very next step.
+// memory: the code and its secret are a credential, they last 10 minutes,
+// and the consents screen is the very next step.
 type PendingSignUp = {
 	provider: SocialProvider
-	idToken: string
+	code: string
+	verifier: string
 }
 
 let pending: PendingSignUp | null = null

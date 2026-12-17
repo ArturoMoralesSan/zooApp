@@ -67,8 +67,10 @@ export const auth = {
 		or: 'o',
 		offline: 'Conéctate a internet para continuar con Google.',
 		failed: 'No fue posible continuar con Google. Inténtalo de nuevo.',
-		notConfigured:
-			'El inicio de sesión con Google no está configurado en esta versión.',
+		emailRequired:
+			'Tu cuenta de Google no compartió un correo verificado. Regístrate con tu correo y contraseña.',
+		alreadyLinked:
+			'Tu cuenta ya tiene otra cuenta de Google vinculada. Entra con esa.',
 		signUpTitle: 'Completa tu registro',
 		signUpSubtitle:
 			'Tu nombre y correo vienen de tu cuenta de Google. Solo falta confirmar tu edad.',

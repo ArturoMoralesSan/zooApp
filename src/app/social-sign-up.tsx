@@ -72,8 +72,9 @@ export default function SocialSignUp() {
 		try {
 			setLoading(true)
 
-			await socialLogin(pending.provider, {
-				id_token: pending.idToken,
+			await socialLogin({
+				code: pending.code,
+				code_verifier: pending.verifier,
 				age_confirmed: true,
 				marketing_consent: consents.marketing,
 				statistics_consent: consents.statistics,
@@ -98,7 +99,7 @@ export default function SocialSignUp() {
 				return
 			}
 
-			// Google's token lasts an hour: past that, start over from login.
+			// The code lasts 10 minutes: past that, start over from login.
 			if (err instanceof ApiError && err.status === 401) {
 				setError(s.auth.google.expired)
 				return

@@ -16,14 +16,16 @@ export type RegisterData = {
 
 export type SocialProvider = 'google'
 
-// POST /auth/{provider}: the provider's id_token. Signs in, links the account
-// with the same verified email, or creates a visitor.
+// POST /auth/exchange: the one-time code from the browser sign-in and the
+// PKCE secret it was started with. Signs in, links the account with the same
+// verified email, or creates a visitor.
 export type SocialLoginData = {
-	id_token: string
+	code: string
+	code_verifier: string
 }
 
 // The retry after `age_confirmation_required`: a new account needs the same
-// declarations as /register. Sent with the same id_token (it lasts an hour).
+// declarations as /register. Sent with the same code (valid 10 minutes).
 export type SocialSignUpData = SocialLoginData & {
 	age_confirmed: true
 	marketing_consent: boolean

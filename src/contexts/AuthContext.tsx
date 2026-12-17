@@ -15,7 +15,6 @@ import { subscribeSessionExpired } from '@/services/session-expiry'
 import type {
 	RegisterData,
 	SocialLoginData,
-	SocialProvider,
 	SocialSignUpData,
 } from '@/types/auth'
 
@@ -41,10 +40,7 @@ type AuthContextType = {
 
 	login: (data: LoginData) => Promise<User>
 	register: (data: RegisterData) => Promise<User>
-	socialLogin: (
-		provider: SocialProvider,
-		data: SocialLoginData | SocialSignUpData,
-	) => Promise<User>
+	socialLogin: (data: SocialLoginData | SocialSignUpData) => Promise<User>
 	logout: () => Promise<void>
 	// No password for accounts created with Google (user.has_password false).
 	deleteAccount: (password?: string) => Promise<void>
@@ -86,11 +82,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
 		return response.user
 	}
 
-	const socialLogin = async (
-		provider: SocialProvider,
-		data: SocialLoginData | SocialSignUpData,
-	) => {
-		const response = await authSocialLogin(provider, data)
+	const socialLogin = async (data: SocialLoginData | SocialSignUpData) => {
+		const response = await authSocialLogin(data)
 
 		await setCurrentUser(response.user)
 

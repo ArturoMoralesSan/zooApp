@@ -2,7 +2,6 @@ import { getStrings } from '@/i18n'
 import type {
 	RegisterData,
 	SocialLoginData,
-	SocialProvider,
 	SocialSignUpData,
 } from '@/types/auth'
 import type { User } from '@/types/user'
@@ -66,10 +65,9 @@ export async function register(data: RegisterData): Promise<AuthResponse> {
 // declarations: without them the server answers 422 with
 // `data.reason = 'age_confirmation_required'` (see isSignUpRequired).
 export async function socialLogin(
-	provider: SocialProvider,
 	data: SocialLoginData | SocialSignUpData,
 ): Promise<SocialAuthResponse> {
-	const response = await api<SocialAuthResponse>(`/auth/${provider}`, {
+	const response = await api<SocialAuthResponse>('/auth/exchange', {
 		method: 'POST',
 		body: JSON.stringify(data),
 	})
@@ -80,7 +78,7 @@ export async function socialLogin(
 }
 
 // The social account has no app account yet: ask for age and consents, then
-// retry with the same id_token.
+// retry with the same code.
 export function isSignUpRequired(error: unknown): boolean {
 	return (
 		error instanceof ApiError &&

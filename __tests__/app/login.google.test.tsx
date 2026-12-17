@@ -1,16 +1,13 @@
 import { afterEach, expect, jest, test } from '@jest/globals'
 import { fireEvent, screen, waitFor } from '@testing-library/react-native'
 import * as SecureStore from 'expo-secure-store'
+import * as WebBrowser from 'expo-web-browser'
 import { http, HttpResponse } from 'msw'
 
 import LoginScreen from '@/app/login'
 import SocialSignUpScreen from '@/app/social-sign-up'
 import { clearPendingSignUp, getPendingSignUp } from '@/services/socialSignUp'
 
-import {
-	__setGoogleError,
-	__setGoogleResult,
-} from '../../jest/mocks/google-signin'
 import { makeUser } from '../../test-utils/factories'
 import { renderWithProviders } from '../../test-utils/render'
 import { routerSpies, searchParams } from '../../test-utils/router'
@@ -33,16 +30,50 @@ jest.mock(
 jest.mock('react-native-keyboard-controller', () =>
 	jest.requireActual('react-native-keyboard-controller/jest'),
 )
+jest.mock('expo-web-browser', () => ({ openAuthSessionAsync: jest.fn() }))
+
+const openAuthSession = jest.mocked(WebBrowser.openAuthSessionAsync)
+
+// The server's page sends the browser back with this link; the auth session
+// resolves with it. The module is mocked, so its result enum isn't loaded.
+function browserReturns(url: string | null) {
+	openAuthSession.mockResolvedValue(
+		(url
+			? { type: 'success', url }
+			: {
+					type: 'cancel',
+				}) as unknown as WebBrowser.WebBrowserAuthSessionResult,
+	)
+}
+
+// The challenge the app opened the page with must be the SHA-256 of the
+// verifier it later sends.
+async function openedChallenge() {
+	const url = String(openAuthSession.mock.calls[0][0])
+	expect(url).toMatch(/^http:\/\/api\.test\/auth\/google\/app\?code_challenge=/)
+	expect(openAuthSession.mock.calls[0][1]).toBe('zooapp://social-auth')
+
+	return url.split('code_challenge=')[1]
+}
+
+async function sha256Base64Url(text: string) {
+	const digest = await globalThis.crypto.subtle.digest(
+		'SHA-256',
+		new TextEncoder().encode(text),
+	)
+
+	return Buffer.from(digest).toString('base64url')
+}
 
 afterEach(() => {
 	clearPendingSignUp()
 	jest.clearAllMocks()
 })
 
-// POST /auth/google: an existing account signs in; a new one gets the 422 the
-// server sends until the age is confirmed.
+// POST /auth/exchange: an existing account signs in; a new one gets the 422
+// the server sends until the age is confirmed.
 function serveGoogleAuth(bodies: unknown[], existing: boolean) {
-	return http.post(`${API}/auth/google`, async ({ request }) => {
+	return http.post(`${API}/auth/exchange`, async ({ request }) => {
 		const body = (await request.json()) as Record<string, unknown>
 		bodies.push(body)
 
@@ -74,27 +105,33 @@ test('an existing account signs in with Google and keeps the token', async () =>
 	searchParams.mockReturnValue({})
 	const bodies: unknown[] = []
 	server.use(serveGoogleAuth(bodies, true))
-	__setGoogleResult('google-id-token')
+	browserReturns('zooapp://social-auth?code=codigo-1')
 
 	await renderWithProviders(<LoginScreen />, { auth: true })
-	await fireEvent.press(screen.getByText('Continuar con Google'))
+	await fireEvent.press(await screen.findByText('Continuar con Google'))
 
 	await waitFor(() =>
 		expect(routerSpies.replace).toHaveBeenCalledWith('/(tabs)'),
 	)
-	expect(bodies).toEqual([{ id_token: 'google-id-token' }])
+	const challenge = await openedChallenge()
+	const sent = bodies[0] as { code: string; code_verifier: string }
+	expect(sent.code).toBe('codigo-1')
+	expect(sent.code_verifier).toMatch(/^[0-9a-f]{64}$/)
+	expect(challenge).toBe(await sha256Base64Url(sent.code_verifier))
 	await expect(SecureStore.getItemAsync('zooapp_token')).resolves.toBe(
 		'token-google',
 	)
 })
 
-test('closing Google’s picker sends nothing', async () => {
+test('closing the browser or cancelling at Google sends nothing', async () => {
 	searchParams.mockReturnValue({})
 	const bodies: unknown[] = []
 	server.use(serveGoogleAuth(bodies, true))
-	__setGoogleResult(null)
+	browserReturns(null)
 
 	await renderWithProviders(<LoginScreen />, { auth: true })
+	await fireEvent.press(await screen.findByText('Continuar con Google'))
+	browserReturns('zooapp://social-auth?error=cancelled')
 	await fireEvent.press(screen.getByText('Continuar con Google'))
 
 	await waitFor(() =>
@@ -104,31 +141,49 @@ test('closing Google’s picker sends nothing', async () => {
 	expect(routerSpies.replace).not.toHaveBeenCalled()
 })
 
-test('a Google failure shows on the form', async () => {
+test('an error from the server’s page shows on the form', async () => {
 	searchParams.mockReturnValue({})
-	__setGoogleError('DEVELOPER_ERROR')
+	browserReturns('zooapp://social-auth?error=email_required')
 
 	await renderWithProviders(<LoginScreen />, { auth: true })
-	await fireEvent.press(screen.getByText('Continuar con Google'))
+	await fireEvent.press(await screen.findByText('Continuar con Google'))
 
-	expect(await screen.findByText('DEVELOPER_ERROR')).toBeTruthy()
+	expect(
+		await screen.findByText(/no compartió un correo verificado/),
+	).toBeTruthy()
 })
 
-test('a new account confirms its age and retries with the same token', async () => {
+test('without Google on the server there is no button', async () => {
+	searchParams.mockReturnValue({})
+	server.use(
+		http.get(`${API}/auth/providers`, () =>
+			HttpResponse.json({ success: true, data: { google: false } }),
+		),
+	)
+
+	await renderWithProviders(<LoginScreen />, { auth: true })
+
+	expect(await screen.findByText('Iniciar sesión')).toBeTruthy()
+	expect(screen.queryByText('Continuar con Google')).toBeNull()
+})
+
+test('a new account confirms its age and retries with the same code', async () => {
 	searchParams.mockReturnValue({})
 	const bodies: Record<string, unknown>[] = []
 	server.use(serveGoogleAuth(bodies, false))
-	__setGoogleResult('google-id-token')
+	browserReturns('zooapp://social-auth?code=codigo-1')
 
 	await renderWithProviders(<LoginScreen />, { auth: true })
-	await fireEvent.press(screen.getByText('Continuar con Google'))
+	await fireEvent.press(await screen.findByText('Continuar con Google'))
 
 	await waitFor(() =>
 		expect(routerSpies.push).toHaveBeenCalledWith('/social-sign-up'),
 	)
+	const verifier = bodies[0].code_verifier
 	expect(getPendingSignUp()).toEqual({
 		provider: 'google',
-		idToken: 'google-id-token',
+		code: 'codigo-1',
+		verifier,
 	})
 
 	await renderWithProviders(<SocialSignUpScreen />, { auth: true })
@@ -152,7 +207,8 @@ test('a new account confirms its age and retries with the same token', async () 
 		expect(routerSpies.replace).toHaveBeenCalledWith('/(tabs)'),
 	)
 	expect(bodies[1]).toEqual({
-		id_token: 'google-id-token',
+		code: 'codigo-1',
+		code_verifier: verifier,
 		age_confirmed: true,
 		marketing_consent: false,
 		statistics_consent: false,
