@@ -23,6 +23,7 @@ import {
 	formatDateForDisplay,
 } from '@/utils/date'
 import { getAvatarUrl } from '@/utils/profile'
+import { validatePostalCode } from '@/utils/auth'
 import { useScrollBottomSpace } from '@/theme/layout'
 import { KeyboardScrollView } from '@/components/ui/KeyboardScrollView'
 import { TopBar } from '@/components/ui/TopBar'
@@ -62,6 +63,10 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
 	)
 	const [city, setCity] = useState(initialUser?.profile?.city || '')
 	const [country, setCountry] = useState(initialUser?.profile?.country || '')
+	const [address, setAddress] = useState(initialUser?.profile?.address || '')
+	const [postalCode, setPostalCode] = useState(
+		initialUser?.profile?.postal_code || '',
+	)
 
 	const [consents, setConsents] = useState({
 		marketing_consent: initialUser.consents?.marketing_consent ?? false,
@@ -119,6 +124,12 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
 			newErrors.email = s.profile.emailRequired
 		}
 
+		const postalCodeError = validatePostalCode(s, postalCode)
+
+		if (postalCodeError) {
+			newErrors.postal_code = postalCodeError
+		}
+
 		if (Object.keys(newErrors).length > 0) {
 			setErrors(newErrors)
 			showToast(s.profile.checkFields, 'warning')
@@ -143,6 +154,8 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
 				birth_date: formatDateForApi(birthDate),
 				city: city.trim() || null,
 				country: country.trim() || null,
+				address: address.trim() || null,
+				postal_code: postalCode.trim() || null,
 			})
 
 			setUser(response.user)
@@ -152,6 +165,8 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
 			setBirthDate(formatDateForApp(response.user.profile?.birth_date))
 			setCity(response.user.profile?.city || '')
 			setCountry(response.user.profile?.country || '')
+			setAddress(response.user.profile?.address || '')
+			setPostalCode(response.user.profile?.postal_code || '')
 
 			void refreshProfile(response.user)
 
@@ -169,6 +184,8 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
 							'birth_date',
 							'city',
 							'country',
+							'address',
+							'postal_code',
 						].includes(field)
 					) {
 						validationErrors[field as keyof FormErrors] = messages[0]
@@ -221,6 +238,8 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
 				birth_date: user.profile?.birth_date ?? null,
 				city: user.profile?.city ?? null,
 				country: user.profile?.country ?? null,
+				address: user.profile?.address ?? null,
+				postal_code: user.profile?.postal_code ?? null,
 				[key]: value,
 			})
 
@@ -455,11 +474,15 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
 					birthDate={birthDate}
 					city={city}
 					country={country}
+					address={address}
+					postalCode={postalCode}
 					setName={setName}
 					setEmail={setEmail}
 					setPhone={setPhone}
 					setCity={setCity}
 					setCountry={setCountry}
+					setAddress={setAddress}
+					setPostalCode={setPostalCode}
 					errors={errors}
 					clearFieldError={clearFieldError}
 					showDatePicker={showDatePicker}

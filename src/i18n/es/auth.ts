@@ -62,6 +62,28 @@ export const auth = {
 		terms: 'Términos y condiciones',
 		privacy: 'Aviso de privacidad',
 	},
+	google: {
+		continue: 'Continuar con Google',
+		or: 'o',
+		offline: 'Conéctate a internet para continuar con Google.',
+		failed: 'No fue posible continuar con Google. Inténtalo de nuevo.',
+		notConfigured:
+			'El inicio de sesión con Google no está configurado en esta versión.',
+		signUpTitle: 'Completa tu registro',
+		signUpSubtitle:
+			'Tu nombre y correo vienen de tu cuenta de Google. Solo falta confirmar tu edad.',
+		expired:
+			'Pasó demasiado tiempo. Regresa y toca "Continuar con Google" de nuevo.',
+	},
+	address: {
+		heading: 'Dirección para tu diploma',
+		hint: 'Si ganas el diploma, te lo enviamos impreso a esta dirección.',
+		address: 'Dirección',
+		addressPlaceholder: 'Calle, número y colonia',
+		postalCode: 'Código postal',
+		postalCodePlaceholder: '34000',
+		postalCodeInvalid: 'El código postal debe tener 5 dígitos.',
+	},
 	forgot: {
 		emailRequired: 'Ingresa tu correo electrónico.',
 		emailInvalid: 'Ingresa un correo electrónico válido.',

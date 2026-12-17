@@ -1,3 +1,4 @@
+import { ShippingAddressFields } from '@/components/auth/ShippingAddressFields'
 import { useStrings } from '@/hooks/useStrings'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
@@ -23,11 +24,15 @@ type PersonalDataSectionProps = {
 	birthDate: string
 	city: string
 	country: string
+	address: string
+	postalCode: string
 	setName: (value: string) => void
 	setEmail: (value: string) => void
 	setPhone: (value: string) => void
 	setCity: (value: string) => void
 	setCountry: (value: string) => void
+	setAddress: (value: string) => void
+	setPostalCode: (value: string) => void
 	errors: FormErrors
 	clearFieldError: (field: keyof FormErrors) => void
 	showDatePicker: boolean
@@ -44,11 +49,15 @@ export function PersonalDataSection({
 	birthDate,
 	city,
 	country,
+	address,
+	postalCode,
 	setName,
 	setEmail,
 	setPhone,
 	setCity,
 	setCountry,
+	setAddress,
+	setPostalCode,
 	errors,
 	clearFieldError,
 	showDatePicker,
@@ -149,6 +158,22 @@ export function PersonalDataSection({
 						onChangeText={(value) => {
 							setCountry(value)
 							clearFieldError('country')
+						}}
+					/>
+
+					{/* Optional: where the zoo mails the printed diploma. */}
+					<ShippingAddressFields
+						address={address}
+						postalCode={postalCode}
+						errors={errors}
+						showHeading={false}
+						onAddressChange={(value) => {
+							setAddress(value)
+							clearFieldError('address')
+						}}
+						onPostalCodeChange={(value) => {
+							setPostalCode(value)
+							clearFieldError('postal_code')
 						}}
 					/>
 

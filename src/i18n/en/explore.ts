@@ -50,6 +50,26 @@ export const explore: Strings['explore'] = {
 	diplomaOffline: 'Connect to the internet to download your diploma.',
 	diplomaFailed: "Couldn't download your diploma. Please try again.",
 	diplomaShareDialog: 'Your zoo diploma',
+	// Printed diploma by mail
+	shippingTitle: 'Get my diploma at home',
+	shippingDescription: 'We mail the printed copy to your address',
+	shippingNeedsAddress: 'Add your address and postal code in your profile',
+	shippingSending: 'Sending request...',
+	shippingOffline: 'Connect to the internet to request your printed diploma.',
+	shippingFailed: "We couldn't save your request. Please try again.",
+	shippingConfirmTitle: 'Send your diploma to this address?',
+	shippingConfirmMessage: (address: string, postalCode: string) =>
+		`${address}, postal code ${postalCode}. If it's wrong, change it in your profile before requesting it.`,
+	shippingConfirm: 'Request delivery',
+	shippingRequestedTitle: 'Request received',
+	shippingRequestedMessage: "We'll mail your printed diploma to your home.",
+	shippingPendingTitle: 'Diploma delivery requested',
+	shippingPendingDescription: (address: string, postalCode: string) =>
+		`We'll send it to ${address}, postal code ${postalCode}`,
+	shippingShippedTitle: 'Diploma sent',
+	shippingShippedDescription: 'Your diploma is on its way',
+	shippingTracking: (tracking: string) =>
+		`Your diploma is on its way. Tracking: ${tracking}`,
 	myActivity: 'My activity',
 	myTicketsDescription: 'See your zoo tickets',
 	myDonationsDescription: 'See your donations',

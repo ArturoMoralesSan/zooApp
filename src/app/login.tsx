@@ -1,11 +1,13 @@
 import { AuthCard } from '@/components/auth/AuthCard'
 import { AuthSwitchLink } from '@/components/auth/AuthSwitchLink'
+import { GoogleButton } from '@/components/auth/GoogleButton'
 import { Button } from '@/components/ui/Button'
 import { Notice } from '@/components/ui/Notice'
 import { TextLink } from '@/components/ui/TextLink'
 import { KeyboardScrollView } from '@/components/ui/KeyboardScrollView'
 import { useScrollBottomSpace } from '@/theme/layout'
 import { useAuth } from '@/contexts/AuthContext'
+import { useGoogleSignIn } from '@/hooks/useGoogleSignIn'
 import { checkOffline } from '@/hooks/useNetworkStatus'
 import { useStrings } from '@/hooks/useStrings'
 import { ApiValidationError, isNetworkError } from '@/services/api'
@@ -44,6 +46,7 @@ export default function Login() {
 	const [loading, setLoading] = useState(false)
 	const [error, setError] = useState('')
 	const [errors, setErrors] = useState<FormErrors>({})
+	const google = useGoogleSignIn(setError)
 
 	const clearFieldError = (field: keyof FormErrors) => {
 		setErrors((current) => ({
@@ -229,6 +232,12 @@ export default function Login() {
 						onPress={handleLogin}
 						loading={loading}
 						className='mt-6'
+					/>
+
+					<GoogleButton
+						onPress={() => void google.signIn()}
+						loading={google.loading}
+						className='mt-5'
 					/>
 
 					<AuthSwitchLink

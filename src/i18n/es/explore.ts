@@ -52,6 +52,26 @@ export const explore = {
 	diplomaOffline: 'Conéctate a internet para descargar tu diploma.',
 	diplomaFailed: 'No pudimos descargar tu diploma. Inténtalo de nuevo.',
 	diplomaShareDialog: 'Tu diploma del zoológico',
+	// Printed diploma by mail
+	shippingTitle: 'Recibir mi diploma en casa',
+	shippingDescription: 'Te lo enviamos impreso a tu dirección',
+	shippingNeedsAddress: 'Agrega tu dirección y código postal en tu perfil',
+	shippingSending: 'Enviando solicitud...',
+	shippingOffline: 'Conéctate a internet para pedir tu diploma impreso.',
+	shippingFailed: 'No pudimos registrar tu solicitud. Inténtalo de nuevo.',
+	shippingConfirmTitle: '¿Enviar tu diploma a esta dirección?',
+	shippingConfirmMessage: (address: string, postalCode: string) =>
+		`${address}, C.P. ${postalCode}. Si no es correcta, cámbiala en tu perfil antes de pedirlo.`,
+	shippingConfirm: 'Pedir envío',
+	shippingRequestedTitle: 'Solicitud recibida',
+	shippingRequestedMessage: 'Te enviaremos tu diploma impreso a domicilio.',
+	shippingPendingTitle: 'Envío de diploma solicitado',
+	shippingPendingDescription: (address: string, postalCode: string) =>
+		`Lo enviaremos a ${address}, C.P. ${postalCode}`,
+	shippingShippedTitle: 'Diploma enviado',
+	shippingShippedDescription: 'Tu diploma ya va en camino',
+	shippingTracking: (tracking: string) =>
+		`Tu diploma va en camino. Guía: ${tracking}`,
 	myActivity: 'Mi actividad',
 	myTicketsDescription: 'Consulta tus entradas al zoológico',
 	myDonationsDescription: 'Consulta tus donaciones',

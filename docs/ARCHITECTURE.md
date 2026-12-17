@@ -91,6 +91,8 @@ SafeAreaProvider → KeyboardProvider → DataProvider (SWR) → AuthProvider
    └─ OfflineBanner     (shown on top of every screen when offline)
 ```
 
+**Google sign-in.** `useGoogleSignIn` ([src/hooks/useGoogleSignIn.ts](../src/hooks/useGoogleSignIn.ts)) gets the id_token from Google's picker and calls `socialLogin('google', …)`. When the server answers 422 with `data.reason = 'age_confirmation_required'` (`isSignUpRequired`), the token is kept in memory only ([src/services/socialSignUp.ts](../src/services/socialSignUp.ts)) and `/social-sign-up` sends it again with the age, consents and optional address. The token lasts an hour; after a restart that screen asks to start over.
+
 **Sessions.** `splash.tsx` uses `useAuth()` to decide between the tabs and `/login`. Screens that need a logged-in user call `useSessionRedirect()`, and write handlers can call `redirectIfSignedOut()` before sending a request (both in [src/hooks/useSessionRedirect.ts](../src/hooks/useSessionRedirect.ts)).
 
 ## Data layer
@@ -169,13 +171,13 @@ Writes are plain async service functions (e.g. `createDonation` in `services/don
 
 There is no global store. State lives in three places:
 
-| Kind                | Where                                                                                                                                                                                                                               |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Server data         | SWR cache, through domain hooks                                                                                                                                                                                                     |
-| Session             | `AuthContext` ([src/contexts/AuthContext.tsx](../src/contexts/AuthContext.tsx)): `user`, `isAuthenticated`, `login`, `register`, `logout`, `deleteAccount`, `refreshUser`. The user itself is an SWR query (`useCurrentUser`).      |
-| A multi-screen flow | A context scoped to that flow's layout, e.g. `DuelContext`, provided by `src/app/duel/_layout.tsx` for scan → play → review                                                                                                         |
-| Device preferences  | SecureStore, through [`services/preferences.ts`](../src/services/preferences.ts) (language, read with `useLanguage`; AR placement, read with `useArPlacement`) and [`services/hints.ts`](../src/services/hints.ts) (one-time hints) |
-| Screen UI           | `useState` in the screen                                                                                                                                                                                                            |
+| Kind                | Where                                                                                                                                                                                                                                         |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Server data         | SWR cache, through domain hooks                                                                                                                                                                                                               |
+| Session             | `AuthContext` ([src/contexts/AuthContext.tsx](../src/contexts/AuthContext.tsx)): `user`, `isAuthenticated`, `login`, `register`, `socialLogin`, `logout`, `deleteAccount`, `refreshUser`. The user itself is an SWR query (`useCurrentUser`). |
+| A multi-screen flow | A context scoped to that flow's layout, e.g. `DuelContext`, provided by `src/app/duel/_layout.tsx` for scan → play → review                                                                                                                   |
+| Device preferences  | SecureStore, through [`services/preferences.ts`](../src/services/preferences.ts) (language, read with `useLanguage`; AR placement, read with `useArPlacement`) and [`services/hints.ts`](../src/services/hints.ts) (one-time hints)           |
+| Screen UI           | `useState` in the screen                                                                                                                                                                                                                      |
 
 On logout, and after the server deletes the account (`DELETE /account`, which also revokes the token), `useDataRefresh().clearCache()` drops every cached response so nothing leaks into the next account, even if deleting the cards fails, and the user's decrypted cards are deleted. When an account signs in, any other account's decrypted cards still on the phone (a delete that failed at logout) are deleted too.
 
@@ -261,6 +263,8 @@ The zoo map uses MapLibre (`@maplibre/maplibre-react-native`). Screens: `src/app
 ## Native configuration and builds
 
 Native code is generated by `npx expo prebuild` from `app.json` and its config plugins (expo-router, splash screen, ViroReact, camera, secure store, date picker, MapLibre, image, web browser, sharing, localization). Treat `android/` and `ios/` as generated output.
+
+**Sign in with Google.** `@react-native-google-signin/google-signin` links itself on Android and has no entry in `plugins`: with no options its plugin expects Firebase's `google-services.json`, which the app doesn't use. The Android side needs no file, only an Android OAuth client in the same Google Cloud project with the package `digital.zooappdurango.app` and the SHA-1 of every signing key (the debug keystore, the upload key and Play App Signing's key); without it the picker fails with `DEVELOPER_ERROR`. The app asks for an id_token for the web client (`EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`), which the server verifies. iOS needs the plugin with `iosUrlScheme` before the button can show there.
 
 **App ID.** The package name (Android) and bundle identifier (iOS) are `digital.zooappdurango.app`, the reverse of the app's domain `zooappdurango.digital`. Google Play never lets it change after the first upload. Changing it needs `npx expo prebuild --clean`, and the phone installs it as a separate app, so a build with another ID keeps its own login and downloads.
 

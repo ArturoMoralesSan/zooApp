@@ -62,6 +62,27 @@ export const auth: Strings['auth'] = {
 		terms: 'Terms and conditions',
 		privacy: 'Privacy notice',
 	},
+	google: {
+		continue: 'Continue with Google',
+		or: 'or',
+		offline: 'Connect to the internet to continue with Google.',
+		failed: "Couldn't continue with Google. Please try again.",
+		notConfigured: 'Google sign-in is not set up in this version.',
+		signUpTitle: 'Finish signing up',
+		signUpSubtitle:
+			'Your name and email come from your Google account. Just confirm your age.',
+		expired:
+			'Too much time went by. Go back and tap "Continue with Google" again.',
+	},
+	address: {
+		heading: 'Address for your diploma',
+		hint: 'If you earn the diploma, we mail the printed copy to this address.',
+		address: 'Address',
+		addressPlaceholder: 'Street, number and neighborhood',
+		postalCode: 'Postal code',
+		postalCodePlaceholder: '34000',
+		postalCodeInvalid: 'The postal code must have 5 digits.',
+	},
 	forgot: {
 		emailRequired: 'Enter your email.',
 		emailInvalid: 'Enter a valid email.',

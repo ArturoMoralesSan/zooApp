@@ -30,6 +30,7 @@ import { useSessionRedirect } from '@/hooks/useSessionRedirect'
 import { useAuth } from '@/contexts/AuthContext'
 import { getTabBarExtraSpace } from '@/theme/layout'
 import { ScreenBackground } from '@/components/ui/ScreenBackground'
+import { DiplomaShippingCard } from '@/components/panel/DiplomaShippingCard'
 import { LogoutCard } from '@/components/panel/LogoutCard'
 import { PanelQrModal } from '@/components/panel/PanelQrModal'
 import { getInitials } from '@/utils/profile'
@@ -221,6 +222,15 @@ export default function Panel() {
 							onPress={
 								downloadingDiploma ? undefined : () => void handleDiploma()
 							}
+						/>
+					)}
+
+					{/* Printed diploma by mail: only on servers that offer it. */}
+					{canClaimDiploma && diploma.shipping && (
+						<DiplomaShippingCard
+							shipping={diploma.shipping}
+							profile={user?.profile}
+							onToast={setToast}
 						/>
 					)}
 				</View>

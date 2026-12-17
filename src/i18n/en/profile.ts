@@ -62,6 +62,10 @@ export const profile: Strings['profile'] = {
 		'Your open sessions on any phone.',
 	],
 	passwordToConfirm: 'Enter your password to confirm.',
+	// Accounts created with Google have no password to type.
+	deleteNoPassword:
+		"You created your account with Google, so you don't need a password. We'll ask you to confirm.",
+	confirmDeleteTitle: 'Delete your account?',
 	tooManyTitle: 'Too many attempts',
 	tooManyMessage: 'Wait a minute and try again.',
 	deleteFailed: "The account couldn't be deleted",

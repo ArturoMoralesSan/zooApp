@@ -36,6 +36,7 @@ Restart Metro with `-c` after changing `tailwind.config.js`, `metro.config.js`, 
 - `EXPO_PUBLIC_ZOODECK_QUIZ_DEBUG=1`: fake duel with no QR or backend quiz (`/duel/debug`).
 - `EXPO_PUBLIC_ZOODECK_FORCE_360=1`: dev only, shows the 360° view instead of AR.
 - `EXPO_PUBLIC_ZOODECK_NOAR_SUPPORT=1`: dev only, the phone behaves as one without ARCore. `FORCE_360` wins over it.
+- `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` / `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`: Google sign-in clients (web for the id_token, iOS only for iPhone). Empty hides the button. Not debug flags: set them in the EAS environments too.
 - `EXPO_PUBLIC_ZOODECK_NO_GYRO=1`: dev only, the 360° view behaves as on a phone without a gyroscope (fixed camera). It doesn't turn AR off: combine it with one of the two above.
 
 The flags are read in `src/utils/zoodeckDebug.ts`; all four are dev only (`__DEV__`), so release builds ignore them. The duels' visit checks (inside the zoo, ticket) have no app flag: the server turns them on with `APP_ZOODECK_ENFORCE_VALIDATIONS` and the app follows `visit.enforced`. Don't change `.env` without telling the user; Metro must restart with `-c` afterwards.
@@ -136,10 +137,16 @@ Never put non-route files under `src/app/`: expo-router turns them into routes. 
 
 - `services/passwordReset.ts`: `POST /password/forgot` mails a code; the reset itself happens on the backend's web page, opened with `openAuthSessionAsync` and closed by its `zooapp://login?passwordReset=1` link. Keep that URL in sync with the server's `APP_MOBILE_PASSWORD_RESET_URL`; login shows the toast for `passwordReset=1`.
 
+**Google sign-in**
+
+- `services/googleSignIn.ts` wraps the native picker; `useGoogleSignIn` runs the flow for login and sign-up. A new account goes to `/social-sign-up` with the id_token kept in memory (`services/socialSignUp.ts`), never in route params or storage.
+- Don't add the library to `plugins` in `app.json` without `iosUrlScheme`: with no options it requires Firebase files and the build fails. Jest mocks it in `jest/mocks/google-signin.ts` (`__setGoogleResult`, `__setGoogleError`).
+- `user.has_password === false` (account created with Google): Eliminar cuenta asks for a confirmation instead of a password.
+
 **Legal texts**
 
 - The privacy notice and the terms live on the landing site: link to them with `openLegalPage()` (`services/legal.ts`), never copy their text into the app.
-- Sign-up sends `age_confirmed`, `marketing_consent` and `statistics_consent` (`RegisterData`); keep them in sync with the texts. Perfil's switches change the two consents: `PUT /profile` clears what it doesn't get, so always send the full saved profile.
+- Sign-up sends `age_confirmed`, `marketing_consent` and `statistics_consent` (`RegisterData`, and `SocialSignUpData` for Google); keep them in sync with the texts. Both may also send the optional `address` and `postal_code` (5 digits, `validatePostalCode`) used to mail the diploma. Perfil's switches change the two consents: `PUT /profile` clears what it doesn't get, so always send the full saved profile.
 - The public `/eliminar-cuenta` page sends users to **Perfil → Eliminar cuenta**: don't rename that entry.
 
 **New component**

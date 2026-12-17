@@ -1,7 +1,7 @@
 import { LockPasswordIcon } from '@hugeicons/core-free-icons'
 import { router } from 'expo-router'
 import { useState } from 'react'
-import { Text, View } from 'react-native'
+import { Alert, Text, View } from 'react-native'
 
 import { useStrings } from '@/hooks/useStrings'
 import { Button } from '@/components/ui/Button'
@@ -30,7 +30,9 @@ type ErrorToast = { title: string; message: string } | null
 // points to. Permanent: the server deletes everything at once.
 export default function DeleteAccountScreen() {
 	const s = useStrings()
-	const { deleteAccount } = useAuth()
+	const { deleteAccount, user } = useAuth()
+	// Created with Google and never given a password: the server asks for none.
+	const needsPassword = user?.has_password !== false
 	const { scrolled, pastTitle, onScroll, onTitleLayout } = useScrolled()
 	const bottomSpace = useScrollBottomSpace(32)
 
@@ -43,11 +45,28 @@ export default function DeleteAccountScreen() {
 	useSessionRedirect()
 
 	const handleDelete = async () => {
-		if (!password) {
+		if (needsPassword && !password) {
 			setPasswordError(s.profile.passwordToConfirm)
 			return
 		}
 
+		// With no password to type, a single tap would delete it: confirm first.
+		if (!needsPassword) {
+			Alert.alert(s.profile.confirmDeleteTitle, s.profile.cannotUndoMessage, [
+				{ text: s.profile.cancel, style: 'cancel' },
+				{
+					text: s.profile.deleteMine,
+					style: 'destructive',
+					onPress: () => void runDelete(),
+				},
+			])
+			return
+		}
+
+		await runDelete()
+	}
+
+	const runDelete = async () => {
 		if (await checkOffline()) {
 			notifyOffline(s.profile.offlineDelete)
 			return
@@ -59,7 +78,7 @@ export default function DeleteAccountScreen() {
 
 			if (await redirectIfSignedOut()) return
 
-			await deleteAccount(password)
+			await deleteAccount(needsPassword ? password : undefined)
 
 			// Perfil and the tabs are under this screen: drop them, so Back from
 			// login can't return to an account that no longer exists.
@@ -164,21 +183,27 @@ export default function DeleteAccountScreen() {
 					/>
 				) : (
 					<View className='mt-6'>
-						<PasswordField
-							label={s.auth.password}
-							icon={LockPasswordIcon}
-							value={password}
-							placeholder={s.auth.login.passwordPlaceholder}
-							error={passwordError}
-							onChangeText={(value) => {
-								setPassword(value)
-								setPasswordError(undefined)
-							}}
-							autoCapitalize='none'
-							autoCorrect={false}
-							autoComplete='current-password'
-							textContentType='password'
-						/>
+						{needsPassword ? (
+							<PasswordField
+								label={s.auth.password}
+								icon={LockPasswordIcon}
+								value={password}
+								placeholder={s.auth.login.passwordPlaceholder}
+								error={passwordError}
+								onChangeText={(value) => {
+									setPassword(value)
+									setPasswordError(undefined)
+								}}
+								autoCapitalize='none'
+								autoCorrect={false}
+								autoComplete='current-password'
+								textContentType='password'
+							/>
+						) : (
+							<Text className='text-body text-tinta-2'>
+								{s.profile.deleteNoPassword}
+							</Text>
+						)}
 
 						<Button
 							title={s.profile.deleteMine}

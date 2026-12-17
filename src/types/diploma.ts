@@ -21,9 +21,35 @@ export type DiplomaStatus = {
 		total: number
 		reached: boolean
 	}
+	// Home delivery of the printed diploma. Missing on older servers: the
+	// option stays hidden.
+	shipping?: DiplomaShipping
+}
+
+export type DiplomaShipping = {
+	// The profile has an address and a postal code.
+	address_complete: boolean
+	// Eligible, with an address and no pending or shipped request.
+	can_request: boolean
+	// The current request (a cancelled one shows as null).
+	request: DiplomaShipmentRequest | null
+}
+
+export type DiplomaShipmentRequest = {
+	id: number
+	status: 'pending' | 'shipped'
+	address: string
+	postal_code: string
+	requested_at: string
+	shipped_at: string | null
+	tracking_number: string | null
 }
 
 export type DiplomaStatusResponse = {
 	success: boolean
 	data: DiplomaStatus
 }
+
+// POST /diploma/shipping refusals, in `data.reason`.
+export type DiplomaShippingRefusal =
+	'disabled' | 'not_eligible' | 'address_required' | 'already_requested'

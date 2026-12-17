@@ -17,6 +17,16 @@ export async function getDiplomaStatus(): Promise<DiplomaStatus> {
 	return response.data
 }
 
+// Asks the zoo to mail the printed diploma to the profile's address. Refusals
+// come as ApiError with `data.reason` (DiplomaShippingRefusal).
+export async function requestDiplomaShipping(): Promise<DiplomaStatus> {
+	const response = await api<DiplomaStatusResponse>('/diploma/shipping', {
+		method: 'POST',
+	})
+
+	return response.data
+}
+
 // The server draws the PDF on every download (name and today's date), so
 // the app keeps only the last one, in the cache, until it's shared.
 const diplomaFile = () => new File(Paths.cache, 'diploma-zoologico.pdf')

@@ -46,6 +46,8 @@ const user = makeUser({
 		birth_date: '1990-05-03',
 		city: 'Durango',
 		country: 'México',
+		address: 'Av. 20 de Noviembre 100',
+		postal_code: '34000',
 	},
 	consents,
 })
@@ -102,6 +104,8 @@ test('a switch saves the consent with the saved profile, not the form edits', as
 		birth_date: '1990-05-03',
 		city: 'Durango',
 		country: 'México',
+		address: 'Av. 20 de Noviembre 100',
+		postal_code: '34000',
 		marketing_consent: true,
 	})
 	await waitFor(() =>

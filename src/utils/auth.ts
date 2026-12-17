@@ -9,12 +9,15 @@ export function validateRegisterForm(
 		password,
 		passwordConfirmation,
 		ageConfirmed,
+		postalCode = '',
 	}: {
 		name: string
 		email: string
 		password: string
 		passwordConfirmation: string
 		ageConfirmed: boolean
+		// Optional; checked only when written.
+		postalCode?: string
 	},
 ): RegisterFormErrors {
 	const localErrors: RegisterFormErrors = {}
@@ -48,5 +51,25 @@ export function validateRegisterForm(
 		localErrors.age_confirmed = s.auth.ageRequired
 	}
 
+	const postalCodeError = validatePostalCode(s, postalCode)
+
+	if (postalCodeError) {
+		localErrors.postal_code = postalCodeError
+	}
+
 	return localErrors
+}
+
+// Optional Mexican postal code: empty, or 5 digits (same rule as the server).
+export function validatePostalCode(
+	s: Strings,
+	postalCode: string,
+): string | undefined {
+	const value = postalCode.trim()
+
+	if (value !== '' && !/^\d{5}$/.test(value)) {
+		return s.auth.address.postalCodeInvalid
+	}
+
+	return undefined
 }

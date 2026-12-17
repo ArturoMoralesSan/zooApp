@@ -12,13 +12,19 @@ import { useDataRefresh } from '@/hooks/useDataRefresh'
 import { isNetworkError } from '@/services/api'
 import { resetPackUser } from '@/services/packSync'
 import { subscribeSessionExpired } from '@/services/session-expiry'
-import type { RegisterData } from '@/types/auth'
+import type {
+	RegisterData,
+	SocialLoginData,
+	SocialProvider,
+	SocialSignUpData,
+} from '@/types/auth'
 
 import {
 	deleteAccount as authDeleteAccount,
 	login as authLogin,
 	logout as authLogout,
 	register as authRegister,
+	socialLogin as authSocialLogin,
 	type Level,
 	type User,
 } from '@/services/auth'
@@ -35,8 +41,13 @@ type AuthContextType = {
 
 	login: (data: LoginData) => Promise<User>
 	register: (data: RegisterData) => Promise<User>
+	socialLogin: (
+		provider: SocialProvider,
+		data: SocialLoginData | SocialSignUpData,
+	) => Promise<User>
 	logout: () => Promise<void>
-	deleteAccount: (password: string) => Promise<void>
+	// No password for accounts created with Google (user.has_password false).
+	deleteAccount: (password?: string) => Promise<void>
 	refreshUser: () => Promise<User | null>
 }
 
@@ -69,6 +80,17 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
 	const register = async (data: RegisterData) => {
 		const response = await authRegister(data)
+
+		await setCurrentUser(response.user)
+
+		return response.user
+	}
+
+	const socialLogin = async (
+		provider: SocialProvider,
+		data: SocialLoginData | SocialSignUpData,
+	) => {
+		const response = await authSocialLogin(provider, data)
 
 		await setCurrentUser(response.user)
 
@@ -109,7 +131,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
 	// Only after the server deleted the account: a refused password keeps
 	// the session and everything on the phone.
-	const deleteAccount = async (password: string) => {
+	const deleteAccount = async (password?: string) => {
 		await authDeleteAccount(password)
 		await clearLocalData()
 	}
@@ -123,6 +145,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 		isAuthenticated: user !== null || isNetworkError(error),
 		login,
 		register,
+		socialLogin,
 		logout,
 		deleteAccount,
 		refreshUser,

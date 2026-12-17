@@ -1,8 +1,13 @@
 import { getStrings } from '@/i18n'
-import type { RegisterData } from '@/types/auth'
+import type {
+	RegisterData,
+	SocialLoginData,
+	SocialProvider,
+	SocialSignUpData,
+} from '@/types/auth'
 import type { User } from '@/types/user'
 
-import { api } from './api'
+import { api, ApiError } from './api'
 import { getToken, removeToken, setToken } from './token'
 
 export { getToken }
@@ -18,6 +23,11 @@ type AuthResponse = {
 	message: string
 	token: string
 	user: User
+}
+
+type SocialAuthResponse = AuthResponse & {
+	// true (with 201) when the account was just created.
+	created: boolean
 }
 
 type UserResponse = {
@@ -50,6 +60,34 @@ export async function register(data: RegisterData): Promise<AuthResponse> {
 	await setToken(response.token)
 
 	return response
+}
+
+// Signs in with the provider's id_token. A new visitor needs the sign-up
+// declarations: without them the server answers 422 with
+// `data.reason = 'age_confirmation_required'` (see isSignUpRequired).
+export async function socialLogin(
+	provider: SocialProvider,
+	data: SocialLoginData | SocialSignUpData,
+): Promise<SocialAuthResponse> {
+	const response = await api<SocialAuthResponse>(`/auth/${provider}`, {
+		method: 'POST',
+		body: JSON.stringify(data),
+	})
+
+	await setToken(response.token)
+
+	return response
+}
+
+// The social account has no app account yet: ask for age and consents, then
+// retry with the same id_token.
+export function isSignUpRequired(error: unknown): boolean {
+	return (
+		error instanceof ApiError &&
+		error.status === 422 &&
+		(error.data as { reason?: string } | undefined)?.reason ===
+			'age_confirmation_required'
+	)
 }
 
 export async function getCurrentUser(): Promise<User> {
@@ -87,10 +125,11 @@ export async function logout(): Promise<void> {
 
 // Permanent and immediate: the server revokes the token, so it goes from
 // the phone too. 422 wrong password, 403 staff account, 429 too many tries.
-export async function deleteAccount(password: string): Promise<void> {
+// Accounts created with Google have no password and send none.
+export async function deleteAccount(password?: string): Promise<void> {
 	await api<void>('/account', {
 		method: 'DELETE',
-		body: JSON.stringify({ password }),
+		body: JSON.stringify(password ? { password } : {}),
 	})
 
 	await removeToken()

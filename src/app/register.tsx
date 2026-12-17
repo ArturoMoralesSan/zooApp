@@ -1,5 +1,6 @@
 import { AuthCard } from '@/components/auth/AuthCard'
 import { AuthSwitchLink } from '@/components/auth/AuthSwitchLink'
+import { GoogleButton } from '@/components/auth/GoogleButton'
 import {
 	RegisterConsents,
 	type RegisterConsentsValue,
@@ -11,10 +12,12 @@ import { useScrollBottomSpace } from '@/theme/layout'
 import BackButton from '@/components/ui/BackButton'
 import { RegisterHeader } from '@/components/auth/RegisterHeader'
 import { useAuth } from '@/contexts/AuthContext'
+import { useGoogleSignIn } from '@/hooks/useGoogleSignIn'
 import { checkOffline } from '@/hooks/useNetworkStatus'
 import { ApiValidationError, isNetworkError } from '@/services/api'
 import { notifyOffline } from '@/services/offline-notice'
 import { PasswordField } from '@/components/ui/PasswordField'
+import { ShippingAddressFields } from '@/components/auth/ShippingAddressFields'
 import { TextField } from '@/components/ui/TextField'
 import type { RegisterFormErrors as FormErrors } from '@/types/auth'
 import { useStrings } from '@/hooks/useStrings'
@@ -33,6 +36,8 @@ export default function Register() {
 	const [email, setEmail] = useState('')
 	const [password, setPassword] = useState('')
 	const [passwordConfirmation, setPasswordConfirmation] = useState('')
+	const [address, setAddress] = useState('')
+	const [postalCode, setPostalCode] = useState('')
 	const [consents, setConsents] = useState<RegisterConsentsValue>({
 		ageConfirmed: false,
 		marketing: false,
@@ -42,6 +47,7 @@ export default function Register() {
 	const [loading, setLoading] = useState(false)
 	const [error, setError] = useState('')
 	const [errors, setErrors] = useState<FormErrors>({})
+	const google = useGoogleSignIn(setError)
 
 	const clearFieldError = (field: keyof FormErrors) => {
 		setErrors((current) => ({
@@ -63,6 +69,7 @@ export default function Register() {
 			password,
 			passwordConfirmation,
 			ageConfirmed: consents.ageConfirmed,
+			postalCode,
 		})
 
 		if (Object.keys(localErrors).length > 0) {
@@ -87,6 +94,8 @@ export default function Register() {
 				age_confirmed: true,
 				marketing_consent: consents.marketing,
 				statistics_consent: consents.statistics,
+				address: address.trim() || null,
+				postal_code: postalCode.trim() || null,
 			})
 
 			router.replace('/(tabs)')
@@ -113,6 +122,14 @@ export default function Register() {
 
 				if (err.errors.password_confirmation?.[0]) {
 					apiErrors.password_confirmation = err.errors.password_confirmation[0]
+				}
+
+				if (err.errors.address?.[0]) {
+					apiErrors.address = err.errors.address[0]
+				}
+
+				if (err.errors.postal_code?.[0]) {
+					apiErrors.postal_code = err.errors.postal_code[0]
 				}
 
 				if (Object.keys(apiErrors).length > 0) {
@@ -239,6 +256,21 @@ export default function Register() {
 						onSubmitEditing={handleRegister}
 					/>
 
+					{/* DIRECCIÓN (OPCIONAL, PARA EL DIPLOMA) */}
+					<ShippingAddressFields
+						address={address}
+						postalCode={postalCode}
+						errors={errors}
+						onAddressChange={(value) => {
+							setAddress(value)
+							clearFieldError('address')
+						}}
+						onPostalCodeChange={(value) => {
+							setPostalCode(value)
+							clearFieldError('postal_code')
+						}}
+					/>
+
 					{/* EDAD, CONSENTIMIENTOS Y TEXTOS LEGALES */}
 					<RegisterConsents
 						className='mt-6'
@@ -266,6 +298,13 @@ export default function Register() {
 						onPress={handleRegister}
 						loading={loading}
 						className='mt-8'
+					/>
+
+					{/* CONTINUAR CON GOOGLE */}
+					<GoogleButton
+						onPress={() => void google.signIn()}
+						loading={google.loading}
+						className='mt-5'
 					/>
 
 					{/* INICIAR SESIÓN */}

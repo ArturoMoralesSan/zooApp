@@ -68,6 +68,10 @@ export const profile = {
 		'Tus sesiones abiertas en cualquier teléfono.',
 	],
 	passwordToConfirm: 'Escribe tu contraseña para confirmar.',
+	// Accounts created with Google have no password to type.
+	deleteNoPassword:
+		'Creaste tu cuenta con Google, así que no necesitas contraseña. Te pediremos confirmar.',
+	confirmDeleteTitle: '¿Eliminar tu cuenta?',
 	tooManyTitle: 'Demasiados intentos',
 	tooManyMessage: 'Espera un minuto e inténtalo de nuevo.',
 	deleteFailed: 'No se pudo eliminar la cuenta',

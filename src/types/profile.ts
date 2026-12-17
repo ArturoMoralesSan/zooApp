@@ -5,4 +5,6 @@ export type FormErrors = {
 	birth_date?: string
 	city?: string
 	country?: string
+	address?: string
+	postal_code?: string
 }

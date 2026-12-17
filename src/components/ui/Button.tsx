@@ -2,6 +2,7 @@ import { FocusRing, useFocusRing } from '@/components/ui/FocusRing'
 import { Icon } from '@/components/ui/Icon'
 import colors from '@/theme/colors'
 import type { IconSvgElement } from '@hugeicons/react-native'
+import { Image } from 'expo-image'
 import { ActivityIndicator, Pressable, Text, View } from 'react-native'
 
 // danger: only for an action that can't be undone (Eliminar cuenta).
@@ -18,6 +19,9 @@ type ButtonProps = {
 	icon?: IconSvgElement
 	// trailing for arrows ("Cómo llegar"), leading for objects ("Ver códigos QR").
 	iconPosition?: 'leading' | 'trailing'
+	// A brand logo shown before the title in its own colors (Google's "G"),
+	// where a Hugeicons icon would be painted over.
+	logo?: number
 	fullWidth?: boolean
 	// Spacing around the button (margins), never its look.
 	className?: string
@@ -65,6 +69,7 @@ export function Button({
 	loading = false,
 	icon,
 	iconPosition = 'trailing',
+	logo,
 	fullWidth = true,
 	className = '',
 	accessibilityLabel,
@@ -94,6 +99,15 @@ export function Button({
 					<ActivityIndicator size='small' color={style.icon} />
 				) : (
 					<>
+						{logo !== undefined && (
+							<Image
+								source={logo}
+								style={{ width: 20, height: 20 }}
+								contentFit='contain'
+								accessible={false}
+							/>
+						)}
+
 						{icon && iconPosition === 'leading' && (
 							<Icon
 								icon={icon}

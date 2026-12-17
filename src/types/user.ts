@@ -12,6 +12,9 @@ export type UserProfile = {
 	birth_date?: string | null
 	city?: string | null
 	country?: string | null
+	// Where to mail the printed diploma; both optional.
+	address?: string | null
+	postal_code?: string | null
 }
 
 export type UserGamification = {
@@ -49,6 +52,9 @@ export type User = {
 	gamification?: UserGamification | null
 	// Sent with the profile (GET and PUT /profile).
 	consents?: UserConsents
+	// false: created with Google, no password yet (deleting it asks for none).
+	// Missing on older servers: treat as having one.
+	has_password?: boolean
 }
 
 export type ProfileResponse = {
@@ -77,6 +83,8 @@ export type UpdateProfileBody = {
 	city: string | null
 	country: string | null
 	// Left out = the stored value is kept.
+	address?: string | null
+	postal_code?: string | null
 	marketing_consent?: boolean
 	statistics_consent?: boolean
 }
