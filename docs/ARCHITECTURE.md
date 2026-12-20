@@ -71,7 +71,7 @@ src/app/
     zoodeek.tsx        ZooDeck
     panel.tsx          Panel
   species/             index, [id]
-  tickets/             index → summary → success, my-tickets
+  tickets/             index → summary → success, my-tickets, scanner (staff: use tickets at the gates)
   donations/           index → summary → success, history
   deck/                index, [id], map, offline, ar/[id]
   duel/                _layout (DuelProvider), scan → play → review, debug

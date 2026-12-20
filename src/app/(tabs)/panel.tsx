@@ -3,6 +3,7 @@ import {
 	HeartIcon,
 	InformationCircleIcon,
 	QrCodeIcon,
+	QrCodeScanIcon,
 	Settings01Icon,
 	Ticket01Icon,
 } from '@hugeicons/core-free-icons'
@@ -24,6 +25,7 @@ import { useDiplomaStatus } from '@/hooks/useDiplomaStatus'
 import { usePaymentStatus } from '@/hooks/usePaymentStatus'
 import { downloadDiploma, shareDiploma } from '@/services/diploma'
 import { useProfile } from '@/hooks/useProfile'
+import { useTicketScannerAccess } from '@/hooks/useTicketScannerAccess'
 import { isNetworkError } from '@/services/api'
 import { notifyOffline } from '@/services/offline-notice'
 import { useSessionRedirect } from '@/hooks/useSessionRedirect'
@@ -78,6 +80,9 @@ export default function Panel() {
 
 	// "Mis donaciones" shows only while the server allows donating.
 	const { donationsEnabled } = usePaymentStatus()
+
+	// Only for the accounts that take tickets at the gates.
+	const { data: scannerAccess } = useTicketScannerAccess()
 
 	// The diploma shows only once the visitor has earned it (enough level or
 	// donations); while the status loads or fails it stays hidden.
@@ -193,6 +198,23 @@ export default function Panel() {
 						</Text>
 					</ListCard>
 				</View>
+
+				{/* PERSONAL DEL ZOOLÓGICO */}
+
+				{scannerAccess?.can_validate && (
+					<View className='mt-6'>
+						<SectionTitle title={s.tickets.scanner.section} />
+
+						<ListCard
+							className='mb-3'
+							tone='hoja'
+							icon={QrCodeScanIcon}
+							title={s.tickets.scanner.title}
+							description={s.tickets.scanner.description}
+							onPress={() => router.push('/tickets/scanner')}
+						/>
+					</View>
+				)}
 
 				{/* MI CUENTA */}
 

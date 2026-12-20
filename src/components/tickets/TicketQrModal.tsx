@@ -1,4 +1,5 @@
 import { useStrings } from '@/hooks/useStrings'
+import { Badge } from '@/components/ui/Badge'
 import { BottomSheet } from '@/components/ui/BottomSheet'
 import { Button } from '@/components/ui/Button'
 import { Chip } from '@/components/ui/Chip'
@@ -7,6 +8,7 @@ import { IconButton } from '@/components/ui/IconButton'
 import { QrFrame } from '@/components/ui/QrFrame'
 import colors from '@/theme/colors'
 import type { Purchase } from '@/types/tickets'
+import { getTicketStatus, getTicketStatusTone } from '@/utils/tickets'
 import { Cancel01Icon, QrCodeIcon } from '@hugeicons/core-free-icons'
 import { ScrollView, Text, View } from 'react-native'
 import QRCode from 'react-native-qrcode-svg'
@@ -48,7 +50,7 @@ export function TicketQrModal({
 			<ScrollView showsVerticalScrollIndicator={false} className='mt-5'>
 				{selectedPurchase?.tickets.map((ticket, index) => (
 					<View key={ticket.id} className='mb-5 items-center'>
-						<View className='mb-3'>
+						<View className='mb-3 items-center gap-2'>
 							<Chip
 								selected
 								label={s.tickets.qrChip(
@@ -57,6 +59,15 @@ export function TicketQrModal({
 									ticket.ticket_type?.name ?? s.tickets.defaultType,
 								)}
 							/>
+
+							{/* One purchase can mix used and unused tickets. */}
+							{ticket.status && (
+								<Badge
+									className='self-center'
+									label={getTicketStatus(s, ticket)}
+									tone={getTicketStatusTone(ticket)}
+								/>
+							)}
 						</View>
 
 						<QrFrame className='min-h-[236px] min-w-[236px]'>

@@ -90,4 +90,40 @@ export const tickets = {
 	ticketCount: (count: number) =>
 		`${count} ${count === 1 ? 'boleto' : 'boletos'}`,
 	goHome: 'Ir al inicio',
+	// Gate scanner (staff only)
+	scanner: {
+		section: 'Personal del zoológico',
+		title: 'Validar boletos',
+		description: 'Escanea el QR de un boleto y márcalo como usado.',
+		aim: 'Apunta al código QR del boleto.',
+		notAllowed: 'Tu cuenta no tiene permiso para validar boletos.',
+		cameraNeeded: 'Necesitamos tu cámara para escanear los boletos.',
+		offline:
+			'Sin internet no podemos validar. Escanea el boleto otra vez antes de dejar pasar.',
+		failed: 'No pudimos validar el boleto',
+		unknownTicket: 'Código no válido',
+		result: {
+			valid: 'Boleto válido',
+			redeemed: 'Acceso permitido',
+			refused: 'Acceso denegado',
+		},
+		refused: {
+			not_found: 'Este código no es un boleto del zoológico.',
+			already_used: 'Este boleto ya fue usado.',
+			not_paid: 'Este boleto no está pagado.',
+			not_active: 'Este boleto está cancelado o ya no es válido.',
+		},
+		customer: (name: string) => `Cliente: ${name}`,
+		noCustomer: 'Venta en taquilla sin cuenta',
+		onlyTicket: 'Es el único boleto de la venta',
+		boughtWith: (others: number, types: string) =>
+			`Comprado con ${others} más. La venta: ${types}`,
+		usedCount: (used: number, total: number) => `${used} de ${total} ya usados`,
+		sale: (folio: string) => `Venta ${folio}`,
+		usedAt: (date: string, time: string, by: string | null) =>
+			`Usado: ${date} ${time}${by ? `. Validó: ${by}` : ''}`,
+		confirm: 'Dar acceso y marcar como usado',
+		cancel: 'Cancelar',
+		next: 'Escanear otro',
+	},
 }

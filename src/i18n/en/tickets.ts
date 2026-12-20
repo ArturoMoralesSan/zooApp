@@ -81,5 +81,40 @@ export const tickets: Strings['tickets'] = {
 		'The QR codes are your entry tickets. You can show them on your phone when you arrive at the zoo.',
 	confirmed: 'Purchase confirmed',
 	ticketCount: (count) => `${count} ${count === 1 ? 'ticket' : 'tickets'}`,
+	scanner: {
+		section: 'Zoo staff',
+		title: 'Validate tickets',
+		description: "Scan a ticket's QR code and mark it as used.",
+		aim: "Point at the ticket's QR code.",
+		notAllowed: "Your account isn't allowed to validate tickets.",
+		cameraNeeded: 'We need your camera to scan the tickets.',
+		offline:
+			"We can't validate without internet. Scan the ticket again before letting anyone in.",
+		failed: "We couldn't validate the ticket",
+		unknownTicket: 'Invalid code',
+		result: {
+			valid: 'Valid ticket',
+			redeemed: 'Access granted',
+			refused: 'Access denied',
+		},
+		refused: {
+			not_found: "This code isn't a zoo ticket.",
+			already_used: 'This ticket was already used.',
+			not_paid: "This ticket isn't paid.",
+			not_active: 'This ticket was cancelled or is no longer valid.',
+		},
+		customer: (name) => `Customer: ${name}`,
+		noCustomer: 'Box office sale without an account',
+		onlyTicket: 'The only ticket in the sale',
+		boughtWith: (others, types) =>
+			`Bought with ${others} more. The sale: ${types}`,
+		usedCount: (used, total) => `${used} of ${total} already used`,
+		sale: (folio) => `Sale ${folio}`,
+		usedAt: (date, time, by) =>
+			`Used: ${date} ${time}${by ? `. Validated by: ${by}` : ''}`,
+		confirm: 'Grant access and mark as used',
+		cancel: 'Cancel',
+		next: 'Scan another',
+	},
 	goHome: 'Go to home',
 }
