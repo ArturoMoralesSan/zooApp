@@ -4,7 +4,19 @@ export type TeamMember = {
 	roles: (keyof Strings['about']['roles'])[]
 }
 
-// Empty until the real names are given: About hides the Equipo section while
-// it is. To show it, add one entry per person:
-// { name: 'Nombre Apellido', roles: ['app', 'server'] },
-export const TEAM: TeamMember[] = []
+// Shown in this order in About, which hides the Equipo section if it's empty.
+export const TEAM: TeamMember[] = [
+	{ name: 'Zabdiel Uriel Hernández Soto', roles: ['lead', 'design'] },
+	{
+		name: 'Ramón Arturo Morales Sánchez',
+		roles: ['techLead', 'architecture', 'server'],
+	},
+	{
+		name: 'Angel René Cárdenas Fernández',
+		roles: ['app', 'ar', 'modelling'],
+	},
+	{
+		name: 'Kimberly Sujey Reyes Sandoval',
+		roles: ['modelling', 'content', 'testing'],
+	},
+]

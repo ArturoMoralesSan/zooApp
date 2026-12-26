@@ -44,8 +44,31 @@ test('shows the team section once it has names', async () => {
 
 	expect(screen.getByText('Equipo')).toBeTruthy()
 	expect(screen.getByText('Persona de Prueba')).toBeTruthy()
-	expect(screen.getByText('Desarrollo de la app')).toBeTruthy()
-	expect(
-		screen.getByText('Modelos 3D, animación y realidad aumentada'),
-	).toBeTruthy()
+	expect(screen.getByText('Desarrollo de la app · RA y 360°')).toBeTruthy()
+})
+
+test('credits every team member with their roles', async () => {
+	await renderWithProviders(<AboutScreen />)
+
+	for (const [name, roles] of [
+		[
+			'Zabdiel Uriel Hernández Soto',
+			'Dirección del proyecto · Diseño de la app',
+		],
+		[
+			'Ramón Arturo Morales Sánchez',
+			'Líder técnico · Arquitectura · Servidor y panel',
+		],
+		[
+			'Angel René Cárdenas Fernández',
+			'Desarrollo de la app · RA y 360° · Modelado 3D',
+		],
+		[
+			'Kimberly Sujey Reyes Sandoval',
+			'Modelado 3D · Tarjetas y especies · Pruebas',
+		],
+	]) {
+		expect(screen.getByText(name)).toBeTruthy()
+		expect(screen.getByText(roles)).toBeTruthy()
+	}
 })
